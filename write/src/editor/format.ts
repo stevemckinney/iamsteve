@@ -13,9 +13,11 @@ function toggleMark(mark: string): Command {
     const { state } = view
     const update = state.changeByRange((range) => {
       let { from, to } = range
-      if (range.empty) {
-        const word = state.wordAt(range.head)
-        if (word) ({ from, to } = word)
+      // Only a word the cursor is inside. At either end of one, the pair
+      // goes in to type into, as new words are what’s coming
+      const word = range.empty ? state.wordAt(range.head) : null
+      if (word && word.from < range.head && range.head < word.to) {
+        ;({ from, to } = word)
       }
       const outside =
         state.sliceDoc(from - size, from) === mark &&
