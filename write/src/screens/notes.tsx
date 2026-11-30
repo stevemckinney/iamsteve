@@ -1,0 +1,153 @@
+import { NoteTextBadgePlus } from '@parchment/loupe/icons'
+import {
+  Alert,
+  Button,
+  GridList,
+  GridListHeader,
+  GridListItem,
+  GridListSection,
+} from '@parchment/loupe/ui'
+import type { Note } from '../../shared/types'
+import { shortDate } from '../dates'
+import { localDrafts, readLocal, type Local } from '../local'
+import { navigate, openNote } from '../router'
+import { addressOf, newAddress } from '../routes'
+import { loadNotes, useNotes } from '../store'
+
+interface Row {
+  id: string
+  address: string
+  title: string
+  date: string
+  preview: string
+  note?: string
+}
+
+export function Notes() {
+  const { list, error } = useNotes()
+  const unsaved = localDrafts()
+
+  const row = (note: Note): Row => {
+    const local = readLocal(note.path)
+    const edited = local && local.base?.sha === note.sha
+    return {
+      id: note.path,
+      address: addressOf(note),
+      title: (edited ? local.data.title : note.data.title) || 'Untitled',
+      date: shortDate(edited ? local.edited : note.data.date),
+      preview: firstLine(edited ? local.body : note.body),
+      note: edited
+        ? note.branch === 'main'
+          ? 'Changes not published'
+          : 'Changes on this device'
+        : undefined,
+    }
+  }
+  const localRow = (local: Local): Row => ({
+    id: local.key,
+    address: `/${local.key}`,
+    title: local.data.title || 'Untitled',
+    date: shortDate(local.edited),
+    preview: firstLine(local.body),
+    note: 'On this device',
+  })
+
+  const drafts = [...unsaved.map(localRow), ...(list?.drafts ?? []).map(row)]
+  const live = (list?.live ?? []).map(row)
+
+  return (
+    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),2rem)] md:px-10">
+      <header className="flex items-center justify-between gap-4">
+        <h1 className="text-title">Notes</h1>
+        <Button
+          variant="primary"
+          start={<NoteTextBadgePlus />}
+          onPress={() => navigate(newAddress())}
+        >
+          New note
+        </Button>
+      </header>
+
+      {error && (
+        <Alert
+          tone={error.status === 401 ? 'warning' : 'danger'}
+          title={
+            error.status === 401
+              ? 'Your sign-in has run out'
+              : 'Couldn’t load your notes'
+          }
+          actions={
+            <Button
+              variant="secondary"
+              size="small"
+              onPress={() =>
+                error.status === 401 ? location.reload() : loadNotes()
+              }
+            >
+              {error.status === 401 ? 'Sign in again' : 'Try again'}
+            </Button>
+          }
+        >
+          {error.status === 401
+            ? 'What you’ve written is kept on this device.'
+            : error.message}
+        </Alert>
+      )}
+
+      {(list || unsaved.length > 0) && (
+        <GridList
+          aria-label="Notes"
+          onAction={(key) => openNote(String(key))}
+          className="-mx-3 [--grid-list-item-padding-y:calc(var(--spacing)*2.5)]"
+        >
+          {drafts.length > 0 && (
+            <GridListSection>
+              <GridListHeader>Drafts</GridListHeader>
+              {drafts.map((item) => (
+                <Item key={item.id} row={item} />
+              ))}
+            </GridListSection>
+          )}
+          {live.length > 0 && (
+            <GridListSection>
+              <GridListHeader>Published</GridListHeader>
+              {live.map((item) => (
+                <Item key={item.id} row={item} />
+              ))}
+            </GridListSection>
+          )}
+        </GridList>
+      )}
+    </main>
+  )
+}
+
+function Item({ row }: { row: Row }) {
+  return (
+    <GridListItem id={row.address} textValue={row.title}>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="truncate text-body font-(--weight-medium)">
+          {row.title}
+        </span>
+        <span className="flex min-w-0 gap-2 text-label text-muted">
+          <span className="shrink-0 tabular-nums">{row.note ?? row.date}</span>
+          <span className="truncate">{row.preview}</span>
+        </span>
+      </div>
+    </GridListItem>
+  )
+}
+
+// The first words of a note, without its markdown
+function firstLine(body: string) {
+  const line =
+    body
+      .split('\n')
+      .find((text) => text.trim() && !/^\s*(<|```|---)/.test(text)) ?? ''
+  return line
+    .replace(/^#+\s+|^>\s+|^[-*+]\s+|^\d+\.\s+/, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[*_`]/g, '')
+    .trim()
+}
