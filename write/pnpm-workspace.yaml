@@ -1,0 +1,9 @@
+# Its own root, so the site's install and Vercel's build never pull in the
+# writing app, and its install never touches the site's lockfile
+packages:
+  - '.'
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - workerd

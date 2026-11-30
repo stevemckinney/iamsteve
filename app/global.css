@@ -10,6 +10,9 @@
    folder here would still be skipped, so the pattern names the file type */
 @source '../content/notes/**/*.md';
 
+/* The writing app has its own styles, from Loupe */
+@source not '../write';
+
 @layer base {
   :root {
     scrollbar-width: thin;

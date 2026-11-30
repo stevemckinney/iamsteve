@@ -1,0 +1,740 @@
+import type { EditorView, ViewUpdate } from '@codemirror/view'
+import { ChevronLeft, Ellipsis } from '@parchment/loupe/icons'
+import {
+  Alert,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogHeading,
+  Link,
+  Menu,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+  Modal,
+  ProgressBar,
+  Switch,
+} from '@parchment/loupe/ui'
+import { useEffect, useRef, useState } from 'react'
+import { slugify } from '../../shared/slug'
+import type { Note, NoteData } from '../../shared/types'
+import { api, ApiError, type Published } from '../api'
+import {
+  findComponent,
+  writeComponent,
+  type ComponentSpec,
+  type Found,
+  type Values,
+} from '../editor/components'
+import { Editor, replaceText } from '../editor/editor'
+import { activeFormats, type Formats } from '../editor/format'
+import { InsertSheet } from '../insert-sheet'
+import { isTouch, useKeyboardInset } from '../keyboard'
+import { KeyboardBar } from '../keyboard-bar'
+import { clearLocal, readLocal, writeLocal } from '../local'
+import { PublishSheet, type PublishMode } from '../publish-sheet'
+import { goBack, replacePath } from '../router'
+import { addressOf, type Route } from '../routes'
+import { findNote, replaceNote, useNotes } from '../store'
+
+type NoteRoute = Extract<Route, { name: 'note' }>
+
+export function NoteScreen({ route }: { route: NoteRoute }) {
+  const { list, error } = useNotes()
+  // The note it opened with. Once open, the screen stays on it as it moves,
+  // from a new note to a draft and from a draft to the site
+  const [opened, setOpened] = useState<{ remote: Note | null } | null>(null)
+  if (opened) return <Writer route={route} remote={opened.remote} />
+
+  const local = readLocal(route.key)
+  if (route.path && !list && !local) {
+    return (
+      <Frame>
+        {error ? (
+          <Alert tone="danger" title="Couldn’t load this note">
+            {error.message}
+          </Alert>
+        ) : (
+          <ProgressBar
+            isIndeterminate
+            aria-label="Loading the note"
+            className="mt-10"
+          />
+        )}
+      </Frame>
+    )
+  }
+  const remote = route.path ? findNote(route.path) ?? null : null
+  if (route.path && list && !remote && !local) {
+    return (
+      <Frame>
+        <p className="mt-10 text-body text-muted">
+          This note isn’t here any more.
+        </p>
+      </Frame>
+    )
+  }
+  setOpened({ remote })
+  return null
+}
+
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="mx-auto max-w-2xl px-4 pt-[max(env(safe-area-inset-top),1rem)] md:px-10">
+      <Link
+        href="/"
+        routerOptions={{ back: true }}
+        className="[--link-underline:transparent] flex items-center gap-1 text-control"
+      >
+        <ChevronLeft />
+        Notes
+      </Link>
+      {children}
+    </main>
+  )
+}
+
+type Status =
+  | 'saved'
+  | 'waiting'
+  | 'saving'
+  | 'offline'
+  | 'untitled'
+  | 'changed'
+  | 'failed'
+  | 'conflict'
+
+const statusLabels: Record<Status, string> = {
+  saved: '',
+  waiting: 'Saving…',
+  saving: 'Saving…',
+  offline: 'On this device',
+  untitled: 'On this device',
+  changed: 'Not published yet',
+  failed: 'Couldn’t save',
+  conflict: '',
+}
+
+const blank: Formats = {
+  bold: false,
+  italic: false,
+  code: false,
+  link: false,
+  heading: 0,
+  list: false,
+  quote: false,
+}
+
+// Where a note starts: the version on GitHub, or the one on this device if it
+// has edits that haven’t got there. If both changed, the one here shows and
+// the screen asks which to keep
+function begin(route: NoteRoute, remote: Note | null) {
+  let local = readLocal(route.key)
+  const empty: NoteData = { title: '', date: '', status: 'draft' }
+  if (
+    local &&
+    remote &&
+    local.data.title === remote.data.title &&
+    local.body === remote.body
+  ) {
+    clearLocal(route.key)
+    local = null
+  }
+  if (local && (!remote || local.base?.sha === remote.sha || !local.base)) {
+    return {
+      base: remote,
+      data: local.data,
+      body: local.body,
+      edited: true,
+      conflict: undefined as Note | null | undefined,
+    }
+  }
+  if (local && remote) {
+    return {
+      base: remote,
+      data: local.data,
+      body: local.body,
+      edited: true,
+      conflict: remote,
+    }
+  }
+  return {
+    base: remote,
+    data: remote?.data ?? empty,
+    body: remote?.body ?? '',
+    edited: false,
+    conflict: undefined,
+  }
+}
+
+function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
+  const [start] = useState(() => begin(route, remote))
+  const [base, setBaseState] = useState<Note | null>(start.base)
+  const [title, setTitleState] = useState(start.data.title)
+  const [status, setStatus] = useState<Status>(() =>
+    !start.edited
+      ? 'saved'
+      : start.base?.branch === 'main'
+      ? 'changed'
+      : start.data.title.trim()
+      ? 'waiting'
+      : 'untitled'
+  )
+  const [problem, setProblem] = useState<string | null>(null)
+  const [conflict, setConflictState] = useState<Note | null | undefined>(
+    start.conflict
+  )
+  const [formats, setFormats] = useState<Formats>(blank)
+  const [component, setComponent] = useState<Found | null>(null)
+  const [focused, setFocused] = useState(false)
+  const [inserting, setInserting] = useState<{ editing: Found | null } | null>(
+    null
+  )
+  const [publishing, setPublishing] = useState<PublishMode | null>(null)
+  const [deleting, setDeleting] = useState(false)
+
+  const view = useRef<EditorView | null>(null)
+  const baseRef = useRef(start.base)
+  // Saving waits while a conflict is open. A ref, as a save can start from a
+  // timer set before the conflict
+  const conflictRef = useRef(start.conflict)
+  const titleRef = useRef(start.data.title)
+  const data = useRef(start.data)
+  const body = useRef(start.body)
+  const key = useRef(route.key)
+  // Each change counts up, and a save remembers the count it sent, so an
+  // edit made while it was on its way still gets saved
+  const version = useRef(start.edited ? 1 : 0)
+  const saved = useRef(0)
+  const saving = useRef<Promise<void> | null>(null)
+  const timers = useRef<{ save?: number; local?: number }>({})
+  const titleField = useRef<HTMLTextAreaElement>(null)
+  const inset = useKeyboardInset()
+
+  const isLive = base?.branch === 'main'
+  const slug = slugify(title)
+  const liveSlug = isLive ? base!.path.replace(/^.*\/|\.md$/g, '') : null
+
+  function setConflict(note: Note | null | undefined) {
+    conflictRef.current = note
+    setConflictState(note)
+  }
+
+  function setBase(note: Note | null) {
+    baseRef.current = note
+    setBaseState(note)
+  }
+
+  function keepLocal() {
+    writeLocal({
+      key: key.current,
+      base: baseRef.current
+        ? {
+            path: baseRef.current.path,
+            branch: baseRef.current.branch,
+            sha: baseRef.current.sha,
+          }
+        : null,
+      data: { ...data.current, title: titleRef.current },
+      body: body.current,
+      edited: Date.now(),
+    })
+  }
+
+  function changed() {
+    version.current++
+    window.clearTimeout(timers.current.local)
+    timers.current.local = window.setTimeout(keepLocal, 250)
+    if (baseRef.current?.branch === 'main') return setStatus('changed')
+    if (!titleRef.current.trim()) return setStatus('untitled')
+    setStatus('waiting')
+    window.clearTimeout(timers.current.save)
+    // Saved to the drafts branch a few seconds after typing stops, so a
+    // burst of writing is one commit rather than dozens
+    timers.current.save = window.setTimeout(save, 4000)
+  }
+
+  async function save() {
+    window.clearTimeout(timers.current.save)
+    if (saving.current) {
+      await saving.current
+      return save()
+    }
+    if (
+      version.current === saved.current ||
+      baseRef.current?.branch === 'main' ||
+      conflictRef.current !== undefined
+    )
+      return
+    if (!titleRef.current.trim()) return setStatus('untitled')
+    const sent = version.current
+    const first = !baseRef.current
+    const run = (async () => {
+      setStatus('saving')
+      try {
+        const note = await api.save({
+          path: baseRef.current?.path,
+          sha: baseRef.current?.sha,
+          data: { ...data.current, title: titleRef.current },
+          body: body.current,
+        })
+        replaceNote(baseRef.current, note)
+        data.current = { ...note.data, title: titleRef.current }
+        setBase(note)
+        saved.current = sent
+        if (first) {
+          clearLocal(key.current)
+          key.current = note.path
+          replacePath(addressOf(note))
+        }
+        setProblem(null)
+        if (version.current === sent) {
+          clearLocal(key.current)
+          setStatus('saved')
+        } else {
+          keepLocal()
+          setStatus('waiting')
+          timers.current.save = window.setTimeout(save, 4000)
+        }
+      } catch (error) {
+        failed(error)
+      }
+    })()
+    saving.current = run
+    await run
+    saving.current = null
+  }
+
+  function failed(error: unknown) {
+    keepLocal()
+    if (error instanceof ApiError && error.status === 409) {
+      setConflict(error.current ?? null)
+      return setStatus('conflict')
+    }
+    if (error instanceof ApiError && error.status === 0)
+      return setStatus('offline')
+    setStatus('failed')
+    setProblem(error instanceof Error ? error.message : String(error))
+  }
+
+  // Anything waiting is sent when the app goes to the background, and when
+  // the screen closes
+  useEffect(() => {
+    const hidden = () => {
+      if (document.visibilityState !== 'hidden') return
+      window.clearTimeout(timers.current.local)
+      if (version.current !== saved.current) keepLocal()
+      void save()
+    }
+    document.addEventListener('visibilitychange', hidden)
+    const pending =
+      version.current !== saved.current
+        ? window.setTimeout(save, 1000)
+        : undefined
+    return () => {
+      window.clearTimeout(pending)
+      document.removeEventListener('visibilitychange', hidden)
+      window.clearTimeout(timers.current.local)
+      if (version.current !== saved.current) keepLocal()
+      void save()
+    }
+    // save reads refs, so the one from the first render is enough
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function editTitle(value: string) {
+    const next = value.replace(/\s*\n\s*/g, ' ')
+    titleRef.current = next
+    setTitleState(next)
+    changed()
+  }
+
+  // Runs on every keystroke, so it only sets what’s changed, and typing
+  // doesn’t redraw the screen
+  function onUpdate(update: ViewUpdate) {
+    if (update.focusChanged) setFocused(update.view.hasFocus)
+    const next = activeFormats(update.state)
+    setFormats((current) =>
+      (Object.keys(next) as (keyof Formats)[]).every(
+        (name) => current[name] === next[name]
+      )
+        ? current
+        : next
+    )
+    const found = findComponent(
+      update.state.doc.toString(),
+      update.state.selection.main.head
+    )
+    setComponent((current) =>
+      current?.from === found?.from && current?.to === found?.to
+        ? current
+        : found
+    )
+  }
+
+  function submitComponent(spec: ComponentSpec, values: Values) {
+    const editor = view.current
+    if (!editor) return
+    const text = writeComponent(spec, values)
+    const editing = inserting?.editing
+    if (editing) {
+      editor.dispatch({
+        changes: { from: editing.from, to: editing.to, insert: text },
+        selection: { anchor: editing.from + text.length },
+      })
+    } else if (spec.inline) {
+      const { from, to } = editor.state.selection.main
+      editor.dispatch({
+        changes: { from, to, insert: text },
+        selection: { anchor: from + text.length },
+      })
+    } else {
+      insertBlock(editor, text)
+    }
+    editor.focus()
+  }
+
+  async function runPublish(mode: PublishMode): Promise<Published> {
+    window.clearTimeout(timers.current.save)
+    if (saving.current) await saving.current
+    const note = baseRef.current
+    if (mode === 'unpublish')
+      return api.unpublish({ path: note!.path, sha: note!.sha })
+    const input = {
+      path: note?.path,
+      sha: note?.sha,
+      data: { ...data.current, title: titleRef.current },
+      body: body.current,
+    }
+    return mode === 'update' ? api.update(input) : api.publish(input)
+  }
+
+  function published(result: Published, mode: PublishMode) {
+    replaceNote(baseRef.current, result.note)
+    clearLocal(key.current)
+    key.current = result.note.path
+    data.current = { ...result.note.data, title: titleRef.current }
+    setBase(result.note)
+    replacePath(addressOf(result.note))
+    if (mode === 'unpublish' && version.current !== saved.current) {
+      // Edits made to the live version follow it into the draft
+      setStatus('waiting')
+      void save()
+    } else {
+      saved.current = version.current
+      setStatus('saved')
+    }
+  }
+
+  async function deleteNote() {
+    const note = baseRef.current
+    window.clearTimeout(timers.current.save)
+    window.clearTimeout(timers.current.local)
+    version.current = saved.current
+    try {
+      if (note)
+        await api.remove({
+          path: note.path,
+          sha: note.sha,
+          title: titleRef.current,
+        })
+      replaceNote(note, null)
+      clearLocal(key.current)
+      goBack()
+    } catch (error) {
+      setDeleting(false)
+      failed(error)
+    }
+  }
+
+  function keepMine() {
+    const current = conflict
+    setConflict(undefined)
+    setBase(current ?? null)
+    if (current?.branch === 'main') return setStatus('changed')
+    saved.current = -1
+    void save()
+  }
+
+  // Puts a version from GitHub in place of what’s here
+  function takeVersion(note: Note) {
+    setConflict(undefined)
+    data.current = note.data
+    titleRef.current = note.data.title
+    setTitleState(note.data.title)
+    body.current = note.body
+    if (view.current) replaceText(view.current, note.body)
+    window.clearTimeout(timers.current.local)
+    window.clearTimeout(timers.current.save)
+    setBase(note)
+    saved.current = version.current
+    clearLocal(key.current)
+    setStatus('saved')
+  }
+
+  // Publishing needs an address, which comes from the title
+  function toggle(on: boolean) {
+    if (on && !slug) {
+      const field = titleField.current
+      field?.focus()
+      if (field && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        field.animate(
+          [
+            { translate: '0' },
+            { translate: '-4px' },
+            { translate: '3px' },
+            { translate: '-2px' },
+            { translate: '0' },
+          ],
+          250
+        )
+      }
+      return
+    }
+    setPublishing(on ? 'publish' : 'unpublish')
+  }
+
+  const barVisible = !isTouch || focused
+  const label = statusLabels[status]
+
+  return (
+    <div className="min-h-dvh">
+      <header className="sticky top-0 z-30 bg-ground/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-2 py-2 md:px-6">
+          <Link
+            href="/"
+            routerOptions={{ back: true }}
+            className="[--link-underline:transparent] flex items-center gap-1 rounded-lg px-2 py-1.5 text-control"
+          >
+            <ChevronLeft />
+            Notes
+          </Link>
+          <div className="flex items-center gap-2">
+            {label && (
+              <span className="text-label text-muted" role="status">
+                {label}
+              </span>
+            )}
+            {isLive && status === 'changed' && (
+              <Button
+                variant="primary"
+                size="small"
+                onPress={() => setPublishing('update')}
+              >
+                Publish changes
+              </Button>
+            )}
+            <MenuTrigger>
+              <Button variant="ghost" aria-label="More">
+                <Ellipsis />
+              </Button>
+              <Menu placement="bottom end">
+                {isLive && (
+                  <MenuItem
+                    href={`https://iamsteve.me/notes/${liveSlug}`}
+                    target="_blank"
+                  >
+                    Open on iamsteve.me
+                  </MenuItem>
+                )}
+                {base && (
+                  <MenuItem
+                    href={`https://github.com/stevemckinney/iamsteve/blob/${base.branch}/${base.path}`}
+                    target="_blank"
+                  >
+                    Open on GitHub
+                  </MenuItem>
+                )}
+                {isLive && status === 'changed' && (
+                  <MenuItem onAction={() => takeVersion(baseRef.current!)}>
+                    Discard changes
+                  </MenuItem>
+                )}
+                {!isLive && (
+                  <>
+                    {base && <MenuSeparator />}
+                    <MenuItem
+                      variant="danger"
+                      onAction={() => setDeleting(true)}
+                    >
+                      Delete draft
+                    </MenuItem>
+                  </>
+                )}
+              </Menu>
+            </MenuTrigger>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-2xl px-5 pb-16 md:px-10">
+        <textarea
+          ref={titleField}
+          aria-label="Title"
+          placeholder="Title"
+          rows={1}
+          value={title}
+          onChange={(event) => editTitle(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return
+            event.preventDefault()
+            view.current?.focus()
+          }}
+          autoFocus={!base && !title}
+          enterKeyHint="next"
+          autoCapitalize="sentences"
+          className="mt-4 block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-reading-display text-ink outline-none [field-sizing:content] placeholder:text-muted"
+        />
+        <div className="mt-2 mb-6 flex items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-0.5 pt-0.5 font-(family-name:--typeface-mono) text-label text-muted">
+            <span className="truncate">
+              {slug ? `iamsteve.me/notes/${slug}` : ' '}
+            </span>
+            {liveSlug && slug && slug !== liveSlug && (
+              <span>Moves from /notes/{liveSlug} when the changes go live</span>
+            )}
+          </div>
+          <Switch
+            isSelected={isLive}
+            onChange={toggle}
+            placement="end"
+            className="shrink-0"
+          >
+            Published
+          </Switch>
+        </div>
+
+        {problem && (
+          <Alert
+            tone="danger"
+            title="Couldn’t save to GitHub"
+            className="mb-6"
+            onDismiss={() => setProblem(null)}
+          >
+            {problem} It’s kept on this device.
+          </Alert>
+        )}
+
+        <Editor
+          initial={start.body}
+          viewRef={view}
+          onChange={(text) => {
+            body.current = text
+            changed()
+          }}
+          onUpdate={onUpdate}
+          bottomMargin={() => (barVisible ? 56 : 0) + (isTouch ? inset : 0)}
+        />
+      </main>
+
+      {barVisible && (
+        <KeyboardBar
+          view={view.current}
+          formats={formats}
+          component={component}
+          onInsert={() => setInserting({ editing: null })}
+          onEdit={(found) => setInserting({ editing: found })}
+        />
+      )}
+
+      <InsertSheet
+        isOpen={inserting !== null}
+        onOpenChange={(isOpen) => !isOpen && setInserting(null)}
+        editing={inserting?.editing ?? null}
+        onSubmit={submitComponent}
+      />
+
+      <PublishSheet
+        mode={publishing}
+        title={title}
+        slug={slug}
+        run={runPublish}
+        onDone={published}
+        onClose={() => setPublishing(null)}
+      />
+
+      <Modal isOpen={deleting} onOpenChange={setDeleting} isDismissable>
+        <Dialog>
+          <DialogHeading>Delete ‘{title || 'this draft'}’?</DialogHeading>
+          <p className="mt-2 text-body">
+            It comes off the drafts branch, and off this device.
+          </p>
+          <DialogActions>
+            <Button variant="secondary" slot="close">
+              Cancel
+            </Button>
+            <Button variant="danger" onPress={deleteNote}>
+              Delete draft
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </Modal>
+
+      <Modal isOpen={conflict !== undefined} onOpenChange={() => undefined}>
+        <Dialog>
+          <DialogHeading>
+            {conflict
+              ? 'This note changed on another device'
+              : 'This draft was deleted on another device'}
+          </DialogHeading>
+          <p className="mt-2 text-body">
+            {conflict
+              ? 'Keep the version here, or take the one from the other device?'
+              : 'Keep the version here as a new draft, or let it go?'}
+          </p>
+          <DialogActions>
+            {conflict ? (
+              <Button variant="secondary" onPress={() => takeVersion(conflict)}>
+                Take the other version
+              </Button>
+            ) : (
+              <Button
+                variant="secondary"
+                onPress={() => {
+                  setConflict(undefined)
+                  clearLocal(key.current)
+                  version.current = saved.current
+                  goBack()
+                }}
+              >
+                Let it go
+              </Button>
+            )}
+            <Button variant="primary" onPress={keepMine}>
+              Keep this version
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </Modal>
+    </div>
+  )
+}
+
+// A component that stands on its own goes on lines of its own, with a blank
+// line either side, as MDX needs
+function insertBlock(view: EditorView, block: string) {
+  const { state } = view
+  const line = state.doc.lineAt(state.selection.main.head)
+  const at = line.text.trim() ? line.to : line.from
+  const before = state.sliceDoc(0, at)
+  const after = state.sliceDoc(at)
+  const lead =
+    !before || before.endsWith('\n\n')
+      ? ''
+      : before.endsWith('\n')
+      ? '\n'
+      : '\n\n'
+  const trail = !after
+    ? '\n'
+    : after.startsWith('\n\n')
+    ? ''
+    : after.startsWith('\n')
+    ? '\n'
+    : '\n\n'
+  const insert = lead + block + trail
+  view.dispatch({
+    changes: { from: at, insert },
+    selection: { anchor: at + insert.length },
+    scrollIntoView: true,
+  })
+}

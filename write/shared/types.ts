@@ -1,0 +1,50 @@
+// Drafts live on the drafts branch as notes/<file>.md, and live notes on main
+// as content/notes/<slug>.md, the same split /new-note and /publish use
+export type Branch = 'drafts' | 'main'
+
+export interface NoteData {
+  title: string
+  date: string
+  status: 'draft' | 'published'
+  summary?: string | null
+  [key: string]: unknown
+}
+
+export interface Note {
+  path: string
+  branch: Branch
+  // The file’s blob sha. A save sends back the one it started from, so it
+  // never overwrites an edit made on another device
+  sha: string
+  data: NoteData
+  body: string
+}
+
+export interface NoteList {
+  drafts: Note[]
+  live: Note[]
+}
+
+// What the app sends to save or publish: the note as it is now, and the file
+// it started from, if it has one yet
+export interface NoteInput {
+  path?: string
+  sha?: string
+  data: NoteData
+  body: string
+}
+
+export interface Merge {
+  url: string
+  commit: string
+  pr: { number: number; url: string }
+}
+
+export type DeployState = 'waiting' | 'building' | 'live' | 'failed'
+
+// The Worker answers a save that started from an older version of the file
+// with 409 and the file as it is now
+export interface Conflict {
+  error: string
+  current: Note | null
+}
