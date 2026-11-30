@@ -59,6 +59,12 @@ describe('format', () => {
     expect(show()).toBe('A _qui|ck_ note')
   })
 
+  it('starts new bold at the edge of a word, rather than wrapping it', () => {
+    const { view, show } = editor('A |quick note')
+    toggleBold(view)
+    expect(show()).toBe('A **|**quick note')
+  })
+
   it('leaves a pair to type into', () => {
     const { view, show } = editor('A |')
     toggleBold(view)
