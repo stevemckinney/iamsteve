@@ -462,6 +462,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
     data.current = note.data
     titleRef.current = note.data.title
     setTitleState(note.data.title)
+    requestAnimationFrame(() => fit(titleField.current))
     body.current = note.body
     if (view.current) replaceText(view.current, note.body)
     window.clearTimeout(timers.current.local)
@@ -569,12 +570,18 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
 
       <main className="mx-auto w-full max-w-2xl px-5 pb-16 md:px-10">
         <textarea
-          ref={titleField}
+          ref={(field) => {
+            titleField.current = field
+            fit(field)
+          }}
           aria-label="Title"
           placeholder="Title"
           rows={1}
           value={title}
-          onChange={(event) => editTitle(event.target.value)}
+          onChange={(event) => {
+            editTitle(event.target.value)
+            fit(event.target)
+          }}
           onKeyDown={(event) => {
             if (event.key !== 'Enter') return
             event.preventDefault()
@@ -708,6 +715,14 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
       </Modal>
     </div>
   )
+}
+
+// A long title wraps onto more lines. CSS’s field-sizing does it where the
+// browser has it, and this where it hasn’t
+function fit(field: HTMLTextAreaElement | null) {
+  if (!field || CSS.supports('field-sizing', 'content')) return
+  field.style.height = 'auto'
+  field.style.height = `${field.scrollHeight}px`
 }
 
 // A component that stands on its own goes on lines of its own, with a blank
