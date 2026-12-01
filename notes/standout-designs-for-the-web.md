@@ -25,4 +25,4 @@ There’s also the way colour and typography play their parts. What I particular
 
 This stood out to me particularly as it’s something I don’t do often enough. Graphical typography can be part of the composition. It helps to bring life to a design in another way. 
 
-A side to
+A side to this is to help think a
