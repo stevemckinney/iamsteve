@@ -8,11 +8,12 @@ The writing app for iamsteve.me’s notes, at `write.iamsteve.me`. It runs on Cl
 - What’s typed is kept on the device as well, so a lapsed sign-in or a dropped signal never loses any of it.
 - It works without a signal once it’s been opened with one, with the notes it last loaded. What you write offline, new notes included, goes to GitHub when the connection comes back, and a note that changed on another device meanwhile asks which version to keep. Publishing waits for a connection. The service worker takes pages from the network first, so Access can still ask you to sign in.
 - Publish, at the top of a draft, does what `/publish` does once you’ve confirmed: a branch off main with `content/notes/<slug>.md`, a pull request, a squash merge, and the draft off the drafts branch. Then it watches Vercel’s deploy until the note is live, and the button becomes a Live badge that opens it on the site.
+- If the connection drops part way through publishing, the Worker carries on to the end, and publishing again finds it done rather than refusing. Its branches are under `write/`, so one left by a try that stopped is cleared on the next.
 - Unpublish, in the ⋯ menu of a live note, takes it back to the drafts branch through a pull request the same way.
 - An edit to a live note waits for Publish changes, which goes through a pull request too. A new title moves the note to its new address.
-- A save that started from an older version of the file, because it changed on another device, asks which version to keep rather than overwriting it.
+- A save that started from an older version of the file, because it changed on another device, asks which version to keep rather than overwriting it. A save that landed but whose answer was lost on a weak signal counts as this device’s own, so it neither asks nor starts the note twice.
 
-The address comes from the title, by the rule `scripts/process-notes.js` uses, as the Process notes action renames any note whose filename doesn’t match. Publishing stops at a line starting with `# `, which the action strips.
+The address comes from the title, by the rule `scripts/process-notes.js` uses, as the Process notes action renames any note whose filename doesn’t match. Publishing stops at a line starting with `# `, which the action strips, and at markup MDX can’t compile, such as a tag left open, which would stop the site’s build. Either way it says which line.
 
 ## Writing
 
@@ -45,7 +46,7 @@ Once, in this order, so the address is never open:
 3. In Zero Trust, add a self-hosted Access application for `write.iamsteve.me`, with a policy that allows only your GitHub account. A month’s session means signing in about once a month.
 4. Put the team’s address and the application’s audience tag in `ACCESS_TEAM` and `ACCESS_AUD` in `wrangler.jsonc`. Neither is secret.
 5. Create a fine-grained GitHub token for `stevemckinney/iamsteve` only: Contents and Pull requests to read and write, and Deployments to read.
-6. Deploy with `pnpm run deploy`, after `pnpm exec wrangler login` the first time. Then store the token with `pnpm exec wrangler secret put GITHUB_TOKEN`.
+6. Deploy with `pnpm run deploy`, after `pnpm exec wrangler login` the first time. Then store the token with `pnpm exec wrangler secret put GITHUB_TOKEN`, and the email address on your GitHub account with `pnpm exec wrangler secret put ACCESS_EMAIL`. The Worker answers that address alone, and as a secret it stays out of this public repository.
 
 On the iPhone, open the address in Safari and add it to the Home Screen. The site’s typefaces come from its Adobe Fonts kit, which needs `write.iamsteve.me` in its web project’s domains; until then the app uses the system’s.
 
@@ -55,7 +56,7 @@ The icons come from Loupe’s favicon tool, run with `pnpm favicon` in Loupe or 
 
 ## Security
 
-- Access stops anyone else before a request reaches the Worker, and the Worker checks the token Access adds as well.
+- Access stops anyone else before a request reaches the Worker. The Worker checks the token Access adds as well, and that it’s yours, so a policy set too wide still lets no one else in.
 - The Worker answers only at `write.iamsteve.me`. Its workers.dev and preview addresses are off, as they’d sit outside Access.
 - The GitHub token is a Worker secret, never in the repo or the browser.
 - The Worker writes only `notes/*.md` on the drafts branch and `content/notes/*.md` on main, and takes changes only as JSON from its own page.

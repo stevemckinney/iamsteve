@@ -21,4 +21,13 @@ export default defineConfig(({ command }) => ({
     // The site’s notes, components and icons sit outside this folder
     fs: { allow: ['..'] },
   },
+  build: {
+    rolldownOptions: {
+      // MDX’s compiler marks its files with empty directives, which bundling
+      // drops as it should
+      onwarn(warning, warn) {
+        if (warning.code !== 'MODULE_LEVEL_DIRECTIVE') warn(warning)
+      },
+    },
+  },
 }))

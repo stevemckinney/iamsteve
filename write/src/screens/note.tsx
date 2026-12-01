@@ -17,9 +17,10 @@ import {
 } from '@parchment/loupe/ui'
 import { useEffect, useRef, useState } from 'react'
 import { slugify } from '../../shared/slug'
-import type { Note, NoteData } from '../../shared/types'
+import type { Note, NoteData, Sent } from '../../shared/types'
 import { Address } from '../address'
 import { api, ApiError, type Published } from '../api'
+import { checkBody } from '../check'
 import {
   findComponent,
   writeComponent,
@@ -46,11 +47,16 @@ export function NoteScreen({ route }: { route: NoteRoute }) {
   const { list, error } = useNotes()
   // The note it opened with. Once open, the screen stays on it as it moves,
   // from a new note to a draft and from a draft to the site
-  const [opened, setOpened] = useState<{ remote: Note | null } | null>(null)
+  const [opened, setOpened] = useState<{
+    remote: Note | null | undefined
+  } | null>(null)
   if (opened) return <Writer route={route} remote={opened.remote} />
 
+  // A saved note waits for the list, so it opens on what GitHub has and saves
+  // to the same file. Only if the list can’t load does a copy kept here open
+  // without it
   const local = readLocal(route.key)
-  if (route.path && !list && !local) {
+  if (route.path && !list && !(error && local)) {
     return (
       <Frame>
         {error ? (
@@ -67,7 +73,11 @@ export function NoteScreen({ route }: { route: NoteRoute }) {
       </Frame>
     )
   }
-  const remote = route.path ? findNote(route.path) ?? null : null
+  const remote = !route.path
+    ? null
+    : list
+    ? findNote(route.path) ?? null
+    : undefined
   if (route.path && list && !remote && !local) {
     return (
       <Frame>
@@ -130,12 +140,25 @@ const blank: Formats = {
   quote: false,
 }
 
+interface Start {
+  base: Note | null
+  data: NoteData
+  body: string
+  edited: boolean
+  // What changed on GitHub since the copy here was kept, or null if its file
+  // has gone, for the screen to ask which version to keep
+  conflict?: Note | null
+  sent: Sent[]
+  // Opened from the copy here without the list, so there’s no version from
+  // GitHub to go back to
+  unsure?: boolean
+}
+
 // Where a note starts: the version on GitHub, or the one on this device if it
 // has edits that haven’t got there. If both changed, the one here shows and
-// the screen asks which to keep
-function begin(route: NoteRoute, remote: Note | null) {
+// the screen asks which to keep. Without the list, remote is undefined
+function begin(route: NoteRoute, remote: Note | null | undefined): Start {
   let local = readLocal(route.key)
-  const empty: NoteData = { title: '', date: '', status: 'draft' }
   if (
     local &&
     remote &&
@@ -145,34 +168,45 @@ function begin(route: NoteRoute, remote: Note | null) {
     clearLocal(route.key)
     local = null
   }
-  if (local && (!remote || local.base?.sha === remote.sha || !local.base)) {
+  if (!local) {
+    const empty: NoteData = { title: '', date: '', status: 'draft' }
     return {
-      base: remote,
-      data: local.data,
-      body: local.body,
-      edited: true,
-      conflict: undefined as Note | null | undefined,
+      base: remote ?? null,
+      data: remote?.data ?? empty,
+      body: remote?.body ?? '',
+      edited: false,
+      sent: [],
     }
   }
-  if (local && remote) {
-    return {
-      base: remote,
+  const start = {
+    data: local.data,
+    body: local.body,
+    edited: true,
+    sent: local.sent ?? [],
+  }
+  if (remote === undefined) {
+    const base = local.base && {
+      ...local.base,
       data: local.data,
       body: local.body,
-      edited: true,
-      conflict: remote,
     }
+    return { ...start, base, unsure: true }
   }
-  return {
-    base: remote,
-    data: remote?.data ?? empty,
-    body: remote?.body ?? '',
-    edited: false,
-    conflict: undefined,
+  // Its file has gone: deleted, published or moved on another device
+  if (!remote && local.base) return { ...start, base: null, conflict: null }
+  if (remote && local.base && local.base.sha !== remote.sha) {
+    return { ...start, base: remote, conflict: remote }
   }
+  return { ...start, base: remote }
 }
 
-function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
+function Writer({
+  route,
+  remote,
+}: {
+  route: NoteRoute
+  remote: Note | null | undefined
+}) {
   const [start] = useState(() => begin(route, remote))
   const [base, setBaseState] = useState<Note | null>(start.base)
   const [title, setTitleState] = useState(start.data.title)
@@ -186,6 +220,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
       : 'untitled'
   )
   const [problem, setProblem] = useState<string | null>(null)
+  const [signedOut, setSignedOut] = useState(false)
   const [conflict, setConflictState] = useState<Note | null | undefined>(
     start.conflict
   )
@@ -207,8 +242,14 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
   const data = useRef(start.data)
   const body = useRef(start.body)
   const key = useRef(route.key)
+  // Saves sent without an answer back, which may have landed all the same.
+  // Sent with the next save, they let GitHub’s copy be known as this one’s
+  const unanswered = useRef(start.sent)
   // While it’s open, this screen saves its note, and syncing leaves it alone
   const release = useRef(() => {})
+  // Closed, the screen’s last save still finishes, but its address is the
+  // list’s by then
+  const closed = useRef(false)
   // Each change counts up, and a save remembers the count it sent, so an
   // edit made while it was on its way still gets saved
   const version = useRef(start.edited ? 1 : 0)
@@ -245,6 +286,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
       data: { ...data.current, title: titleRef.current },
       body: body.current,
       edited: Date.now(),
+      sent: unanswered.current,
     })
   }
 
@@ -276,15 +318,18 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
     if (!titleRef.current.trim()) return setStatus('untitled')
     const sent = version.current
     const first = !baseRef.current
+    const attempt = { title: titleRef.current, body: body.current }
     const run = (async () => {
       setStatus('saving')
       try {
         const note = await api.save({
           path: baseRef.current?.path,
           sha: baseRef.current?.sha,
-          data: { ...data.current, title: titleRef.current },
-          body: body.current,
+          data: { ...data.current, title: attempt.title },
+          body: attempt.body,
+          sent: unanswered.current.length ? unanswered.current : undefined,
         })
+        unanswered.current = []
         replaceNote(baseRef.current, note)
         data.current = { ...note.data, title: titleRef.current }
         setBase(note)
@@ -292,9 +337,10 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
         if (first) {
           clearLocal(key.current)
           rekey(note.path)
-          replacePath(addressOf(note))
+          if (!closed.current) replacePath(addressOf(note))
         }
         setProblem(null)
+        setSignedOut(false)
         if (version.current === sent) {
           clearLocal(key.current)
           setStatus('saved')
@@ -304,6 +350,10 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
           timers.current.save = window.setTimeout(save, 4000)
         }
       } catch (error) {
+        // A connection lost on the way back can still have saved it
+        if (error instanceof ApiError && error.status === 0) {
+          unanswered.current = [...unanswered.current, attempt].slice(-3)
+        }
         failed(error)
       }
     })()
@@ -317,24 +367,42 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
   function rekey(next: string) {
     release.current()
     key.current = next
-    release.current = holdNote(next)
+    // Once closed, its last save lets go when it’s done
+    release.current = closed.current ? () => undefined : holdNote(next)
   }
 
   function failed(error: unknown) {
     keepLocal()
-    if (error instanceof ApiError && error.status === 409) {
-      setConflict(error.current ?? null)
-      return setStatus('conflict')
+    // A 409 without the note is a name or address taken, not a conflict
+    if (
+      error instanceof ApiError &&
+      error.status === 409 &&
+      error.current !== undefined
+    ) {
+      return onConflict(error.current)
     }
     if (error instanceof ApiError && error.status === 0)
       return setStatus('offline')
+    if (error instanceof ApiError && error.status === 401) {
+      setSignedOut(true)
+      return setStatus('offline')
+    }
     setStatus('failed')
     setProblem(error instanceof Error ? error.message : String(error))
+  }
+
+  // Changed on another device, or gone from it, so the screen asks which
+  // version to keep
+  function onConflict(current: Note | null) {
+    keepLocal()
+    setConflict(current)
+    setStatus('conflict')
   }
 
   // Anything waiting is sent when the app goes to the background, when the
   // connection comes back, and when the screen closes
   useEffect(() => {
+    closed.current = false
     release.current = holdNote(key.current)
     const hidden = () => {
       if (document.visibilityState !== 'hidden') return
@@ -350,6 +418,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
         ? window.setTimeout(save, 1000)
         : undefined
     return () => {
+      closed.current = true
       window.clearTimeout(pending)
       document.removeEventListener('visibilitychange', hidden)
       removeEventListener('online', online)
@@ -421,11 +490,13 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
     const note = baseRef.current
     if (mode === 'unpublish')
       return api.unpublish({ path: note!.path, sha: note!.sha })
+    await checkBody(body.current)
     const input = {
       path: note?.path,
       sha: note?.sha,
       data: { ...data.current, title: titleRef.current },
       body: body.current,
+      sent: unanswered.current.length ? unanswered.current : undefined,
     }
     return mode === 'update' ? api.update(input) : api.publish(input)
   }
@@ -435,8 +506,9 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
     clearLocal(key.current)
     rekey(result.note.path)
     data.current = { ...result.note.data, title: titleRef.current }
+    unanswered.current = []
     setBase(result.note)
-    replacePath(addressOf(result.note))
+    if (!closed.current) replacePath(addressOf(result.note))
     if (mode === 'unpublish' && version.current !== saved.current) {
       // Edits made to the live version follow it into the draft
       setStatus('waiting')
@@ -490,6 +562,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
     window.clearTimeout(timers.current.save)
     setBase(note)
     saved.current = version.current
+    unanswered.current = []
     clearLocal(key.current)
     setStatus('saved')
   }
@@ -591,7 +664,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
                     Open on GitHub
                   </MenuItem>
                 )}
-                {isLive && status === 'changed' && (
+                {isLive && status === 'changed' && !start.unsure && (
                   <MenuItem onAction={() => takeVersion(baseRef.current!)}>
                     Discard changes
                   </MenuItem>
@@ -665,6 +738,28 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
           </Alert>
         )}
 
+        {signedOut && (
+          <Alert
+            tone="warning"
+            title="Your sign-in has run out"
+            className="mb-6"
+            actions={
+              <Button
+                variant="secondary"
+                size="small"
+                onPress={() => {
+                  keepLocal()
+                  location.reload()
+                }}
+              >
+                Sign in again
+              </Button>
+            }
+          >
+            What you’ve written is kept on this device.
+          </Alert>
+        )}
+
         <Editor
           initial={start.body}
           viewRef={view}
@@ -700,6 +795,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
         slug={slug}
         run={runPublish}
         onDone={published}
+        onConflict={onConflict}
         onClose={() => setPublishing(null)}
       />
 
@@ -725,7 +821,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
           <DialogHeading>
             {conflict
               ? 'This note changed on another device'
-              : 'This draft was deleted on another device'}
+              : 'This note was moved or deleted on another device'}
           </DialogHeading>
           <p className="mt-2 text-body">
             {conflict

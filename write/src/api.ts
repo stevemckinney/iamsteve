@@ -33,6 +33,9 @@ async function call<T>(
       // A lapsed Access session redirects to its sign-in page, which a fetch
       // can’t follow, so the app says so instead
       redirect: 'manual',
+      // A request that hangs on a weak signal gives up, so the ones queued
+      // behind it can go
+      signal: AbortSignal.timeout(60_000),
     })
   } catch {
     throw new ApiError(
@@ -56,15 +59,27 @@ async function call<T>(
 
 export type Published = Merge & { note: Note; warning?: string }
 
+// GitHub takes changes to a branch one at a time, so the app sends them one
+// after another: the note on screen, and others syncing when a signal returns
+let writes: Promise<unknown> = Promise.resolve()
+
+function queue<T>(send: () => Promise<T>) {
+  const result = writes.then(send, send)
+  writes = result.catch(() => undefined)
+  return result
+}
+
 export const api = {
   list: () => call<NoteList>('GET', '/notes'),
-  save: (input: NoteInput) => call<Note>('PUT', '/drafts', input),
+  save: (input: NoteInput) => queue(() => call<Note>('PUT', '/drafts', input)),
   remove: (note: { path: string; sha: string; title?: string }) =>
-    call<{ deleted: true }>('DELETE', '/drafts', note),
-  publish: (input: NoteInput) => call<Published>('POST', '/publish', input),
+    queue(() => call<{ deleted: true }>('DELETE', '/drafts', note)),
+  publish: (input: NoteInput) =>
+    queue(() => call<Published>('POST', '/publish', input)),
   unpublish: (note: { path: string; sha: string }) =>
-    call<Published>('POST', '/unpublish', note),
-  update: (input: NoteInput) => call<Published>('PUT', '/live', input),
+    queue(() => call<Published>('POST', '/unpublish', note)),
+  update: (input: NoteInput) =>
+    queue(() => call<Published>('PUT', '/live', input)),
   deploy: (sha: string) =>
     call<{ state: DeployState; url?: string }>('GET', `/deploys/${sha}`),
 }

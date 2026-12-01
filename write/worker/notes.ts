@@ -9,7 +9,7 @@ import type {
   NoteInput,
   NoteList,
 } from '../shared/types'
-import { read, write } from './frontmatter'
+import { read, tidy, write } from './frontmatter'
 import { decode, encode, GitHubError, type GitHub } from './github'
 import { HttpError } from './http'
 
@@ -78,41 +78,60 @@ export async function saveDraft(
     date: input.data.date || new Date().toISOString(),
   }
   const text = format(data, input.body)
-  const body = read(text).body
+  const saved = (path: string, sha: string): Note => ({
+    path,
+    branch: 'drafts',
+    sha,
+    data,
+    body: read(text).body,
+  })
+  // Over the file it replaces, if there is one, and without a commit when
+  // that says the same already
+  const put = async (path: string, file?: { sha: string; text?: string }) =>
+    saved(
+      path,
+      file?.text === text
+        ? file.sha
+        : await putFile(gh, {
+            path,
+            branch: 'drafts',
+            text,
+            sha: file?.sha,
+            message:
+              message ??
+              `${file ? 'Update draft' : 'Start note'}: ${data.title}`,
+          })
+    )
 
   if (input.path) {
     if (!input.sha) throw new HttpError(400, 'A saved draft needs its sha')
     try {
-      const sha = await putFile(gh, {
-        path: input.path,
-        branch: 'drafts',
-        text,
-        sha: input.sha,
-        message: message ?? `Update draft: ${data.title}`,
-      })
-      return { path: input.path, branch: 'drafts', sha, data, body }
+      return await put(input.path, { sha: input.sha })
     } catch (error) {
-      if (isStale(error)) throw await conflict(gh, input.path, 'drafts')
-      throw error
+      if (!isStale(error)) throw error
     }
+    // GitHub refuses a save when the file’s changed since, and now and then
+    // when another file on the branch changed at the same moment. A file
+    // that’s still as it was, or that this device wrote, is safe to save over
+    const current = await getFile(gh, input.path, 'drafts')
+    if (current && (current.sha === input.sha || isOurs(current.text, input))) {
+      return put(input.path, current)
+    }
+    throw conflictWith(input.path, 'drafts', current)
   }
 
   const slug = slugify(data.title) || 'untitled'
   for (let n = 0; n < 20; n++) {
     const path = `${folders.drafts}/${n ? `${slug}-${n + 1}` : slug}.md`
     try {
-      const sha = await putFile(gh, {
-        path,
-        branch: 'drafts',
-        text,
-        message: message ?? `Start note: ${data.title}`,
-      })
-      return { path, branch: 'drafts', sha, data, body }
+      return await put(path)
     } catch (error) {
       // 422 without a sha means a file already has the name
-      if (error instanceof GitHubError && error.status === 422) continue
-      throw error
+      if (!(error instanceof GitHubError && error.status === 422)) throw error
     }
+    // The same note, from a first save whose answer didn’t arrive
+    const existing = await getFile(gh, path, 'drafts')
+    if (existing && isOurs(existing.text, input)) return put(path, existing)
   }
   throw new HttpError(409, 'Couldn’t find a free name for this draft')
 }
@@ -141,37 +160,39 @@ export async function publishDraft(
 ): Promise<Merge & { note: Note; warning?: string }> {
   const slug = addressFor(input.data.title)
   const path = `${folders.main}/${slug}.md`
-
-  const draft = input.path ? await getFile(gh, input.path, 'drafts') : null
-  if (draft && draft.sha !== input.sha) {
-    throw await conflict(gh, input.path!, 'drafts')
-  }
-  if (await getFile(gh, path, 'main')) {
-    throw new HttpError(
-      409,
-      `A live note already has the address /notes/${slug}. A different title gives this one its own`
-    )
-  }
   checkHeadings(input.body)
 
-  const data: NoteData = {
-    ...input.data,
-    status: 'published',
-    date: new Date().toISOString(),
+  const draft = input.path ? await getFile(gh, input.path, 'drafts') : null
+  if (draft && draft.sha !== input.sha && !isOurs(draft.text, input)) {
+    throw conflictWith(input.path!, 'drafts', draft)
   }
-  const text = format(data, input.body)
-  const merge = await mergeChange(gh, {
-    branch: `note/${slug}`,
-    title: `Add note: ${data.title}`,
-    body: `Publishes ${site}/notes/${slug}.`,
-    files: [{ path, text }],
-  })
+  // Live already, with this note in it, means a publish went through but its
+  // answer didn’t arrive. What’s left is to clear the draft
+  const live = await getFile(gh, path, 'main')
+  if (live && !isOurs(live.text, input)) throw clash(slug)
+
+  let merge: Omit<Merge, 'url'> & { sha: string; text: string }
+  if (live) {
+    merge = { commit: await mainHead(gh), sha: live.sha, text: live.text }
+  } else {
+    const text = format(
+      { ...input.data, status: 'published', date: new Date().toISOString() },
+      input.body
+    )
+    const change = await mergeChange(gh, {
+      branch: `write/publish-${slug}`,
+      title: `Add note: ${input.data.title}`,
+      body: `Publishes ${site}/notes/${slug}.`,
+      files: [{ path, text }],
+    })
+    merge = { ...change, sha: change.shas[path], text }
+  }
 
   let warning: string | undefined
   if (draft && input.path) {
     try {
       await gh.request('DELETE', `/contents/${filePath(input.path)}`, {
-        message: `Remove published note: ${data.title}`,
+        message: `Remove published note: ${input.data.title}`,
         sha: draft.sha,
         branch: 'drafts',
       })
@@ -181,15 +202,10 @@ export async function publishDraft(
   }
 
   return {
-    ...merge,
+    commit: merge.commit,
+    pr: merge.pr,
     url: `${site}/notes/${slug}`,
-    note: {
-      path,
-      branch: 'main',
-      sha: merge.shas[path],
-      data,
-      body: read(text).body,
-    },
+    note: toNote(path, 'main', merge.sha, merge.text),
     warning,
   }
 }
@@ -200,22 +216,37 @@ export async function unpublishNote(
   gh: GitHub,
   input: { path: string; sha: string }
 ): Promise<Merge & { note: Note }> {
-  const live = await liveFile(gh, input)
-  const { data, body } = read(live.text)
   const slug = input.path.replace(/^.*\/|\.md$/g, '')
+  const url = `${site}/notes/${slug}`
+  const live = await getFile(gh, input.path, 'main')
+  if (!live) {
+    // Off the site and back in the drafts already, from an unpublish whose
+    // answer didn’t arrive
+    const path = `${folders.drafts}/${slug}.md`
+    const draft = await getFile(gh, path, 'drafts')
+    if (!draft) throw new HttpError(404, 'This note isn’t live any more')
+    return {
+      commit: await mainHead(gh),
+      url,
+      note: toNote(path, 'drafts', draft.sha, draft.text),
+    }
+  }
+  if (live.sha !== input.sha) throw conflictWith(input.path, 'main', live)
+
+  // A second try finds the draft the first one made, rather than another
   const note = toNote(input.path, 'main', live.sha, live.text)
   const draft = await saveDraft(
     gh,
-    { data: { ...note.data, status: 'draft' }, body },
+    { data: { ...note.data, status: 'draft' }, body: note.body },
     `Return note to drafts: ${note.data.title}`
   )
   const merge = await mergeChange(gh, {
-    branch: `unpublish/${slug}`,
-    title: `Unpublish note: ${note.data.title || data.title}`,
-    body: `Takes ${site}/notes/${slug} off the site. It’s back on the drafts branch as \`${draft.path}\`.`,
+    branch: `write/unpublish-${slug}`,
+    title: `Unpublish note: ${note.data.title}`,
+    body: `Takes ${url} off the site. It’s back on the drafts branch as \`${draft.path}\`.`,
     files: [{ path: input.path, sha: live.sha }],
   })
-  return { ...merge, url: `${site}/notes/${slug}`, note: draft }
+  return { commit: merge.commit, pr: merge.pr, url, note: draft }
 }
 
 // An edit to a live note goes through a pull request too. A new title means a
@@ -227,12 +258,26 @@ export async function updateNote(
   if (!input.path || !input.sha) {
     throw new HttpError(400, 'An update needs the live note’s path and sha')
   }
-  const live = await liveFile(gh, { path: input.path, sha: input.sha })
-  const before = read(live.text).data
   const slug = addressFor(input.data.title)
   const path = `${folders.main}/${slug}.md`
   checkHeadings(input.body)
 
+  const live = await getFile(gh, input.path, 'main')
+  const target = path === input.path ? live : await getFile(gh, path, 'main')
+  // Live as it is already: an update that went through, though its answer
+  // didn’t arrive, or one with nothing in it to change
+  if (target && isOurs(target.text, input) && (path === input.path || !live)) {
+    return {
+      commit: await mainHead(gh),
+      url: `${site}/notes/${slug}`,
+      note: toNote(path, 'main', target.sha, target.text),
+    }
+  }
+  if (!live) throw new HttpError(404, 'This note isn’t live any more')
+  if (live.sha !== input.sha) throw conflictWith(input.path, 'main', live)
+  if (target && path !== input.path) throw clash(slug)
+
+  const before = read(live.text).data
   const data: NoteData = {
     ...input.data,
     status: 'published',
@@ -242,32 +287,19 @@ export async function updateNote(
   const files: FileChange[] = [
     { path, text, sha: path === input.path ? live.sha : undefined },
   ]
-  if (path !== input.path) {
-    if (await getFile(gh, path, 'main')) {
-      throw new HttpError(
-        409,
-        `A live note already has the address /notes/${slug}. A different title gives this one its own`
-      )
-    }
-    files.push({ path: input.path, sha: live.sha })
-  }
+  if (path !== input.path) files.push({ path: input.path, sha: live.sha })
 
   const merge = await mergeChange(gh, {
-    branch: `update/${slug}`,
+    branch: `write/update-${slug}`,
     title: `Update note: ${data.title}`,
     body: `Updates ${site}/notes/${slug}.`,
     files,
   })
   return {
-    ...merge,
+    commit: merge.commit,
+    pr: merge.pr,
     url: `${site}/notes/${slug}`,
-    note: {
-      path,
-      branch: 'main',
-      sha: merge.shas[path],
-      data,
-      body: read(text).body,
-    },
+    note: toNote(path, 'main', merge.shas[path], text),
   }
 }
 
@@ -305,11 +337,8 @@ async function mergeChange(
   gh: GitHub,
   change: { branch: string; title: string; body: string; files: FileChange[] }
 ): Promise<Omit<Merge, 'url'> & { shas: Record<string, string> }> {
-  const main = await gh.request<{ object: { sha: string } }>(
-    'GET',
-    '/git/ref/heads/main'
-  )
-  const branch = await createBranch(gh, change.branch, main.object.sha)
+  const { branch } = change
+  await createBranch(gh, branch, await mainHead(gh))
   try {
     const shas: Record<string, string> = {}
     for (const file of change.files) {
@@ -348,21 +377,26 @@ async function mergeChange(
   }
 }
 
+async function mainHead(gh: GitHub) {
+  const main = await gh.request<{ object: { sha: string } }>(
+    'GET',
+    '/git/ref/heads/main'
+  )
+  return main.object.sha
+}
+
 async function createBranch(gh: GitHub, name: string, sha: string) {
-  for (let n = 1; n <= 10; n++) {
-    const branch = n === 1 ? name : `${name}-${n}`
-    try {
-      await gh.request('POST', '/git/refs', {
-        ref: `refs/heads/${branch}`,
-        sha,
-      })
-      return branch
-    } catch (error) {
-      if (error instanceof GitHubError && error.status === 422) continue
-      throw error
-    }
+  const create = () =>
+    gh.request('POST', '/git/refs', { ref: `refs/heads/${name}`, sha })
+  try {
+    await create()
+  } catch (error) {
+    if (!(error instanceof GitHubError && error.status === 422)) throw error
+    // Left by a try that stopped part way. Branches under write/ are the
+    // app’s own, so it clears it and starts again
+    await removeBranch(gh, name)
+    await create()
   }
-  throw new HttpError(409, `Couldn’t make a branch for ${name}`)
 }
 
 async function removeBranch(gh: GitHub, branch: string) {
@@ -427,23 +461,40 @@ async function putFile(
   return result.content.sha
 }
 
-async function liveFile(gh: GitHub, input: { path: string; sha: string }) {
-  const live = await getFile(gh, input.path, 'main')
-  if (!live) throw new HttpError(404, 'This note isn’t live any more')
-  if (live.sha !== input.sha) throw await conflict(gh, input.path, 'main')
-  return live
-}
-
 // A save that started from an older version answers with the file as it is now
 async function conflict(gh: GitHub, path: string, branch: Branch) {
-  const current = await getFile(gh, path, branch)
+  return conflictWith(path, branch, await getFile(gh, path, branch))
+}
+
+function conflictWith(
+  path: string,
+  branch: Branch,
+  current: { sha: string; text: string } | null
+) {
   return new HttpError(409, 'This note changed on another device', {
     current: current ? toNote(path, branch, current.sha, current.text) : null,
   })
 }
 
+function clash(slug: string) {
+  return new HttpError(
+    409,
+    `A live note already has the address /notes/${slug}. A different title gives this one its own`
+  )
+}
+
 function isStale(error: unknown) {
   return error instanceof GitHubError && error.status === 409
+}
+
+// A file this device wrote: the note as it’s being sent now, or a save whose
+// answer was lost on the way back
+function isOurs(text: string, input: NoteInput) {
+  const { data, body } = read(text)
+  return [
+    { title: input.data.title, body: input.body },
+    ...(input.sent ?? []),
+  ].some((sent) => sent.title === data.title && tidy(sent.body) === body)
 }
 
 function toNote(path: string, branch: Branch, sha: string, text: string): Note {
@@ -474,16 +525,16 @@ function addressFor(title: string) {
   return slug
 }
 
-// The Process notes action strips a line that starts with “# ”, even in a
-// code block, so a note with one would lose it on the way to main
+// The Process notes action strips the first line that starts with “# ”, even
+// in code, so a note with one would lose it on the way to main. This is its
+// own pattern, which reaches past blank lines after a # on its own
 function checkHeadings(body: string) {
-  const line = body.split('\n').findIndex((text) => /^#\s/.test(text))
-  if (line !== -1) {
+  const match = body.match(/^#\s+.+$/m)
+  if (match) {
+    const line = body.slice(0, match.index).split('\n').length
     throw new HttpError(
       422,
-      `Line ${
-        line + 1
-      } starts with “# ”, which the Process notes action strips. A heading takes ## instead`
+      `Line ${line} starts with “# ”, which the Process notes action takes out, even in code. A heading takes ## instead`
     )
   }
 }

@@ -1,4 +1,4 @@
-import type { Branch, NoteData } from '../shared/types'
+import type { Branch, NoteData, Sent } from '../shared/types'
 
 // What’s typed is kept on the device as it changes, so a lapsed sign-in, a
 // dropped connection or a closed tab never loses any of it
@@ -8,6 +8,8 @@ export interface Local {
   data: NoteData
   body: string
   edited: number
+  // Saves that went without an answer, which may have landed all the same
+  sent?: Sent[]
 }
 
 const prefix = 'write:'

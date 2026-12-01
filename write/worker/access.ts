@@ -6,6 +6,9 @@ export interface AccessEnv {
   ACCESS_TEAM?: string
   // The Access application’s audience tag
   ACCESS_AUD?: string
+  // Your address, as Access has it from GitHub. A secret, set with wrangler
+  // secret put, so it stays out of the repository
+  ACCESS_EMAIL?: string
 }
 
 let keys: { team: string; set: ReturnType<typeof createRemoteJWKSet> }
@@ -15,11 +18,15 @@ let keys: { team: string; set: ReturnType<typeof createRemoteJWKSet> }
 // nowhere either
 export async function verifyAccess(request: Request, env: AccessEnv) {
   const team = env.ACCESS_TEAM?.replace(/\/+$/, '')
+  const owner = env.ACCESS_EMAIL?.trim().toLowerCase()
   if (!team || !env.ACCESS_AUD) {
     throw new HttpError(
       503,
       'Cloudflare Access isn’t set up for this app yet, so it won’t answer'
     )
+  }
+  if (!owner) {
+    throw new HttpError(503, 'The ACCESS_EMAIL secret isn’t set')
   }
   const token = request.headers.get('Cf-Access-Jwt-Assertion')
   if (!token) throw new HttpError(401, 'Sign in through Cloudflare Access')
@@ -29,12 +36,19 @@ export async function verifyAccess(request: Request, env: AccessEnv) {
       set: createRemoteJWKSet(new URL(`${team}/cdn-cgi/access/certs`)),
     }
   }
+  let email: unknown
   try {
-    await jwtVerify(token, keys.set, {
+    const { payload } = await jwtVerify(token, keys.set, {
       issuer: team,
       audience: env.ACCESS_AUD,
     })
+    email = payload.email
   } catch {
     throw new HttpError(403, 'Cloudflare Access didn’t vouch for this request')
+  }
+  // Access lets in whoever its policy allows. The Worker answers only you, so
+  // a policy set too wide still lets no one else write
+  if (typeof email !== 'string' || email.toLowerCase() !== owner) {
+    throw new HttpError(403, 'This app only answers its owner')
   }
 }

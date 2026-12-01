@@ -55,6 +55,7 @@ export function syncDrafts() {
           sha: local.base?.sha,
           data: local.data,
           body: local.body,
+          sent: local.sent,
         })
         // Opened and changed while it was on its way, the newer copy stays
         if (readLocal(local.key)?.edited === local.edited) clearLocal(local.key)

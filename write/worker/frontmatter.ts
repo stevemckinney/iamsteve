@@ -8,9 +8,31 @@ export function read(text: string) {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
   if (!match) return { data: {} as Record<string, unknown>, body: tidy(text) }
   return {
-    data: (parse(match[1]) ?? {}) as Record<string, unknown>,
+    data: parseData(match[1]),
     body: tidy(text.slice(match[0].length)),
   }
+}
+
+// Frontmatter written by hand can be YAML the parser won’t take, such as an
+// apostrophe inside single quotes. One note like that mustn’t stop the rest
+// loading, so it’s read a line at a time instead, and saving it from the app
+// writes it out properly
+function parseData(yaml: string): Record<string, unknown> {
+  try {
+    const data = parse(yaml)
+    if (data && typeof data === 'object' && !Array.isArray(data)) return data
+  } catch {
+    // Read below
+  }
+  return Object.fromEntries(
+    yaml.split(/\r?\n/).flatMap((line) => {
+      const pair = line.match(/^([A-Za-z_][\w-]*):[ \t]*(.*?)[ \t]*$/)
+      if (!pair) return []
+      return [
+        [pair[1], pair[2] ? pair[2].replace(/^(['"])(.*)\1$/, '$2') : null],
+      ]
+    })
+  )
 }
 
 // Written as /new-note writes a note, and as Prettier leaves one: single
@@ -41,6 +63,6 @@ export function write(data: Record<string, unknown>, body: string) {
 
 // The blank line after the frontmatter and the file’s last newline belong to
 // the file, not to what’s written in it
-function tidy(body: string) {
+export function tidy(body: string) {
   return body.replace(/^(?:[ \t]*\r?\n)+/, '').replace(/\s+$/, '')
 }

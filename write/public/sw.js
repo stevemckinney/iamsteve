@@ -2,7 +2,8 @@
 //
 // It keeps the page and its files from the first visit. Pages and the list of
 // notes come from the network first, so Cloudflare Access can still ask to
-// sign in, and from the cache only when there’s no network. The built files
+// sign in, and from the cache only when there’s no network, or for a page,
+// when the network’s taken three seconds without answering. The built files
 // in /assets have a hash in their names, so a cached one is never out of date
 // and comes from the cache first.
 //
@@ -34,7 +35,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     // Every address is the same page, which works out the route itself
-    event.respondWith(fromNetwork(request, new Request('/')))
+    event.respondWith(fromNetwork(request, new Request('/'), 3000))
   } else if (url.pathname === '/api/notes') {
     event.respondWith(fromNetwork(request, request))
   } else if (url.pathname.startsWith('/assets/')) {
@@ -59,14 +60,23 @@ async function keepPage() {
   }
 }
 
-async function fromNetwork(request, key) {
-  try {
-    const response = await fetch(request)
+async function fromNetwork(request, key, patience) {
+  const network = fetch(request).then(async (response) => {
     if (response.ok && response.type === 'basic') {
       const cache = await caches.open(cacheName)
       await cache.put(key, response.clone())
     }
     return response
+  })
+  // On a weak signal the page opens from the cache, or waits on if it isn’t
+  // there, and the network’s answer still updates the cache for next time
+  const slow =
+    patience &&
+    new Promise((resolve) => setTimeout(resolve, patience)).then(
+      async () => (await caches.match(key, match)) ?? network
+    )
+  try {
+    return await (slow ? Promise.race([network, slow]) : network)
   } catch (error) {
     const cached = await caches.match(key, match)
     if (cached) return cached

@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
+import { exportJWK, generateKeyPair, SignJWT } from 'jose'
+import { verifyAccess } from './access'
 import { read, write } from './frontmatter'
 import { createClient } from './github'
 import { FakeRepo, fakeFetch } from './fake'
@@ -33,11 +35,11 @@ summary: 'There’s a strong bias towards just a little more.'
 A first line.
 `
 
-function setup(options = {}) {
+function setup(options = {}, drafts: Record<string, string> = {}) {
   const repo = new FakeRepo(
     {
       main: { 'content/notes/a-live-note.md': live, 'package.json': '{}' },
-      drafts: { 'notes/jevons-paradox.md': draft },
+      drafts: { 'notes/jevons-paradox.md': draft, ...drafts },
     },
     options
   )
@@ -120,12 +122,18 @@ describe('notes', () => {
 
   it('stops a line the Process notes action would strip', async () => {
     const { gh } = setup()
-    const error = await publishDraft(gh, {
-      data: { title: 'Shell', date: '', status: 'draft' },
-      body: '```sh\n# a comment\n```',
-    }).catch((error) => error)
-    expect(error.status).toBe(422)
-    expect(error.message).toMatch(/Line 2/)
+    for (const [body, line] of [
+      ['```sh\n# a comment\n```', 2],
+      // A # on its own takes the next words with it
+      ['First\n\n#\n\nGone too', 3],
+    ] as const) {
+      const error = await publishDraft(gh, {
+        data: { title: 'Shell', date: '', status: 'draft' },
+        body,
+      }).catch((error) => error)
+      expect(error.status).toBe(422)
+      expect(error.message).toMatch(`Line ${line} `)
+    }
   })
 
   it('unpublishes back to the drafts branch', async () => {
@@ -159,6 +167,122 @@ describe('notes', () => {
     const [note] = (await listNotes(gh)).drafts
     await deleteDraft(gh, note)
     expect(repo.files('drafts')!.size).toBe(0)
+  })
+
+  it('saves over its own save when the answer was lost', async () => {
+    const { gh, repo } = setup()
+    const [note] = (await listNotes(gh)).drafts
+    // Landed on GitHub, but the phone never heard back
+    await saveDraft(gh, { ...note, body: 'Lost on the way back' })
+    const saved = await saveDraft(gh, {
+      ...note,
+      body: 'Written since',
+      sent: [{ title: note.data.title, body: 'Lost on the way back' }],
+    })
+    expect(read(repo.files('drafts')!.get(note.path)!).body).toBe(
+      'Written since'
+    )
+    expect(saved.sha).not.toBe(note.sha)
+  })
+
+  it('starts a note once, when its first answer was lost', async () => {
+    const { gh, repo } = setup()
+    const first = { title: 'On the train', body: 'Signal comes and goes' }
+    await saveDraft(gh, {
+      data: { title: first.title, date: '', status: 'draft' },
+      body: first.body,
+    })
+    const again = await saveDraft(gh, {
+      data: { title: first.title, date: '', status: 'draft' },
+      body: 'Signal comes and goes, and comes back',
+      sent: [first],
+    })
+    expect(again.path).toBe('notes/on-the-train.md')
+    expect(repo.files('drafts')!.has('notes/on-the-train-2.md')).toBe(false)
+  })
+
+  it('tries a save again when another file on the branch got in first', async () => {
+    const repo = new FakeRepo({ drafts: { 'notes/jevons-paradox.md': draft } })
+    const fake = fakeFetch(repo)
+    let races = 1
+    const gh = createClient('token', 'stevemckinney/iamsteve', (input, init) =>
+      init?.method === 'PUT' && races-- > 0
+        ? Promise.resolve(
+            new Response('{"message":"is at x"}', { status: 409 })
+          )
+        : fake(input, init)
+    )
+    const [note] = (await listNotes(gh)).drafts
+    const saved = await saveDraft(gh, { ...note, body: 'Raced' })
+    expect(saved.body).toBe('Raced')
+  })
+
+  it('finishes a publish whose answer was lost, rather than refusing it', async () => {
+    const { gh, repo } = setup()
+    const [note] = (await listNotes(gh)).drafts
+    const first = await publishDraft(gh, note)
+    const again = await publishDraft(gh, note)
+    expect(again.note).toEqual(first.note)
+    expect(again.pr).toBeUndefined()
+    expect(repo.pulls.size).toBe(1)
+  })
+
+  it('clears a branch left by a publish that stopped part way', async () => {
+    const { gh, repo } = setup()
+    const [note] = (await listNotes(gh)).drafts
+    repo.branches.set(
+      'write/publish-jevons-paradox',
+      repo.branches.get('main')!
+    )
+    await publishDraft(gh, note)
+    expect([...repo.branches.keys()].sort()).toEqual(['drafts', 'main'])
+  })
+
+  it('unpublishes once, however many times it’s asked', async () => {
+    const { gh, repo } = setup()
+    const [note] = (await listNotes(gh)).live
+    // A first try that saved the draft, then stopped
+    await saveDraft(gh, {
+      data: { ...note.data, status: 'draft' },
+      body: note.body,
+    })
+    await unpublishNote(gh, note)
+    const again = await unpublishNote(gh, note)
+    expect(again.note.path).toBe('notes/a-live-note.md')
+    expect(
+      [...repo.files('drafts')!.keys()].filter((path) =>
+        path.startsWith('notes/a-live-note')
+      )
+    ).toEqual(['notes/a-live-note.md'])
+  })
+
+  it('takes an update that’s live already as done', async () => {
+    const { gh, repo } = setup()
+    const [note] = (await listNotes(gh)).live
+    const change = { ...note, body: 'Edited' }
+    const first = await updateNote(gh, change)
+    const again = await updateNote(gh, change)
+    expect(again.note.sha).toBe(first.note.sha)
+    // Nothing changed, so no pull request
+    await updateNote(gh, first.note)
+    expect(repo.pulls.size).toBe(1)
+  })
+
+  it('lists every note when one has frontmatter YAML won’t read', async () => {
+    const { gh } = setup(
+      {},
+      {
+        'notes/broken.md': `---\ntitle: 'It's a mess: really'\ndate: '2026-11-30T09:00:00.000Z'\nstatus: draft\nsummary:\n---\n\nStill here.\n`,
+      }
+    )
+    const notes = await listNotes(gh)
+    const broken = notes.drafts.find((note) => note.path === 'notes/broken.md')!
+    expect(broken.data).toMatchObject({
+      title: "It's a mess: really",
+      status: 'draft',
+      summary: null,
+    })
+    expect(notes.drafts).toHaveLength(2)
   })
 
   it('follows a deploy from waiting to live', async () => {
@@ -222,12 +346,63 @@ describe('api', () => {
     const response = await handle(
       request('/api/drafts', {
         method: 'PUT',
-        body: JSON.stringify({ ...note, sha: 'b'.repeat(40) }),
+        body: JSON.stringify({
+          ...note,
+          sha: 'b'.repeat(40),
+          body: 'Written elsewhere',
+        }),
       }),
       gh
     )
     expect(response.status).toBe(409)
     expect((await response.json()).current.path).toBe(note.path)
+  })
+})
+
+describe('access', () => {
+  const team = 'https://team.cloudflareaccess.com'
+  const env = {
+    ACCESS_TEAM: team,
+    ACCESS_AUD: 'aud',
+    ACCESS_EMAIL: 'Me@Example.com',
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  async function signedIn(email: string) {
+    const { publicKey, privateKey } = await generateKeyPair('RS256')
+    const jwk = { ...(await exportJWK(publicKey)), kid: 'key', alg: 'RS256' }
+    vi.stubGlobal('fetch', async () => Response.json({ keys: [jwk] }))
+    const token = await new SignJWT({ email })
+      .setProtectedHeader({ alg: 'RS256', kid: 'key' })
+      .setIssuer(team)
+      .setAudience('aud')
+      .setExpirationTime('1h')
+      .sign(privateKey)
+    return new Request('https://write.iamsteve.me/api/notes', {
+      headers: { 'Cf-Access-Jwt-Assertion': token },
+    })
+  }
+
+  it('answers its owner', async () => {
+    await expect(
+      verifyAccess(await signedIn('me@example.com'), env)
+    ).resolves.toBeUndefined()
+  })
+
+  it('answers no one else Access lets in', async () => {
+    const error = await verifyAccess(
+      await signedIn('someone@example.com'),
+      env
+    ).catch((error) => error)
+    expect(error.status).toBe(403)
+  })
+
+  it('stays shut until it knows its owner', async () => {
+    const error = await verifyAccess(await signedIn('me@example.com'), {
+      ...env,
+      ACCESS_EMAIL: undefined,
+    }).catch((error) => error)
+    expect(error.status).toBe(503)
   })
 })
 
