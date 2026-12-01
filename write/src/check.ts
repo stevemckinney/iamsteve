@@ -1,3 +1,4 @@
+import { findHeading } from '../../lib/note-heading.mjs'
 import { ApiError } from './api'
 
 // The site builds notes with MDX, which stops at markup it can’t read, such
@@ -5,6 +6,16 @@ import { ApiError } from './api'
 // site’s build. So a note is compiled here before it goes to main. Loaded
 // only to publish, as MDX’s compiler outweighs the rest of the app
 export async function checkBody(body: string) {
+  // The same rule the Worker holds a note to, here so it shows before
+  // anything is sent
+  const heading = findHeading(body)
+  if (heading) {
+    const line = body.slice(0, heading.start).split('\n').length
+    throw new ApiError(
+      422,
+      `Line ${line} starts with “# ”, which the site takes out. A heading takes ## instead`
+    )
+  }
   let mdx: [typeof import('@mdx-js/mdx'), typeof import('remark-gfm')]
   try {
     mdx = await Promise.all([import('@mdx-js/mdx'), import('remark-gfm')])

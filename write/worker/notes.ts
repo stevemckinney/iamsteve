@@ -187,7 +187,7 @@ export async function publishDraft(
     )
     const change = await mergeChange(gh, {
       branch: `write/publish-${slug}`,
-      title: `Add note: ${input.data.title}`,
+      title: input.message?.trim() || `Add note: ${input.data.title}`,
       body: `Publishes ${site}/notes/${slug}.`,
       files: [{ path, text }],
     })
@@ -297,7 +297,7 @@ export async function updateNote(
 
   const merge = await mergeChange(gh, {
     branch: `write/update-${slug}`,
-    title: `Update note: ${data.title}`,
+    title: input.message?.trim() || `Update note: ${data.title}`,
     body: `Updates ${site}/notes/${slug}.`,
     files,
   })

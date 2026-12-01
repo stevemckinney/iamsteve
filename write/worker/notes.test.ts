@@ -121,6 +121,29 @@ describe('notes', () => {
     )
   })
 
+  it('titles the pull request with the message sent, or its own', async () => {
+    const { gh, repo } = setup()
+    const [note] = (await listNotes(gh)).drafts
+    const result = await publishDraft(gh, {
+      ...note,
+      message: '  Add a note on wanting more  ',
+    })
+    expect(repo.pulls.get(result.pr!.number)!.title).toBe(
+      'Add a note on wanting more'
+    )
+    const live = (await listNotes(gh)).live.find(
+      (n) => n.path === result.note.path
+    )!
+    const update = await updateNote(gh, {
+      ...live,
+      body: 'Again',
+      message: ' ',
+    })
+    expect(repo.pulls.get(update.pr!.number)!.title).toBe(
+      'Update note: Jevon’s paradox'
+    )
+  })
+
   it('won’t publish over a live note with the same address', async () => {
     const { gh } = setup()
     const error = await publishDraft(gh, {

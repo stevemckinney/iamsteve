@@ -36,6 +36,9 @@ export interface NoteInput {
   // on the way back may still have landed, and a file that matches one of
   // these is this device’s own
   sent?: Sent[]
+  // What the pull request and its commits say, in place of the app’s own
+  // “Add note: …” or “Update note: …”
+  message?: string
 }
 
 export interface Sent {
@@ -59,4 +62,19 @@ export type DeployState = 'waiting' | 'building' | 'live' | 'failed'
 export interface Conflict {
   error: string
   current: Note | null
+}
+
+export interface Proofread {
+  title: string
+  summary?: string | null
+  body: string
+}
+
+// A change Claude suggests, found by its original text in one field
+export interface Suggestion {
+  field: 'title' | 'summary' | 'body'
+  kind: 'spelling' | 'grammar' | 'punctuation' | 'style'
+  original: string
+  replacement: string
+  reason: string
 }

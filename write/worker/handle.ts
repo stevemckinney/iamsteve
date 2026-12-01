@@ -10,6 +10,7 @@ import {
   unpublishNote,
   updateNote,
 } from './notes'
+import type { Proofreader } from './proofread'
 
 // Only these files, so nothing the app sends can reach the rest of the repo
 const draftPath = z.string().regex(/^notes\/[^/\\]+\.md$/)
@@ -31,10 +32,21 @@ const draftInput = z.object({
     .array(z.object({ title: z.string(), body: z.string() }))
     .max(5)
     .optional(),
+  message: z.string().max(200).optional(),
 })
-const liveInput = z.object({ path: livePath, sha, data, body: z.string() })
+const liveInput = z.object({
+  path: livePath,
+  sha,
+  data,
+  body: z.string(),
+  message: z.string().max(200).optional(),
+})
 
-export async function handle(request: Request, gh: GitHub) {
+export async function handle(
+  request: Request,
+  gh: GitHub,
+  proofread: Proofreader | null = null
+) {
   const url = new URL(request.url)
   try {
     if (request.method !== 'GET') checkRequest(request, url)
@@ -63,6 +75,20 @@ export async function handle(request: Request, gh: GitHub) {
         )
       case 'PUT /api/live':
         return json(await updateNote(gh, await read(request, liveInput)))
+      case 'POST /api/proofread': {
+        if (!proofread) {
+          throw new HttpError(503, 'The ANTHROPIC_API_KEY secret isn’t set')
+        }
+        const input = await read(
+          request,
+          z.object({
+            title: z.string().max(300),
+            summary: z.string().max(1000).nullable().optional(),
+            body: z.string().max(100_000),
+          })
+        )
+        return json({ suggestions: await proofread(input) })
+      }
     }
     const deploy = url.pathname.match(/^\/api\/deploys\/([0-9a-f]{40})$/)
     if (request.method === 'GET' && deploy) {
