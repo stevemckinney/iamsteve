@@ -13,7 +13,7 @@ The writing app for iamsteve.me’s notes, at `write.iamsteve.me`. It runs on Cl
 - An edit to a live note waits for Publish changes, which goes through a pull request too. A new title moves the note to its new address.
 - A save that started from an older version of the file, because it changed on another device, asks which version to keep rather than overwriting it. A save that landed but whose answer was lost on a weak signal counts as this device’s own, so it neither asks nor starts the note twice.
 
-The address comes from the title, by the rule `scripts/process-notes.js` uses, as the Process notes action renames any note whose filename doesn’t match. Publishing stops at a line starting with `# `, which the action strips, and at markup MDX can’t compile, such as a tag left open, which would stop the site’s build. Either way it says which line.
+The address comes from the title, by the rule `scripts/process-notes.js` uses, as the Process notes action renames any note whose filename doesn’t match. Publishing stops at a line starting with `# ` outside fenced code, which the action strips, and at markup MDX can’t compile, such as a tag left open, which would stop the site’s build. Either way it says which line.
 
 ## Writing
 

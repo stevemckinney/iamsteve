@@ -67,7 +67,7 @@ Read the whole file before changing anything. If something looks private, quote 
 
 ## 5. Check it
 
-For a note: the Process notes action strips the first line that starts with `# `, even inside a code block. Delete a leading `# Title` line, since the title lives in the frontmatter, and flag any other line that starts with `# `.
+For a note: the Process notes action strips the first line that starts with `# `, outside fenced code. Delete a leading `# Title` line, since the title lives in the frontmatter, and flag any other line outside code that starts with `# `.
 
 For a post:
 

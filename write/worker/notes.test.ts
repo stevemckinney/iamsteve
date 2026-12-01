@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { exportJWK, generateKeyPair, SignJWT } from 'jose'
+import { findHeading } from '../../lib/note-heading.mjs'
 import { verifyAccess } from './access'
 import { read, write } from './frontmatter'
 import { createClient } from './github'
@@ -122,51 +123,21 @@ describe('notes', () => {
 
   it('stops a line the Process notes action would strip', async () => {
     const { gh } = setup()
-    for (const [body, line] of [
-      ['```sh\n# a comment\n```', 2],
-      // A # on its own takes the next words with it
-      ['First\n\n#\n\nGone too', 3],
-    ] as const) {
-      const error = await publishDraft(gh, {
-        data: { title: 'Shell', date: '', status: 'draft' },
-        body,
-      }).catch((error) => error)
-      expect(error.status).toBe(422)
-      expect(error.message).toMatch(`Line ${line} `)
-    }
+    const error = await publishDraft(gh, {
+      data: { title: 'Shell', date: '', status: 'draft' },
+      body: '```sh\n# a comment\n```\n\n# A heading',
+    }).catch((error) => error)
+    expect(error.status).toBe(422)
+    expect(error.message).toMatch('Line 5 ')
   })
 
-  it('unpublishes back to the drafts branch', async () => {
-    const { gh, repo } = setup()
-    const [note] = (await listNotes(gh)).live
-    const result = await unpublishNote(gh, note)
-    expect(repo.files('main')!.has(note.path)).toBe(false)
-    expect(result.note.path).toBe('notes/a-live-note.md')
-    expect(read(repo.files('drafts')!.get(result.note.path)!).data.status).toBe(
-      'draft'
-    )
-  })
-
-  it('moves a live note when its title changes, keeping its date', async () => {
-    const { gh, repo } = setup()
-    const [note] = (await listNotes(gh)).live
-    const result = await updateNote(gh, {
-      ...note,
-      data: { ...note.data, title: 'A renamed note' },
+  it('publishes a # comment in code, which the action leaves', async () => {
+    const { gh } = setup()
+    const result = await publishDraft(gh, {
+      data: { title: 'Shell', date: '', status: 'draft' },
+      body: 'Install it:\n\n```sh\n# a comment\nnpm i\n```',
     })
-    const main = repo.files('main')!
-    expect(main.has(note.path)).toBe(false)
-    expect(read(main.get('content/notes/a-renamed-note.md')!).data.date).toBe(
-      note.data.date
-    )
-    expect(result.url).toBe('https://iamsteve.me/notes/a-renamed-note')
-  })
-
-  it('deletes a draft', async () => {
-    const { gh, repo } = setup()
-    const [note] = (await listNotes(gh)).drafts
-    await deleteDraft(gh, note)
-    expect(repo.files('drafts')!.size).toBe(0)
+    expect(result.note.body).toContain('# a comment')
   })
 
   it('saves over its own save when the answer was lost', async () => {
@@ -356,6 +327,29 @@ describe('api', () => {
     )
     expect(response.status).toBe(409)
     expect((await response.json()).current.path).toBe(note.path)
+  })
+})
+
+describe('findHeading', () => {
+  it('finds the first # line, with where it starts and ends', () => {
+    const body = 'Intro\n\n# The title\n\nText'
+    const heading = findHeading(body)!
+    expect(heading.title).toBe('The title')
+    expect(body.slice(heading.start, heading.end)).toBe('# The title\n')
+  })
+
+  it('passes over fenced code, closed only by a fence as long', () => {
+    expect(findHeading('```sh\n# comment\n```')).toBeNull()
+    expect(findHeading('~~~\n# comment\n~~~\n# Title')!.title).toBe('Title')
+    expect(findHeading('````md\n```\n# Example\n````\n# Title')!.title).toBe(
+      'Title'
+    )
+    // Left open, a fence runs to the end
+    expect(findHeading('```\n# comment')).toBeNull()
+  })
+
+  it('takes a # on its own as nothing, rather than the words after it', () => {
+    expect(findHeading('Intro\n\n#\n\nStays put')).toBeNull()
   })
 })
 

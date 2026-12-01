@@ -1,4 +1,5 @@
 import { noteSchema } from '../../lib/content-schemas.mjs'
+import { findHeading } from '../../lib/note-heading.mjs'
 import { slugify } from '../shared/slug'
 import type {
   Branch,
@@ -525,16 +526,16 @@ function addressFor(title: string) {
   return slug
 }
 
-// The Process notes action strips the first line that starts with “# ”, even
-// in code, so a note with one would lose it on the way to main. This is its
-// own pattern, which reaches past blank lines after a # on its own
+// The Process notes action takes the first line starting with “# ” out of a
+// note, outside fenced code, so a note with one would lose it on the way to
+// main. The rule is the action’s own
 function checkHeadings(body: string) {
-  const match = body.match(/^#\s+.+$/m)
-  if (match) {
-    const line = body.slice(0, match.index).split('\n').length
+  const heading = findHeading(body)
+  if (heading) {
+    const line = body.slice(0, heading.start).split('\n').length
     throw new HttpError(
       422,
-      `Line ${line} starts with “# ”, which the Process notes action takes out, even in code. A heading takes ## instead`
+      `Line ${line} starts with “# ”, which the Process notes action takes out. A heading takes ## instead`
     )
   }
 }
