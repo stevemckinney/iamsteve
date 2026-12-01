@@ -13,5 +13,8 @@ But what’s drawn me to the book? I guess my career path has diverged away from
 
 Creativity is a muscle that you need to train and this book felt like it has been placed in front of me at the right time.
 
-
 There’s a simple solution, I need to be creatively challenging myself more frequently.
+
+But let’s get into how the book does this. 
+
+There’s a good flow to the book from understanding the client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design.
