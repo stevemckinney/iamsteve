@@ -17,4 +17,6 @@ There’s a simple solution, I need to be creatively challenging myself more fre
 
 But let’s get into how the book does this. 
 
-There’s a good flow to the book from understanding the client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design.
+There’s a good flow to the book from understanding the client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design. 
+
+There’s also the way
