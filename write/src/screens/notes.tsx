@@ -52,6 +52,27 @@ export function Notes() {
     note: 'On this device',
   })
 
+  // Offline, the list it last loaded shows, so this only comes up without one
+  const problem = !error
+    ? null
+    : error.status === 401
+    ? {
+        tone: 'warning' as const,
+        title: 'Your sign-in has run out',
+        text: 'What you’ve written is kept on this device.',
+      }
+    : error.status === 0
+    ? {
+        tone: 'warning' as const,
+        title: 'You’re offline',
+        text: 'New notes stay on this device until you’re back.',
+      }
+    : {
+        tone: 'danger' as const,
+        title: 'Couldn’t load your notes',
+        text: error.message,
+      }
+
   const drafts = [...unsaved.map(localRow), ...(list?.drafts ?? []).map(row)]
   const live = (list?.live ?? []).map(row)
 
@@ -68,29 +89,23 @@ export function Notes() {
         </Button>
       </header>
 
-      {error && (
+      {problem && (
         <Alert
-          tone={error.status === 401 ? 'warning' : 'danger'}
-          title={
-            error.status === 401
-              ? 'Your sign-in has run out'
-              : 'Couldn’t load your notes'
-          }
+          tone={problem.tone}
+          title={problem.title}
           actions={
             <Button
               variant="secondary"
               size="small"
               onPress={() =>
-                error.status === 401 ? location.reload() : loadNotes()
+                error?.status === 401 ? location.reload() : loadNotes()
               }
             >
-              {error.status === 401 ? 'Sign in again' : 'Try again'}
+              {error?.status === 401 ? 'Sign in again' : 'Try again'}
             </Button>
           }
         >
-          {error.status === 401
-            ? 'What you’ve written is kept on this device.'
-            : error.message}
+          {problem.text}
         </Alert>
       )}
 
