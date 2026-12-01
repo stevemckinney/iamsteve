@@ -9,6 +9,7 @@ import {
   ProgressBar,
 } from '@parchment/loupe/ui'
 import { useRef, useState } from 'react'
+import { Address } from './address'
 import { api, type Published } from './api'
 
 export type PublishMode = 'publish' | 'update' | 'unpublish'
@@ -54,7 +55,6 @@ function Flow({
 }: Props & { mode: PublishMode }) {
   const [phase, setPhase] = useState<Phase>({ name: 'confirm' })
   const watching = useRef(true)
-  const address = `iamsteve.me/notes/${slug}`
   const close = () => {
     watching.current = false
     onClose()
@@ -88,12 +88,12 @@ function Flow({
     const copy = {
       publish: {
         heading: `Publish ‘${title}’?`,
-        text: `It goes live at ${address} once Vercel has deployed it, usually in a minute or two.`,
+        text: 'It goes live there once Vercel has deployed it, usually in a minute or two.',
         action: 'Publish',
       },
       update: {
         heading: 'Publish your changes?',
-        text: `They go live at ${address} once Vercel has deployed them.`,
+        text: 'They go live there once Vercel has deployed them.',
         action: 'Publish changes',
       },
       unpublish: {
@@ -105,7 +105,14 @@ function Flow({
     return (
       <>
         <DialogHeading>{copy.heading}</DialogHeading>
-        <p className="mt-2 text-body text-muted">{copy.text}</p>
+        <div className="mt-3 flex flex-col gap-1.5">
+          {mode !== 'unpublish' && (
+            <p className="text-label">
+              <Address slug={slug} />
+            </p>
+          )}
+          <p className="text-body text-muted">{copy.text}</p>
+        </div>
         <DialogActions>
           <Button variant="secondary" onPress={close}>
             Cancel
@@ -167,16 +174,19 @@ function Flow({
             }
           />
         )}
-        {phase.name === 'live' && !gone && (
-          <Link
-            href={phase.result.url}
-            target="_blank"
-            className="flex items-center gap-1 text-body"
-          >
-            {address}
-            <ArrowUpRight />
-          </Link>
-        )}
+        {phase.name === 'live' &&
+          (gone ? (
+            <p className="text-body text-muted">It’s back in your drafts.</p>
+          ) : (
+            <Link
+              href={phase.result.url}
+              target="_blank"
+              className="self-start [--link-underline-offset:0.25em]"
+            >
+              <Address slug={slug} />
+              <ArrowUpRight className="ms-1 inline-block align-[-0.2em] text-muted" />
+            </Link>
+          ))}
         {phase.name === 'failed' && (
           <Alert tone="danger">
             The pull request merged, but the site didn’t build.{' '}
