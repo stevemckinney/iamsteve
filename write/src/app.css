@@ -1,5 +1,7 @@
 @import 'tailwindcss';
-@import '@parchment/loupe/tokens.css';
+/* Loupe without Parchment’s brand, then iamsteve.me’s, which the site keeps */
+@import '@parchment/loupe/base.css';
+@import '../../css/brand.css';
 
 /* The icon picker draws the site’s own icons, with the site’s classes */
 @source '../../public/icon/16';
