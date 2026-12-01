@@ -339,3 +339,42 @@ export const endBlock: Command = (view) => {
   })
   return true
 }
+
+// Return starts a new paragraph, with the blank line Markdown wants between
+// two, where a line break alone would run on into the same paragraph. At
+// the end of code or a component it starts one after it. Lists and quotes
+// keep the Markdown keymap’s Return, and the inside of code and components
+// a plain one
+export const insertParagraph: Command = (view) => {
+  const { state } = view
+  if (state.selection.ranges.length > 1) return false
+  const range = state.selection.main
+  let block = syntaxTree(state).resolveInner(range.from, -1)
+  while (block.parent?.parent) block = block.parent
+  const prose =
+    !block.parent ||
+    block.name === 'Paragraph' ||
+    block.name.includes('Heading')
+  const end =
+    range.empty &&
+    range.from === block.to &&
+    !/List|Blockquote/.test(block.name)
+  if (!prose && !end) return false
+  const line = state.doc.lineAt(range.to)
+  // The spaces after the caret go, as with a plain Return, so the new
+  // paragraph doesn’t start with one
+  let to = range.to
+  while (to < line.to && /\s/.test(line.text[to - line.from])) to++
+  const next =
+    line.number < state.doc.lines ? state.doc.line(line.number + 1) : null
+  // A line straight after would run on into the new paragraph, so it gets
+  // a blank line of its own
+  const insert = to === line.to && next?.text.trim() ? '\n\n\n' : '\n\n'
+  view.dispatch({
+    changes: { from: range.from, to, insert },
+    selection: { anchor: range.from + 2 },
+    scrollIntoView: true,
+    userEvent: 'input',
+  })
+  return true
+}

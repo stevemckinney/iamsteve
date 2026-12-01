@@ -19,11 +19,13 @@ import {
   endBlock,
   indent,
   insertLink,
+  insertParagraph,
   outdent,
   toggleBold,
   toggleItalic,
 } from './format'
 import { smartQuotes } from './quotes'
+import { spacing } from './spacing'
 
 // Markdown drawn as iA Writer draws it: the marks stay, quieter than the words
 const style = HighlightStyle.define([
@@ -59,6 +61,9 @@ const style = HighlightStyle.define([
   { tag: t.attributeValue, color: 'var(--color-code-string)' },
 ])
 
+// A colour as an image, which can start below the room above a block
+const fill = (colour: string) => `linear-gradient(${colour}, ${colour})`
+
 const theme = EditorView.theme({
   '&': { color: 'var(--color-ink)', fontSize: 'inherit' },
   '&.cm-focused': { outline: 'none' },
@@ -69,30 +74,36 @@ const theme = EditorView.theme({
   },
   // Room under the last line, so it can be written on above the keyboard
   '.cm-content': { padding: '0 0 45vh', caretColor: 'var(--color-ink)' },
-  '.cm-line': { padding: '0' },
+  // The room above a block, which spacing.ts sets as a note on the site
+  // has it
+  '.cm-line': { padding: '0', paddingTop: 'var(--cm-space, 0)' },
+  // The blank line between two blocks, which takes no room of its own
+  '.cm-blank': { lineHeight: '0' },
+  '.cm-indent': { textIndent: '2rem' },
   '.cm-heading-2': {
     fontFamily: 'var(--typeface-display)',
     fontSize: '1.3em',
     lineHeight: '1.3',
-    paddingTop: '0.6em',
-    paddingBottom: '0.1em',
   },
   '.cm-heading-3': {
     fontFamily: 'var(--typeface-display)',
     fontSize: '1.12em',
     lineHeight: '1.35',
-    paddingTop: '0.5em',
   },
+  // A quote’s rule and code’s tint start below the room above them
   '.cm-quote': {
-    borderInlineStart:
-      '2px solid color-mix(in oklab, var(--color-ink) 20%, transparent)',
-    paddingInlineStart: '0.875rem !important',
+    background: `${fill(
+      'color-mix(in oklab, var(--color-ink) 20%, transparent)'
+    )} 0 var(--cm-space, 0) / 2px 100% no-repeat`,
+    paddingInlineStart: 'calc(0.875rem + 2px) !important',
   },
   '.cm-fence, .cm-component': {
     fontFamily: 'var(--typeface-mono)',
     fontSize: '0.8125em',
     lineHeight: '1.7',
-    backgroundColor: 'color-mix(in oklab, var(--bleed) 4%, transparent)',
+    background: `${fill(
+      'color-mix(in oklab, var(--bleed) 4%, transparent)'
+    )} 0 var(--cm-space, 0) / 100% 100% no-repeat`,
     paddingInline: '0.75rem !important',
   },
   '.cm-component': { color: 'var(--color-muted)' },
@@ -198,7 +209,12 @@ export function createExtensions(handlers: Handlers): Extension[] {
   return [
     history(),
     markdown({ base: markdownLanguage }),
-    Prec.highest(keymap.of([{ key: 'Enter', run: endBlock }])),
+    Prec.highest(
+      keymap.of([
+        { key: 'Enter', run: endBlock },
+        { key: 'Enter', run: insertParagraph },
+      ])
+    ),
     keymap.of([
       { key: 'Mod-b', run: toggleBold },
       { key: 'Mod-i', run: toggleItalic },
@@ -224,6 +240,7 @@ export function createExtensions(handlers: Handlers): Extension[] {
     syntaxHighlighting(style),
     theme,
     blockLines,
+    spacing,
     smartQuotes,
     pasteLinks,
     EditorView.updateListener.of((update) => {
