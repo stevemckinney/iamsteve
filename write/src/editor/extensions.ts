@@ -189,8 +189,8 @@ const pasteLinks = EditorView.domEventHandlers({
 export interface Handlers {
   onChange: (text: string) => void
   onUpdate: (update: ViewUpdate) => void
-  // Space the bar over the keyboard takes, so the line being written stays
-  // above it
+  // Space the bar takes over the foot of the note, so the line being written
+  // stays above it
   bottomMargin: () => number
 }
 
@@ -206,7 +206,8 @@ export function createExtensions(handlers: Handlers): Extension[] {
       // Tab indents, as in iA Writer. Escape then Tab still moves on, as
       // CodeMirror leaves a way out for the keyboard
       { key: 'Tab', run: indent, shift: outdent },
-      ...defaultKeymap,
+      // ⌘/ opens the command menu, rather than commenting out the line too
+      ...defaultKeymap.filter(({ key }) => key !== 'Mod-/'),
       ...historyKeymap,
     ]),
     EditorView.lineWrapping,
