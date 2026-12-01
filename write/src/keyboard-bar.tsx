@@ -18,6 +18,7 @@ import {
   toggleQuote,
   type Formats,
 } from './editor/format'
+import { glass } from './glass'
 import { isTouch, useKeyboardInset } from './keyboard'
 import { ListBullet } from './list-icon'
 
@@ -46,12 +47,20 @@ export function KeyboardBar({
     view.focus()
   }
 
+  // Two toolbars, as Notes has: formatting on the left, and inserting a
+  // component on its own to the right
+  const insert = (
+    <Mark label="Insert a component" onPress={onInsert}>
+      <Plus />
+    </Mark>
+  )
+
   return (
     <div
       className={
         isTouch
-          ? 'fixed inset-x-0 bottom-0 z-40 border-t border-bleed/8 bg-overlay px-2 pt-1 pb-[calc(0.25rem+var(--safe-bottom))]'
-          : 'fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-xl bg-overlay p-1 shadow-floating'
+          ? 'fixed inset-x-0 bottom-0 z-40 flex items-center gap-1 border-t border-bleed/8 bg-overlay px-2 pt-1 pb-[calc(0.25rem+var(--safe-bottom))]'
+          : 'pointer-events-none fixed inset-x-0 bottom-4 z-40 mx-auto flex max-w-3xl items-end justify-between gap-2 px-3 md:px-6'
       }
       style={
         isTouch
@@ -65,7 +74,11 @@ export function KeyboardBar({
     >
       <Toolbar
         aria-label="Formatting"
-        className="flex-nowrap gap-0.5 overflow-x-auto [scrollbar-width:none]"
+        className={
+          isTouch
+            ? 'min-w-0 flex-1 flex-nowrap gap-0.5 overflow-x-auto [scrollbar-width:none]'
+            : `flex-nowrap gap-0.5 rounded-full p-1 ${glass}`
+        }
       >
         {component && (
           <Button
@@ -109,19 +122,23 @@ export function KeyboardBar({
         <Mark label="Code" pressed={formats.code} onPress={run(toggleCode)}>
           <ChevronLeftForwardslashChevronRight />
         </Mark>
-        <Separator className="mx-1 h-5 self-center" />
-        <Mark label="Insert a component" onPress={onInsert}>
-          <Plus />
-        </Mark>
-        {isTouch && (
+      </Toolbar>
+      {isTouch ? (
+        <Toolbar aria-label="Insert" className="shrink-0 gap-0.5">
+          <Separator orientation="vertical" className="mx-1 h-5 self-center" />
+          {insert}
           <Mark
             label="Hide the keyboard"
             onPress={() => view?.contentDOM.blur()}
           >
             <ChevronDown />
           </Mark>
-        )}
-      </Toolbar>
+        </Toolbar>
+      ) : (
+        <Toolbar aria-label="Insert" className={`rounded-full p-1 ${glass}`}>
+          {insert}
+        </Toolbar>
+      )}
     </div>
   )
 }
@@ -144,7 +161,7 @@ function Mark({
       aria-pressed={pressed === undefined ? undefined : pressed}
       preventFocusOnPress
       onPress={onPress}
-      className="min-w-10 shrink-0 aria-pressed:bg-bleed/12"
+      className="min-w-10 shrink-0 rounded-full aria-pressed:bg-bleed/12"
     >
       {children}
     </Button>

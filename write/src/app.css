@@ -24,6 +24,8 @@
     --typeface-mono: covik-sans-mono, ui-monospace, 'SF Mono', Menlo, monospace;
     --typeface-display: roc-grotesk-variable, system-ui, -apple-system,
       sans-serif;
+    /* Sheets sit over the note without dimming it, as iOS’s do */
+    --drawer-backdrop: transparent;
     --icon-fill: light-dark(
       var(--color-white),
       color-mix(in oklab, white 90%, currentcolor)
@@ -42,11 +44,12 @@
     font-family: var(--typeface-body);
   }
 
-  /* Screens slide as iOS’s do: forward in from the right, back out to it */
+  /* Screens slide as iOS’s do: forward in from the right, back out to it, on
+     a fast start as each is something arriving */
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: var(--duration-slow);
-    animation-timing-function: var(--ease-move);
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   }
   [data-direction='forward']::view-transition-old(root) {
     animation-name: slide-out-left;

@@ -1,5 +1,5 @@
 import type { EditorView, ViewUpdate } from '@codemirror/view'
-import { ChevronLeft, Ellipsis } from '@parchment/loupe/icons'
+import { ChevronLeft, Ellipsis, Globe } from '@parchment/loupe/icons'
 import {
   Alert,
   Button,
@@ -19,6 +19,8 @@ import { useEffect, useRef, useState } from 'react'
 import { slugify } from '../../shared/slug'
 import type { Note, NoteData, Sent } from '../../shared/types'
 import { Address } from '../address'
+import { longDate } from '../dates'
+import { glass } from '../glass'
 import { api, ApiError, type Published } from '../api'
 import { checkBody } from '../check'
 import {
@@ -596,22 +598,25 @@ function Writer({
 
   return (
     <div className="min-h-dvh">
+      {/* No bar, as in Notes: the buttons float over the note as it scrolls */}
       <header
         data-scrolled={scrolled || undefined}
-        className="sticky top-0 z-30 border-b border-transparent bg-ground pt-[env(safe-area-inset-top)] transition-colors duration-fast ease-standard data-scrolled:border-bleed/8 motion-reduce:transition-none"
+        className="pointer-events-none sticky top-0 z-30 pt-[env(safe-area-inset-top)]"
       >
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-2 py-2 md:px-6">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2 md:px-6">
           <Link
             href="/"
             routerOptions={{ back: true }}
-            className="[--link-underline:transparent] flex items-center gap-1 rounded-lg px-2 py-1.5 text-control"
+            aria-label="Notes"
+            className={`[--link-underline:transparent] grid size-11 place-items-center rounded-full text-control ${glass}`}
           >
             <ChevronLeft />
-            Notes
           </Link>
           <div className="flex items-center gap-2">
             {!online ? (
-              <Status variant="badge">Offline</Status>
+              <Status variant="badge" className="pointer-events-auto">
+                Offline
+              </Status>
             ) : (
               label && (
                 <span className="text-label text-muted" role="status">
@@ -619,82 +624,93 @@ function Writer({
                 </span>
               )
             )}
-            {!isLive ? (
-              <Button variant="primary" size="small" onPress={publish}>
-                Publish
-              </Button>
-            ) : status === 'changed' ? (
-              <Button
-                variant="primary"
-                size="small"
-                onPress={() => setPublishing('update')}
-              >
-                Publish changes
-              </Button>
-            ) : (
-              <Link
-                href={`https://iamsteve.me/notes/${liveSlug}`}
-                target="_blank"
-                aria-label="Live on iamsteve.me"
-                className="[--link-underline:transparent] rounded-full"
-              >
-                <Status tone="success" variant="badge">
-                  Live
-                </Status>
-              </Link>
-            )}
-            <MenuTrigger>
-              <Button variant="ghost" aria-label="More">
-                <Ellipsis />
-              </Button>
-              <Menu placement="bottom end">
-                {isLive && (
-                  <MenuItem
-                    href={`https://iamsteve.me/notes/${liveSlug}`}
-                    target="_blank"
-                  >
-                    Open on iamsteve.me
-                  </MenuItem>
-                )}
-                {base && (
-                  <MenuItem
-                    href={`https://github.com/stevemckinney/iamsteve/blob/${base.branch}/${base.path}`}
-                    target="_blank"
-                  >
-                    Open on GitHub
-                  </MenuItem>
-                )}
-                {isLive && status === 'changed' && !start.unsure && (
-                  <MenuItem onAction={() => takeVersion(baseRef.current!)}>
-                    Discard changes
-                  </MenuItem>
-                )}
-                {isLive && (
-                  <>
-                    <MenuSeparator />
-                    <MenuItem onAction={() => setPublishing('unpublish')}>
-                      Unpublish
-                    </MenuItem>
-                  </>
-                )}
-                {!isLive && (
-                  <>
-                    {base && <MenuSeparator />}
+            <div className={`flex items-center rounded-full p-0.5 ${glass}`}>
+              {!isLive ? (
+                <Button
+                  variant="ghost"
+                  onPress={publish}
+                  className="h-10 rounded-full px-3.5"
+                >
+                  Publish
+                </Button>
+              ) : status === 'changed' ? (
+                <Button
+                  variant="ghost"
+                  onPress={() => setPublishing('update')}
+                  className="h-10 rounded-full px-3.5"
+                >
+                  Publish changes
+                </Button>
+              ) : (
+                <Link
+                  href={`https://iamsteve.me/notes/${liveSlug}`}
+                  target="_blank"
+                  aria-label="Live on iamsteve.me"
+                  className="[--link-underline:transparent] grid size-10 place-items-center rounded-full text-success"
+                >
+                  <Globe />
+                </Link>
+              )}
+              <MenuTrigger>
+                <Button
+                  variant="ghost"
+                  aria-label="More"
+                  className="size-10 rounded-full"
+                >
+                  <Ellipsis />
+                </Button>
+                <Menu placement="bottom end">
+                  {isLive && (
                     <MenuItem
-                      variant="danger"
-                      onAction={() => setDeleting(true)}
+                      href={`https://iamsteve.me/notes/${liveSlug}`}
+                      target="_blank"
                     >
-                      Delete draft
+                      Open on iamsteve.me
                     </MenuItem>
-                  </>
-                )}
-              </Menu>
-            </MenuTrigger>
+                  )}
+                  {base && (
+                    <MenuItem
+                      href={`https://github.com/stevemckinney/iamsteve/blob/${base.branch}/${base.path}`}
+                      target="_blank"
+                    >
+                      Open on GitHub
+                    </MenuItem>
+                  )}
+                  {isLive && status === 'changed' && !start.unsure && (
+                    <MenuItem onAction={() => takeVersion(baseRef.current!)}>
+                      Discard changes
+                    </MenuItem>
+                  )}
+                  {isLive && (
+                    <>
+                      <MenuSeparator />
+                      <MenuItem onAction={() => setPublishing('unpublish')}>
+                        Unpublish
+                      </MenuItem>
+                    </>
+                  )}
+                  {!isLive && (
+                    <>
+                      {base && <MenuSeparator />}
+                      <MenuItem
+                        variant="danger"
+                        onAction={() => setDeleting(true)}
+                      >
+                        Delete draft
+                      </MenuItem>
+                    </>
+                  )}
+                </Menu>
+              </MenuTrigger>
+            </div>
           </div>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-2xl px-5 pb-16 md:px-10">
+        <p className="text-center text-label text-muted">
+          {longDate(data.current.date)}
+        </p>
         <textarea
           ref={(field) => {
             titleField.current = field
