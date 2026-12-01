@@ -15,6 +15,7 @@ import {
   setHeading,
   endBlock,
   insertLink,
+  insertParagraph,
   toggleBold,
   toggleItalic,
   toggleList,
@@ -120,6 +121,30 @@ describe('format', () => {
   it('leaves an item with words in it to the markdown keymap', () => {
     const { view } = editor('- One|')
     expect(endBlock(view)).toBe(false)
+  })
+
+  it('starts a new paragraph on Return, with a blank line between', () => {
+    const cases = [
+      ['One|', 'One\n\n|'],
+      ['On|e', 'On\n\n|e'],
+      ['One|\n\nTwo', 'One\n\n|\n\nTwo'],
+      ['## One|', '## One\n\n|'],
+      ['One |two| three', 'One \n\n|three'],
+      ['One| two', 'One\n\n|two'],
+      ['```\ncode\n```|', '```\ncode\n```\n\n|'],
+      // A line break straight after gets its own blank line
+      ['One|\nTwo', 'One\n\n|\n\nTwo'],
+    ]
+    for (const [before, after] of cases) {
+      const { view, show } = editor(before)
+      expect(insertParagraph(view)).toBe(true)
+      expect(show()).toBe(after)
+    }
+  })
+
+  it('leaves Return in a list or inside code to the keymaps', () => {
+    expect(insertParagraph(editor('- One|').view)).toBe(false)
+    expect(insertParagraph(editor('```\nco|de\n```').view)).toBe(false)
   })
 
   it('tabs in with two spaces, or indents the lines selected', () => {

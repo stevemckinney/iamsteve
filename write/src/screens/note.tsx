@@ -1051,8 +1051,9 @@ function insertBlock(view: EditorView, block: string) {
       : before.endsWith('\n')
       ? '\n'
       : '\n\n'
+  // At the foot of the note, the caret goes on to a new paragraph after it
   const trail = !after
-    ? '\n'
+    ? '\n\n'
     : after.startsWith('\n\n')
     ? ''
     : after.startsWith('\n')
