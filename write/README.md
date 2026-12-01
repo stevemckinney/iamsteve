@@ -6,6 +6,7 @@ The writing app for iamsteve.me’s notes, at `write.iamsteve.me`. It runs on Cl
 
 - A draft is `notes/<name>.md` on the `drafts` branch, the same file iA Writer opens, so a note can start in either and finish in the other. The app saves it a few seconds after typing stops, and when it goes to the background.
 - What’s typed is kept on the device as well, so a lapsed sign-in or a dropped signal never loses any of it.
+- Once it’s been opened with a signal, it opens without one too, with the notes it last loaded. Its service worker takes pages from the network first, so Access can still ask you to sign in.
 - Publish, at the top of a draft, does what `/publish` does once you’ve confirmed: a branch off main with `content/notes/<slug>.md`, a pull request, a squash merge, and the draft off the drafts branch. Then it watches Vercel’s deploy until the note is live, and the button becomes a Live badge that opens it on the site.
 - Unpublish, in the ⋯ menu of a live note, takes it back to the drafts branch through a pull request the same way.
 - An edit to a live note waits for Publish changes, which goes through a pull request too. A new title moves the note to its new address.
@@ -47,6 +48,10 @@ Once, in this order, so the address is never open:
 6. Deploy with `pnpm run deploy`, after `pnpm exec wrangler login` the first time. Then store the token with `pnpm exec wrangler secret put GITHUB_TOKEN`.
 
 On the iPhone, open the address in Safari and add it to the Home Screen. The site’s typefaces come from its Adobe Fonts kit, which needs `write.iamsteve.me` in its web project’s domains; until then the app uses the system’s.
+
+## Icons
+
+The icons come from Loupe’s favicon tool, run with `pnpm favicon` in Loupe or as the Site icons artifact. Its artwork is `icon/write-icon.svg`, with `icon/write-icon-16.svg` drawn for the 16px favicon. To change them, add both, set the background to `#301D28` and the theme to `#F6F3F1`, export, and copy `favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` into `public/`.
 
 ## Security
 
