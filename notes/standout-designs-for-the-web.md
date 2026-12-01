@@ -14,5 +14,4 @@ But what’s drawn me to the book? I guess my career path has diverged away from
 Creativity is a muscle that you need to train and this book felt like it has been placed in front of me at the right time.
 
 
-
 There’s a simple solution, I need to be creatively challenging myself more frequently.
