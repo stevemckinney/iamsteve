@@ -27,4 +27,4 @@ This stood out to me particularly as it’s something I don’t do often enough.
 
 A side to this is to help think a little less rigidly that the web gives you. Or rather project constraints, I feel these can drive us to duller decisions. 
 
-It’s taking a step back to think what techniques do I have at my dispo
+It’s taking a step back to think what techniques do I have at my disposal?
