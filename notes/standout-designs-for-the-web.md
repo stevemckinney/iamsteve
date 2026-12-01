@@ -21,4 +21,6 @@ There’s a good flow to the book from understanding the client or project at ha
 
 There’s also the way colour and typography play their parts. What I particularly liked is the voice we’re trying to give a particular company or project. 
 
-The
+>Making typography graphic means recognising opportunities for words to communicate visually as well as verbally
+
+This stood out to me particularly as it’s something I don’t do often enough. Typography can be part of the composition.
