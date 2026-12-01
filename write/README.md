@@ -52,7 +52,7 @@ On the iPhone, open the address in Safari and add it to the Home Screen. The sit
 
 ## Icons
 
-The icons come from Loupe’s favicon tool, run with `pnpm favicon` in Loupe or as the Site icons artifact. Its artwork is `icon/write-icon.svg`, with `icon/write-icon-16.svg` drawn for the 16px favicon. To change them, add both, set the background to `#301D28` and the theme to `#F6F3F1`, export, and copy `favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `icon-maskable-512.png` into `public/`.
+The icon is the pencil from the site’s icon set, green `#092E24` on `#FCF9F8` to match iamsteve.me’s own. Its source is `icon-write.icon` in Icon Composer. The PNG icons come from its iOS Default export, set on `#FCF9F8` so iOS can round the corners itself. The SVG artwork is `icon/write-icon.svg`, with `icon/write-icon-16.svg` drawn for the 16px favicon; `icon.svg`, the maskable icon and the 32 and 48px favicons are rendered from those. All six live in `public/`: `favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`.
 
 ## Security
 
