@@ -63,6 +63,15 @@ describe('notes', () => {
     expect(notes.live[0].sha).toMatch(/^[0-9a-f]{40}$/)
   })
 
+  it('counts only a published note on main as live, as the site does', async () => {
+    const { gh, repo } = setup()
+    repo.files('main')!.set('content/notes/jevons-paradox.md', draft)
+    const notes = await listNotes(gh)
+    expect(notes.live.map((note) => note.path)).toEqual([
+      'content/notes/a-live-note.md',
+    ])
+  })
+
   it('starts a draft named for its title, and finds a free name', async () => {
     const { gh, repo } = setup()
     const first = await saveDraft(gh, {

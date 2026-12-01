@@ -60,9 +60,14 @@ export async function listNotes(gh: GitHub): Promise<NoteList> {
         )
       )
       .sort((a, b) => b.data.date.localeCompare(a.data.date))
+  // The site shows a note only once it says it’s published, so a file on main
+  // still marked a draft, such as a stray copy, isn’t live here either and
+  // can’t be unpublished
   return {
     drafts: notes(repository.drafts, 'drafts'),
-    live: notes(repository.live, 'main'),
+    live: notes(repository.live, 'main').filter(
+      (note) => note.data.status === 'published'
+    ),
   }
 }
 
