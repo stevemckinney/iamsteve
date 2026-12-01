@@ -1,12 +1,20 @@
-// Lets the app open without a signal, once it’s been opened with one.
+// Lets the app open without a signal.
 //
-// Pages and the list of notes come from the network first, so Cloudflare
-// Access can still ask to sign in, and from the cache only when there’s no
-// network. The built files in /assets have a hash in their names, so a cached
-// one is never out of date and comes from the cache first
-const cacheName = 'write-1'
+// It keeps the page and its files from the first visit. Pages and the list of
+// notes come from the network first, so Cloudflare Access can still ask to
+// sign in, and from the cache only when there’s no network. The built files
+// in /assets have a hash in their names, so a cached one is never out of date
+// and comes from the cache first.
+//
+// Cloudflare answers with Vary: Origin, and the page asks for its script with
+// an Origin the worker’s own requests don’t send, so a lookup ignores Vary
+const cacheName = 'write-3'
+const match = { ignoreVary: true }
 
-self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('install', (event) => {
+  self.skipWaiting()
+  event.waitUntil(keepPage())
+})
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
@@ -34,6 +42,23 @@ self.addEventListener('fetch', (event) => {
   }
 })
 
+// The page and the files it names, so the app opens offline after the first
+// visit rather than the second. A redirect means Access wants a sign-in, and
+// there’s nothing to keep yet
+async function keepPage() {
+  try {
+    const response = await fetch('/', { redirect: 'manual' })
+    if (!response.ok || response.type !== 'basic') return
+    const page = await response.clone().text()
+    const cache = await caches.open(cacheName)
+    await cache.put('/', response)
+    const files = [...page.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)]
+    await cache.addAll(files.map(([, path]) => path))
+  } catch {
+    // Offline or refused, so the next visit keeps them instead
+  }
+}
+
 async function fromNetwork(request, key) {
   try {
     const response = await fetch(request)
@@ -43,14 +68,14 @@ async function fromNetwork(request, key) {
     }
     return response
   } catch (error) {
-    const cached = await caches.match(key)
+    const cached = await caches.match(key, match)
     if (cached) return cached
     throw error
   }
 }
 
 async function fromCache(request) {
-  const cached = await caches.match(request)
+  const cached = await caches.match(request, match)
   if (cached) return cached
   const response = await fetch(request)
   if (response.ok) {
