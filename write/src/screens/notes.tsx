@@ -1,4 +1,4 @@
-import { NoteTextBadgePlus } from '@parchment/loupe/icons'
+import { Plus } from '@parchment/loupe/icons'
 import {
   Alert,
   Button,
@@ -91,10 +91,11 @@ export function Notes() {
         </div>
         <Button
           variant="primary"
-          start={<NoteTextBadgePlus />}
+          shape="full"
+          aria-label="New note"
           onPress={() => navigate(newAddress())}
         >
-          New note
+          <Plus />
         </Button>
       </header>
 
