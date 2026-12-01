@@ -16,10 +16,9 @@
   },
   "vars": {
     "REPO": "stevemckinney/iamsteve",
-    // Fill these in from Zero Trust once Access is set up. Neither is secret:
-    // the team’s address, as https://<team>.cloudflareaccess.com, and the
+    // From Zero Trust, and neither is secret: the team’s address and the
     // Access application’s audience tag
-    "ACCESS_TEAM": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM": "https://parchment.cloudflareaccess.com",
+    "ACCESS_AUD": "fba3f82b11fe730eb74407988f3aff98403fb9b6576fd6a9bfb4a5c1c41b7160"
   }
 }
