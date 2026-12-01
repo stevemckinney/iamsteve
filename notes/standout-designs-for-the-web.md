@@ -23,4 +23,4 @@ There’s also the way colour and typography play their parts. What I particular
 
 >Making typography graphic means recognising opportunities for words to communicate visually as well as verbally
 
-This stood out to me particularly as it’s something I don’t do often enough. Graphical Typography can be part of the composition.
+This stood out to me particularly as it’s something I don’t do often enough. Graphical typography can be part of the composition. It hel
