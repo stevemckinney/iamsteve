@@ -6,7 +6,7 @@ The writing app for iamsteve.me’s notes, at `write.iamsteve.me`. It runs on Cl
 
 - A draft is `notes/<name>.md` on the `drafts` branch, the same file iA Writer opens, so a note can start in either and finish in the other. The app saves it a few seconds after typing stops, and when it goes to the background.
 - What’s typed is kept on the device as well, so a lapsed sign-in or a dropped signal never loses any of it.
-- Once it’s been opened with a signal, it opens without one too, with the notes it last loaded. Its service worker takes pages from the network first, so Access can still ask you to sign in.
+- It works without a signal once it’s been opened with one, with the notes it last loaded. What you write offline, new notes included, goes to GitHub when the connection comes back, and a note that changed on another device meanwhile asks which version to keep. Publishing waits for a connection. The service worker takes pages from the network first, so Access can still ask you to sign in.
 - Publish, at the top of a draft, does what `/publish` does once you’ve confirmed: a branch off main with `content/notes/<slug>.md`, a pull request, a squash merge, and the draft off the drafts branch. Then it watches Vercel’s deploy until the note is live, and the button becomes a Live badge that opens it on the site.
 - Unpublish, in the ⋯ menu of a live note, takes it back to the drafts branch through a pull request the same way.
 - An edit to a live note waits for Publish changes, which goes through a pull request too. A new title moves the note to its new address.

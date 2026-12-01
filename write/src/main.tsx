@@ -1,14 +1,23 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app'
+import { syncDrafts } from './offline'
 import { loadNotes } from './store'
 import './app.css'
 
-loadNotes()
+// The list loads, then anything written without a signal goes to GitHub
+void loadNotes().then(syncDrafts)
+
 // Back from another app, or another device, the list catches up
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') loadNotes()
+  if (document.visibilityState === 'visible') void loadNotes().then(syncDrafts)
 })
+
+addEventListener('online', () => void syncDrafts().then(loadNotes))
+
+// Asks the browser to keep what’s on this device, so a copy written offline
+// isn’t cleared to make room
+void navigator.storage?.persist?.()
 
 // Opens without a signal, once it’s been opened with one. Not in development,
 // where it would hold on to files Vite is changing

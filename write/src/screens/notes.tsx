@@ -6,10 +6,12 @@ import {
   GridListHeader,
   GridListItem,
   GridListSection,
+  Status,
 } from '@parchment/loupe/ui'
 import type { Note } from '../../shared/types'
 import { shortDate } from '../dates'
 import { localDrafts, readLocal, type Local } from '../local'
+import { useOnline } from '../offline'
 import { navigate, openNote } from '../router'
 import { addressOf, newAddress } from '../routes'
 import { loadNotes, useNotes } from '../store'
@@ -25,22 +27,26 @@ interface Row {
 
 export function Notes() {
   const { list, error } = useNotes()
+  const online = useOnline()
   const unsaved = localDrafts()
 
+  // A copy here holds edits that haven’t reached GitHub. If GitHub’s changed
+  // since it was taken, the note asks which to keep when it opens
   const row = (note: Note): Row => {
     const local = readLocal(note.path)
-    const edited = local && local.base?.sha === note.sha
     return {
       id: note.path,
       address: addressOf(note),
-      title: (edited ? local.data.title : note.data.title) || 'Untitled',
-      date: shortDate(edited ? local.edited : note.data.date),
-      preview: firstLine(edited ? local.body : note.body),
-      note: edited
-        ? note.branch === 'main'
-          ? 'Changes not published'
-          : 'Changes on this device'
-        : undefined,
+      title: (local ? local.data.title : note.data.title) || 'Untitled',
+      date: shortDate(local ? local.edited : note.data.date),
+      preview: firstLine(local ? local.body : note.body),
+      note: !local
+        ? undefined
+        : local.base?.sha !== note.sha
+        ? 'Changed on two devices'
+        : note.branch === 'main'
+        ? 'Changes not published'
+        : 'Changes on this device',
     }
   }
   const localRow = (local: Local): Row => ({
@@ -79,7 +85,10 @@ export function Notes() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),2rem)] md:px-10">
       <header className="flex items-center justify-between gap-4">
-        <h1 className="text-title">Notes</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-title">Notes</h1>
+          {!online && <Status variant="badge">Offline</Status>}
+        </div>
         <Button
           variant="primary"
           start={<NoteTextBadgePlus />}

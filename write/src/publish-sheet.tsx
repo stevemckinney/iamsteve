@@ -10,7 +10,7 @@ import {
 } from '@parchment/loupe/ui'
 import { useRef, useState } from 'react'
 import { Address } from './address'
-import { api, type Published } from './api'
+import { api, ApiError, type Published } from './api'
 
 export type PublishMode = 'publish' | 'update' | 'unpublish'
 
@@ -31,6 +31,7 @@ type Phase =
   | { name: 'deploying' | 'live'; result: Published }
   | { name: 'failed'; result: Published; logs?: string }
   | { name: 'error'; message: string }
+  | { name: 'offline' }
 
 export function PublishSheet({ mode, onClose, ...props }: Props) {
   return (
@@ -53,7 +54,10 @@ function Flow({
   onDone,
   onClose,
 }: Props & { mode: PublishMode }) {
-  const [phase, setPhase] = useState<Phase>({ name: 'confirm' })
+  // Publishing needs GitHub, so without a connection it says so from the start
+  const [phase, setPhase] = useState<Phase>(() =>
+    navigator.onLine ? { name: 'confirm' } : { name: 'offline' }
+  )
   const watching = useRef(true)
   const close = () => {
     watching.current = false
@@ -66,10 +70,14 @@ function Flow({
     try {
       result = await run(mode)
     } catch (error) {
-      setPhase({
-        name: 'error',
-        message: error instanceof Error ? error.message : String(error),
-      })
+      setPhase(
+        error instanceof ApiError && error.status === 0
+          ? { name: 'offline' }
+          : {
+              name: 'error',
+              message: error instanceof Error ? error.message : String(error),
+            }
+      )
       return
     }
     onDone(result, mode)
@@ -82,6 +90,23 @@ function Flow({
       if (deploy?.state === 'failed')
         return setPhase({ name: 'failed', result, logs: deploy.url })
     }
+  }
+
+  if (phase.name === 'offline') {
+    return (
+      <>
+        <DialogHeading>You’re offline</DialogHeading>
+        <p className="mt-2 text-body text-muted">
+          {mode === 'unpublish' ? 'Unpublishing' : 'Publishing'} needs a
+          connection. What you’ve written is kept on this device until then.
+        </p>
+        <DialogActions>
+          <Button variant="secondary" onPress={close}>
+            Close
+          </Button>
+        </DialogActions>
+      </>
+    )
   }
 
   if (phase.name === 'confirm') {

@@ -35,6 +35,7 @@ import { KeyboardBar } from '../keyboard-bar'
 import { clearLocal, readLocal, writeLocal } from '../local'
 import { PublishSheet, type PublishMode } from '../publish-sheet'
 import { goBack, replacePath } from '../router'
+import { holdNote, useOnline } from '../offline'
 import { useScrolled } from '../scroll'
 import { addressOf, type Route } from '../routes'
 import { findNote, replaceNote, useNotes } from '../store'
@@ -206,6 +207,8 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
   const data = useRef(start.data)
   const body = useRef(start.body)
   const key = useRef(route.key)
+  // While it’s open, this screen saves its note, and syncing leaves it alone
+  const release = useRef(() => {})
   // Each change counts up, and a save remembers the count it sent, so an
   // edit made while it was on its way still gets saved
   const version = useRef(start.edited ? 1 : 0)
@@ -288,7 +291,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
         saved.current = sent
         if (first) {
           clearLocal(key.current)
-          key.current = note.path
+          rekey(note.path)
           replacePath(addressOf(note))
         }
         setProblem(null)
@@ -309,6 +312,14 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
     saving.current = null
   }
 
+  // The note moves, from a new one to a draft or a draft to the site, and the
+  // screen keeps hold of it under its new name
+  function rekey(next: string) {
+    release.current()
+    key.current = next
+    release.current = holdNote(next)
+  }
+
   function failed(error: unknown) {
     keepLocal()
     if (error instanceof ApiError && error.status === 409) {
@@ -321,16 +332,19 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
     setProblem(error instanceof Error ? error.message : String(error))
   }
 
-  // Anything waiting is sent when the app goes to the background, and when
-  // the screen closes
+  // Anything waiting is sent when the app goes to the background, when the
+  // connection comes back, and when the screen closes
   useEffect(() => {
+    release.current = holdNote(key.current)
     const hidden = () => {
       if (document.visibilityState !== 'hidden') return
       window.clearTimeout(timers.current.local)
       if (version.current !== saved.current) keepLocal()
       void save()
     }
+    const online = () => void save()
     document.addEventListener('visibilitychange', hidden)
+    addEventListener('online', online)
     const pending =
       version.current !== saved.current
         ? window.setTimeout(save, 1000)
@@ -338,9 +352,12 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
     return () => {
       window.clearTimeout(pending)
       document.removeEventListener('visibilitychange', hidden)
+      removeEventListener('online', online)
       window.clearTimeout(timers.current.local)
       if (version.current !== saved.current) keepLocal()
-      void save()
+      // Let go once the last save is done, so syncing can’t send it twice
+      const done = release.current
+      void save().finally(done)
     }
     // save reads refs, so the one from the first render is enough
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -416,7 +433,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
   function published(result: Published, mode: PublishMode) {
     replaceNote(baseRef.current, result.note)
     clearLocal(key.current)
-    key.current = result.note.path
+    rekey(result.note.path)
     data.current = { ...result.note.data, title: titleRef.current }
     setBase(result.note)
     replacePath(addressOf(result.note))
@@ -500,6 +517,7 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
   }
 
   const scrolled = useScrolled()
+  const online = useOnline()
   const barVisible = !isTouch || focused
   const label = statusLabels[status]
 
@@ -519,10 +537,14 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
             Notes
           </Link>
           <div className="flex items-center gap-2">
-            {label && (
-              <span className="text-label text-muted" role="status">
-                {label}
-              </span>
+            {!online ? (
+              <Status variant="badge">Offline</Status>
+            ) : (
+              label && (
+                <span className="text-label text-muted" role="status">
+                  {label}
+                </span>
+              )
             )}
             {!isLive ? (
               <Button variant="primary" size="small" onPress={publish}>
