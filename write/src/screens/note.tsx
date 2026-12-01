@@ -13,11 +13,12 @@ import {
   MenuTrigger,
   Modal,
   ProgressBar,
-  Switch,
+  Status,
 } from '@parchment/loupe/ui'
 import { useEffect, useRef, useState } from 'react'
 import { slugify } from '../../shared/slug'
 import type { Note, NoteData } from '../../shared/types'
+import { Address } from '../address'
 import { api, ApiError, type Published } from '../api'
 import {
   findComponent,
@@ -34,6 +35,7 @@ import { KeyboardBar } from '../keyboard-bar'
 import { clearLocal, readLocal, writeLocal } from '../local'
 import { PublishSheet, type PublishMode } from '../publish-sheet'
 import { goBack, replacePath } from '../router'
+import { useScrolled } from '../scroll'
 import { addressOf, type Route } from '../routes'
 import { findNote, replaceNote, useNotes } from '../store'
 
@@ -104,13 +106,15 @@ type Status =
   | 'failed'
   | 'conflict'
 
+// Saving happens quietly as you write, so only what needs a second look
+// says anything
 const statusLabels: Record<Status, string> = {
   saved: '',
-  waiting: 'Saving…',
-  saving: 'Saving…',
+  waiting: '',
+  saving: '',
   offline: 'On this device',
   untitled: 'On this device',
-  changed: 'Not published yet',
+  changed: '',
   failed: 'Couldn’t save',
   conflict: '',
 }
@@ -474,8 +478,8 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
   }
 
   // Publishing needs an address, which comes from the title
-  function toggle(on: boolean) {
-    if (on && !slug) {
+  function publish() {
+    if (!slug) {
       const field = titleField.current
       field?.focus()
       if (field && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -492,15 +496,19 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
       }
       return
     }
-    setPublishing(on ? 'publish' : 'unpublish')
+    setPublishing('publish')
   }
 
+  const scrolled = useScrolled()
   const barVisible = !isTouch || focused
   const label = statusLabels[status]
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 bg-ground/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header
+        data-scrolled={scrolled || undefined}
+        className="sticky top-0 z-30 border-b border-transparent bg-ground pt-[env(safe-area-inset-top)] transition-colors duration-fast ease-standard data-scrolled:border-bleed/8 motion-reduce:transition-none"
+      >
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-2 py-2 md:px-6">
           <Link
             href="/"
@@ -516,7 +524,11 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
                 {label}
               </span>
             )}
-            {isLive && status === 'changed' && (
+            {!isLive ? (
+              <Button variant="primary" size="small" onPress={publish}>
+                Publish
+              </Button>
+            ) : status === 'changed' ? (
               <Button
                 variant="primary"
                 size="small"
@@ -524,6 +536,17 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
               >
                 Publish changes
               </Button>
+            ) : (
+              <Link
+                href={`https://iamsteve.me/notes/${liveSlug}`}
+                target="_blank"
+                aria-label="Live on iamsteve.me"
+                className="[--link-underline:transparent] rounded-full"
+              >
+                <Status tone="success" variant="badge">
+                  Live
+                </Status>
+              </Link>
             )}
             <MenuTrigger>
               <Button variant="ghost" aria-label="More">
@@ -550,6 +573,14 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
                   <MenuItem onAction={() => takeVersion(baseRef.current!)}>
                     Discard changes
                   </MenuItem>
+                )}
+                {isLive && (
+                  <>
+                    <MenuSeparator />
+                    <MenuItem onAction={() => setPublishing('unpublish')}>
+                      Unpublish
+                    </MenuItem>
+                  </>
                 )}
                 {!isLive && (
                   <>
@@ -592,24 +623,14 @@ function Writer({ route, remote }: { route: NoteRoute; remote: Note | null }) {
           autoCapitalize="sentences"
           className="mt-4 block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-reading-display text-ink outline-none [field-sizing:content] placeholder:text-muted"
         />
-        <div className="mt-2 mb-6 flex items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-0.5 pt-0.5 font-(family-name:--typeface-mono) text-label text-muted">
-            <span className="truncate">
-              {slug ? `iamsteve.me/notes/${slug}` : ' '}
+        <p className="mt-1.5 mb-8 min-h-4 text-label">
+          {slug && <Address slug={slug} />}
+          {liveSlug && slug && slug !== liveSlug && (
+            <span className="block text-muted">
+              Moves from /notes/{liveSlug} when the changes go live
             </span>
-            {liveSlug && slug && slug !== liveSlug && (
-              <span>Moves from /notes/{liveSlug} when the changes go live</span>
-            )}
-          </div>
-          <Switch
-            isSelected={isLive}
-            onChange={toggle}
-            placement="end"
-            className="shrink-0"
-          >
-            Published
-          </Switch>
-        </div>
+          )}
+        </p>
 
         {problem && (
           <Alert
