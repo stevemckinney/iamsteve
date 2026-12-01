@@ -65,6 +65,17 @@ export function InsertSheet({
   editing,
   onSubmit,
 }: Props) {
+  // A fresh form each time it opens, with what’s being changed in it. What’s
+  // in it stays as it slides away, as on a phone the sheet moves by
+  // scrolling, and one that empties as it goes stops short of closing
+  const [opened, setOpened] = useState({ isOpen, editing, count: 0 })
+  if (isOpen !== opened.isOpen)
+    setOpened(
+      isOpen
+        ? { isOpen, editing, count: opened.count + 1 }
+        : { ...opened, isOpen }
+    )
+
   return (
     <Drawer
       isOpen={isOpen}
@@ -72,14 +83,12 @@ export function InsertSheet({
       position="bottom"
       aria-label="Insert a component"
     >
-      {/* A fresh form each time it opens, with what’s being changed in it */}
-      {isOpen && (
-        <Sheet
-          editing={editing}
-          onSubmit={onSubmit}
-          onClose={() => onOpenChange(false)}
-        />
-      )}
+      <Sheet
+        key={opened.count}
+        editing={opened.editing}
+        onSubmit={onSubmit}
+        onClose={() => onOpenChange(false)}
+      />
     </Drawer>
   )
 }

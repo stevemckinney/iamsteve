@@ -33,7 +33,13 @@ import {
 import { Editor, replaceText } from '../editor/editor'
 import { activeFormats, type Formats } from '../editor/format'
 import { InsertSheet } from '../insert-sheet'
-import { isTouch, useKeyboardInset } from '../keyboard'
+import {
+  afterKeyboard,
+  hideKeyboard,
+  isTouch,
+  keyboardMotion,
+  useViewportFrame,
+} from '../keyboard'
 import { KeyboardBar } from '../keyboard-bar'
 import { clearLocal, readLocal, writeLocal } from '../local'
 import { usePublish } from '../publish-flow'
@@ -46,7 +52,6 @@ import {
   replacePath,
 } from '../router'
 import { holdNote, useOnline } from '../offline'
-import { useScrolled } from '../scroll'
 import { addressOf, noteAddress, type Route } from '../routes'
 import { findNote, replaceNote, useNotes } from '../store'
 import { PublishScreen } from './publish'
@@ -237,7 +242,6 @@ function Writer({
   )
   const [formats, setFormats] = useState<Formats>(blank)
   const [component, setComponent] = useState<Found | null>(null)
-  const [focused, setFocused] = useState(false)
   const [inserting, setInserting] = useState<{ editing: Found | null } | null>(
     null
   )
@@ -270,7 +274,9 @@ function Writer({
   const saving = useRef<Promise<void> | null>(null)
   const timers = useRef<{ save?: number; local?: number }>({})
   const titleField = useRef<HTMLTextAreaElement>(null)
-  const inset = useKeyboardInset()
+  const frame = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  useViewportFrame(frame, scroller)
 
   const isLive = base?.branch === 'main'
   const slug = slugify(title)
@@ -480,7 +486,6 @@ function Writer({
   // Runs on every keystroke, so it only sets what’s changed, and typing
   // doesn’t redraw the screen
   function onUpdate(update: ViewUpdate) {
-    if (update.focusChanged) setFocused(update.view.hasFocus)
     const next = activeFormats(update.state)
     setFormats((current) =>
       (Object.keys(next) as (keyof Formats)[]).every(
@@ -658,18 +663,24 @@ function Writer({
   // Where the note’s scrolled to, for coming back from publishing
   const scrollTop = useRef(0)
   function openPublish() {
-    scrollTop.current = scrollY
+    scrollTop.current = scroller.current?.scrollTop ?? 0
     if (publishing.phase.name !== 'ready' && !('result' in publishing.phase))
       publishing.reset()
     openFurther(`${noteAddress(location.pathname)}/publish`)
   }
   useLayoutEffect(() => {
-    scrollTo(0, route.view === 'note' ? scrollTop.current : 0)
+    if (route.view === 'note') scroller.current?.scrollTo(0, scrollTop.current)
+    else scrollTo(0, 0)
   }, [route.view])
 
-  const scrolled = useScrolled()
+  // On a phone the keyboard goes before the sheet comes up. A sheet that
+  // comes up as the keyboard goes drops by its height partway, and closes
+  function openInsert(editing: Found | null) {
+    if (isTouch) hideKeyboard()
+    afterKeyboard(() => setInserting({ editing }))
+  }
+
   const online = useOnline()
-  const barVisible = !isTouch || focused
   const label = statusLabels[status]
 
   // Once it’s under way, the screen keeps to what it set out to publish, as
@@ -710,206 +721,217 @@ function Writer({
   return (
     <>
       {publishScreen}
-      <div className="min-h-dvh" hidden={route.view !== 'note'}>
-        {/* No bar, as in Notes: the buttons float over the note as it scrolls */}
-        <header
-          data-scrolled={scrolled || undefined}
-          className="pointer-events-none sticky top-0 z-30 pt-[env(safe-area-inset-top)]"
+      <div
+        ref={frame}
+        hidden={route.view !== 'note'}
+        className={`fixed inset-0 ${
+          isTouch ? `transition-[height] ${keyboardMotion}` : ''
+        }`}
+      >
+        <div
+          ref={scroller}
+          className="h-full overflow-y-auto overscroll-y-contain"
         >
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2 md:px-6">
-            <Link
-              href="/"
-              routerOptions={{ back: true }}
-              aria-label="Notes"
-              className={`[--link-underline:transparent] grid size-11 place-items-center rounded-full text-control ${glass}`}
-            >
-              <ChevronLeft />
-            </Link>
-            <div className="flex items-center gap-2">
-              {!online ? (
-                <Status variant="badge" className="pointer-events-auto">
-                  Offline
-                </Status>
-              ) : (
-                label && (
-                  <span className="text-label text-muted" role="status">
-                    {label}
-                  </span>
-                )
-              )}
-              <div className={`flex items-center rounded-full p-0.5 ${glass}`}>
-                {!isLive ? (
-                  <Button
-                    variant="ghost"
-                    onPress={publish}
-                    className="h-10 rounded-full px-3.5"
-                  >
-                    Publish
-                  </Button>
-                ) : status === 'changed' ? (
-                  <Button
-                    variant="ghost"
-                    onPress={openPublish}
-                    className="h-10 rounded-full px-3.5"
-                  >
-                    Publish changes
-                  </Button>
+          {/* No bar, as in Notes: the buttons float over the note as it scrolls */}
+          <header className="pointer-events-none sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
+            <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2 md:px-6">
+              <Link
+                href="/"
+                routerOptions={{ back: true }}
+                aria-label="Notes"
+                className={`[--link-underline:transparent] grid size-11 place-items-center rounded-full text-control ${glass}`}
+              >
+                <ChevronLeft />
+              </Link>
+              <div className="flex items-center gap-2">
+                {!online ? (
+                  <Status variant="badge" className="pointer-events-auto">
+                    Offline
+                  </Status>
                 ) : (
-                  <Link
-                    href={`https://iamsteve.me/notes/${liveSlug}`}
-                    target="_blank"
-                    aria-label="Live on iamsteve.me"
-                    className="[--link-underline:transparent] grid size-10 place-items-center rounded-full text-code-add-edge"
-                  >
-                    <Globe />
-                  </Link>
+                  label && (
+                    <span className="text-label text-muted" role="status">
+                      {label}
+                    </span>
+                  )
                 )}
-                <MenuTrigger>
-                  <Button
-                    variant="ghost"
-                    aria-label="More"
-                    className="size-10 rounded-full"
-                  >
-                    <Ellipsis />
-                  </Button>
-                  <Menu placement="bottom end">
-                    {isLive && (
-                      <MenuItem
-                        href={`https://iamsteve.me/notes/${liveSlug}`}
-                        target="_blank"
-                      >
-                        Open on iamsteve.me
-                      </MenuItem>
-                    )}
-                    {base && (
-                      <MenuItem
-                        href={`https://github.com/stevemckinney/iamsteve/blob/${base.branch}/${base.path}`}
-                        target="_blank"
-                      >
-                        Open on GitHub
-                      </MenuItem>
-                    )}
-                    {isLive && status === 'changed' && !start.unsure && (
-                      <MenuItem onAction={() => takeVersion(baseRef.current!)}>
-                        Discard changes
-                      </MenuItem>
-                    )}
-                    {isLive && (
-                      <>
-                        <MenuSeparator />
-                        <MenuItem onAction={() => setUnpublishing(true)}>
-                          Unpublish
-                        </MenuItem>
-                      </>
-                    )}
-                    {!isLive && (
-                      <>
-                        {base && <MenuSeparator />}
+                <div
+                  className={`flex items-center rounded-full p-0.5 ${glass}`}
+                >
+                  {!isLive ? (
+                    <Button
+                      variant="ghost"
+                      onPress={publish}
+                      className="h-10 rounded-full px-3.5"
+                    >
+                      Publish
+                    </Button>
+                  ) : status === 'changed' ? (
+                    <Button
+                      variant="ghost"
+                      onPress={openPublish}
+                      className="h-10 rounded-full px-3.5"
+                    >
+                      Publish changes
+                    </Button>
+                  ) : (
+                    <Link
+                      href={`https://iamsteve.me/notes/${liveSlug}`}
+                      target="_blank"
+                      aria-label="Live on iamsteve.me"
+                      className="[--link-underline:transparent] grid size-10 place-items-center rounded-full text-code-add-edge"
+                    >
+                      <Globe />
+                    </Link>
+                  )}
+                  <MenuTrigger>
+                    <Button
+                      variant="ghost"
+                      aria-label="More"
+                      className="size-10 rounded-full"
+                    >
+                      <Ellipsis />
+                    </Button>
+                    <Menu placement="bottom end">
+                      {isLive && (
                         <MenuItem
-                          variant="danger"
-                          onAction={() => setDeleting(true)}
+                          href={`https://iamsteve.me/notes/${liveSlug}`}
+                          target="_blank"
                         >
-                          Delete draft
+                          Open on iamsteve.me
                         </MenuItem>
-                      </>
-                    )}
-                  </Menu>
-                </MenuTrigger>
+                      )}
+                      {base && (
+                        <MenuItem
+                          href={`https://github.com/stevemckinney/iamsteve/blob/${base.branch}/${base.path}`}
+                          target="_blank"
+                        >
+                          Open on GitHub
+                        </MenuItem>
+                      )}
+                      {isLive && status === 'changed' && !start.unsure && (
+                        <MenuItem
+                          onAction={() => takeVersion(baseRef.current!)}
+                        >
+                          Discard changes
+                        </MenuItem>
+                      )}
+                      {isLive && (
+                        <>
+                          <MenuSeparator />
+                          <MenuItem onAction={() => setUnpublishing(true)}>
+                            Unpublish
+                          </MenuItem>
+                        </>
+                      )}
+                      {!isLive && (
+                        <>
+                          {base && <MenuSeparator />}
+                          <MenuItem
+                            variant="danger"
+                            onAction={() => setDeleting(true)}
+                          >
+                            Delete draft
+                          </MenuItem>
+                        </>
+                      )}
+                    </Menu>
+                  </MenuTrigger>
+                </div>
               </div>
             </div>
-          </div>
-        </header>
+          </header>
 
-        <main className="mx-auto w-full max-w-2xl px-5 pb-16 md:px-10">
-          <p className="text-center text-label text-muted">
-            {longDate(data.current.date)}
-          </p>
-          <textarea
-            ref={(field) => {
-              titleField.current = field
-              fit(field)
-            }}
-            aria-label="Title"
-            placeholder="Title"
-            rows={1}
-            value={title}
-            onChange={(event) => {
-              editTitle(event.target.value)
-              fit(event.target)
-            }}
-            onKeyDown={(event) => {
-              if (event.key !== 'Enter') return
-              event.preventDefault()
-              view.current?.focus()
-            }}
-            autoFocus={!base && !title}
-            enterKeyHint="next"
-            autoCapitalize="sentences"
-            className="mt-4 block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-reading-display text-ink outline-none [field-sizing:content] placeholder:text-muted"
-          />
-          <p className="mt-1.5 mb-8 min-h-4 text-label">
-            {slug && <Address slug={slug} />}
-            {liveSlug && slug && slug !== liveSlug && (
-              <span className="block text-muted">
-                Moves from /notes/{liveSlug} when the changes go live
-              </span>
+          <main className="mx-auto w-full max-w-2xl px-5 pb-16 md:px-10">
+            <p className="text-center text-label text-muted">
+              {longDate(data.current.date)}
+            </p>
+            <textarea
+              ref={(field) => {
+                titleField.current = field
+                fit(field)
+              }}
+              aria-label="Title"
+              placeholder="Title"
+              rows={1}
+              value={title}
+              onChange={(event) => {
+                editTitle(event.target.value)
+                fit(event.target)
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return
+                event.preventDefault()
+                view.current?.focus()
+              }}
+              autoFocus={!base && !title}
+              enterKeyHint="next"
+              autoCapitalize="sentences"
+              className="mt-4 block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-reading-display text-ink outline-none [field-sizing:content] placeholder:text-muted"
+            />
+            <p className="mt-1.5 mb-8 min-h-4 text-label">
+              {slug && <Address slug={slug} />}
+              {liveSlug && slug && slug !== liveSlug && (
+                <span className="block text-muted">
+                  Moves from /notes/{liveSlug} when the changes go live
+                </span>
+              )}
+            </p>
+
+            {problem && (
+              <Alert
+                tone="danger"
+                title="Couldn’t save to GitHub"
+                className="mb-6"
+                onDismiss={() => setProblem(null)}
+              >
+                {problem} It’s kept on this device.
+              </Alert>
             )}
-          </p>
 
-          {problem && (
-            <Alert
-              tone="danger"
-              title="Couldn’t save to GitHub"
-              className="mb-6"
-              onDismiss={() => setProblem(null)}
-            >
-              {problem} It’s kept on this device.
-            </Alert>
-          )}
+            {signedOut && (
+              <Alert
+                tone="warning"
+                title="Your sign-in has run out"
+                className="mb-6"
+                actions={
+                  <Button
+                    variant="secondary"
+                    size="small"
+                    onPress={() => {
+                      keepLocal()
+                      location.reload()
+                    }}
+                  >
+                    Sign in again
+                  </Button>
+                }
+              >
+                What you’ve written is kept on this device.
+              </Alert>
+            )}
 
-          {signedOut && (
-            <Alert
-              tone="warning"
-              title="Your sign-in has run out"
-              className="mb-6"
-              actions={
-                <Button
-                  variant="secondary"
-                  size="small"
-                  onPress={() => {
-                    keepLocal()
-                    location.reload()
-                  }}
-                >
-                  Sign in again
-                </Button>
-              }
-            >
-              What you’ve written is kept on this device.
-            </Alert>
-          )}
+            <Editor
+              initial={start.body}
+              viewRef={view}
+              onChange={(text) => {
+                body.current = text
+                changed()
+              }}
+              onUpdate={onUpdate}
+              // Clear of the bar, and on a phone of the space under it
+              bottomMargin={() => (isTouch ? 88 : 64)}
+            />
+          </main>
+        </div>
 
-          <Editor
-            initial={start.body}
-            viewRef={view}
-            onChange={(text) => {
-              body.current = text
-              changed()
-            }}
-            onUpdate={onUpdate}
-            bottomMargin={() => (barVisible ? 56 : 0) + (isTouch ? inset : 0)}
-          />
-        </main>
-
-        {barVisible && (
-          <KeyboardBar
-            view={view.current}
-            formats={formats}
-            component={component}
-            onInsert={() => setInserting({ editing: null })}
-            onEdit={(found) => setInserting({ editing: found })}
-          />
-        )}
+        <KeyboardBar
+          view={view.current}
+          formats={formats}
+          component={component}
+          onInsert={() => openInsert(null)}
+          onEdit={openInsert}
+        />
 
         <InsertSheet
           isOpen={inserting !== null}

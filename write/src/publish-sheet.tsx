@@ -31,7 +31,9 @@ export function UnpublishSheet({ isOpen, onClose, ...props }: Props) {
       position="bottom"
       aria-label="Unpublish"
     >
-      {isOpen && <Flow onClose={onClose} {...props} />}
+      {/* Kept as it slides away, as a sheet that empties as it goes stops
+          short of closing on a phone */}
+      <Flow onClose={onClose} {...props} />
     </Drawer>
   )
 }
