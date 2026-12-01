@@ -27,6 +27,10 @@ const draftInput = z.object({
   sha: sha.optional(),
   data,
   body: z.string(),
+  sent: z
+    .array(z.object({ title: z.string(), body: z.string() }))
+    .max(5)
+    .optional(),
 })
 const liveInput = z.object({ path: livePath, sha, data, body: z.string() })
 

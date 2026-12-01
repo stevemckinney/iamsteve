@@ -32,6 +32,17 @@ function isLiteral(state: EditorState, at: number) {
 // space or an opening bracket, ’ and ” everywhere else, so I’ve comes out right
 export const smartQuotes = EditorView.inputHandler.of(
   (view, from, to, text) => {
+    // A phone’s keyboard curls quotes itself, and a prop needs them straight
+    if (/[‘’“”]/.test(text)) {
+      if (!isLiteral(view.state, from)) return false
+      const insert = text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+      view.dispatch({
+        changes: { from, to, insert },
+        selection: { anchor: from + insert.length },
+        userEvent: 'input.type',
+      })
+      return true
+    }
     if ((text !== "'" && text !== '"') || isLiteral(view.state, from))
       return false
     const before = view.state.sliceDoc(Math.max(0, from - 1), from)

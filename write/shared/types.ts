@@ -32,12 +32,24 @@ export interface NoteInput {
   sha?: string
   data: NoteData
   body: string
+  // Saves sent since GitHub last answered one. A save whose answer was lost
+  // on the way back may still have landed, and a file that matches one of
+  // these is this device’s own
+  sent?: Sent[]
+}
+
+export interface Sent {
+  title: string
+  body: string
 }
 
 export interface Merge {
   url: string
+  // The commit on main to watch Vercel deploy
   commit: string
-  pr: { number: number; url: string }
+  // Not there when the change had gone through already, from an earlier try
+  // whose answer didn’t arrive
+  pr?: { number: number; url: string }
 }
 
 export type DeployState = 'waiting' | 'building' | 'live' | 'failed'
