@@ -61,24 +61,25 @@ function toggleMark(mark: string): Command {
 export const toggleBold = toggleMark('**')
 export const toggleItalic = toggleMark('_')
 
-// ## then ### then back to a paragraph. A single # would be a second title,
-// and the Process notes action strips it anyway
-export const cycleHeading: Command = (view) => {
-  const { state } = view
-  const head = state.selection.main.head
-  const line = state.doc.lineAt(head)
-  const prefix = line.text.match(/^#{1,6}\s*/)?.[0] ?? ''
-  const level = prefix.trim().length
-  const next = level === 2 ? '### ' : level === 3 ? '' : '## '
-  const offset = Math.max(0, head - line.from - prefix.length)
-  view.dispatch({
-    changes: { from: line.from, to: line.from + prefix.length, insert: next },
-    selection: { anchor: line.from + next.length + offset },
-    scrollIntoView: true,
-    userEvent: 'input.format',
-  })
-  return true
-}
+// Makes the line a heading of a level, 2 or 3, or text again with 0. A single
+// # would be a second title, and the Process notes action strips it anyway
+export const setHeading =
+  (level: number): Command =>
+  (view) => {
+    const { state } = view
+    const head = state.selection.main.head
+    const line = state.doc.lineAt(head)
+    const prefix = line.text.match(/^#{1,6}\s*/)?.[0] ?? ''
+    const next = level ? `${'#'.repeat(level)} ` : ''
+    const offset = Math.max(0, head - line.from - prefix.length)
+    view.dispatch({
+      changes: { from: line.from, to: line.from + prefix.length, insert: next },
+      selection: { anchor: line.from + next.length + offset },
+      scrollIntoView: true,
+      userEvent: 'input.format',
+    })
+    return true
+  }
 
 // Starts or ends each selected line with a prefix, such as a list’s - or a
 // quote’s >
@@ -143,6 +144,128 @@ export const toggleCode: Command = (view) => {
   return true
 }
 
+// The lines a selection touches, or the cursor’s line
+function selectedLines(state: EditorState) {
+  const { from, to } = state.selection.main
+  const lines = []
+  for (
+    let number = state.doc.lineAt(from).number;
+    number <= state.doc.lineAt(to).number;
+    number++
+  ) {
+    lines.push(state.doc.line(number))
+  }
+  return lines
+}
+
+const unit = '  '
+
+// Tab, as iA Writer has it: two spaces at the cursor, or the lines selected
+// moved in by two, leaving the empty ones be
+export const indent: Command = (view) => {
+  const { state } = view
+  const range = state.selection.main
+  const changes = range.empty
+    ? [{ from: range.head, insert: unit }]
+    : selectedLines(state)
+        .filter((line) => line.text.trim())
+        .map((line) => ({ from: line.from, insert: unit }))
+  const set = state.changes(changes)
+  view.dispatch({
+    changes: set,
+    selection: range.empty
+      ? { anchor: range.head + unit.length }
+      : state.selection.map(set, 1),
+    scrollIntoView: true,
+    userEvent: 'input.indent',
+  })
+  return true
+}
+
+// Shift-Tab: each line out by up to two spaces, or a tab
+export const outdent: Command = (view) => {
+  const { state } = view
+  const changes = selectedLines(state).flatMap((line) => {
+    const size = line.text.match(/^(?: {1,2}|\t)/)?.[0].length ?? 0
+    return size ? [{ from: line.from, to: line.from + size }] : []
+  })
+  if (!changes.length) return true
+  const set = state.changes(changes)
+  view.dispatch({
+    changes: set,
+    selection: state.selection.map(set),
+    scrollIntoView: true,
+    userEvent: 'delete.dedent',
+  })
+  return true
+}
+
+// The fenced block the cursor’s in, and the opening line that names its
+// language
+function fenceAt(state: EditorState) {
+  for (
+    let node: any = syntaxTree(state).resolveInner(
+      state.selection.main.head,
+      -1
+    );
+    node;
+    node = node.parent
+  ) {
+    if (node.name === 'FencedCode') {
+      const line = state.doc.lineAt(node.from)
+      const open = line.text.match(/^(\s*(?:`{3,}|~{3,}))(.*)$/)
+      if (open) return { line, mark: open[1], language: open[2].trim() }
+    }
+  }
+  return null
+}
+
+export function codeLanguage(state: EditorState) {
+  const fence = fenceAt(state)
+  return fence ? fence.language : null
+}
+
+// Fences the lines selected, or the cursor’s, as code in a language. In a
+// block already, it changes the block’s language instead
+export function codeBlock(language: string): Command {
+  return (view) => {
+    const { state } = view
+    const fence = fenceAt(state)
+    if (fence) {
+      const from = fence.line.from + fence.mark.length
+      const set = state.changes({
+        from,
+        to: fence.line.to,
+        insert: language,
+      })
+      view.dispatch({
+        changes: set,
+        selection: state.selection.map(set, 1),
+        userEvent: 'input.format',
+      })
+      return true
+    }
+    const lines = selectedLines(state)
+    const start = lines[0]
+    const end = lines[lines.length - 1]
+    const inner = state.sliceDoc(start.from, end.to)
+    const open = `\`\`\`${language}\n`
+    const head = state.selection.main.head
+    view.dispatch({
+      changes: {
+        from: start.from,
+        to: end.to,
+        insert: `${open}${inner}\n\`\`\``,
+      },
+      // Where it was in the code, now a line down
+      selection: { anchor: head + open.length },
+      scrollIntoView: true,
+      userEvent: 'input.format',
+    })
+    return true
+  }
+}
+
 export const insertLink: Command = (view) => {
   const { state } = view
   const { from, to } = state.selection.main
@@ -168,6 +291,8 @@ export interface Formats {
   heading: number
   list: boolean
   quote: boolean
+  // The language of the fenced block the cursor’s in, '' for none named
+  language: string | null
 }
 
 // What the cursor sits in, so the bar can show it
@@ -190,6 +315,7 @@ export function activeFormats(state: EditorState): Formats {
     heading: line.match(/^(#{2,6})\s/)?.[1].length ?? 0,
     list: names.has('BulletList') || names.has('OrderedList'),
     quote: names.has('Blockquote'),
+    language: codeLanguage(state),
   }
 }
 

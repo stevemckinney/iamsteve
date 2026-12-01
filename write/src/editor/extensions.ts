@@ -15,7 +15,14 @@ import {
   type ViewUpdate,
 } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
-import { endBlock, insertLink, toggleBold, toggleItalic } from './format'
+import {
+  endBlock,
+  indent,
+  insertLink,
+  outdent,
+  toggleBold,
+  toggleItalic,
+} from './format'
 import { smartQuotes } from './quotes'
 
 // Markdown drawn as iA Writer draws it: the marks stay, quieter than the words
@@ -196,6 +203,9 @@ export function createExtensions(handlers: Handlers): Extension[] {
       { key: 'Mod-b', run: toggleBold },
       { key: 'Mod-i', run: toggleItalic },
       { key: 'Mod-k', run: insertLink },
+      // Tab indents, as in iA Writer. Escape then Tab still moves on, as
+      // CodeMirror leaves a way out for the keyboard
+      { key: 'Tab', run: indent, shift: outdent },
       ...defaultKeymap,
       ...historyKeymap,
     ]),

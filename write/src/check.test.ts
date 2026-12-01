@@ -18,6 +18,12 @@ describe('checkBody', () => {
     expect(error.message).toMatch(/^Line 3 would stop the site building: /)
   })
 
+  it('stops a single # heading, which the site’s action takes out', async () => {
+    const error = await checkBody('Text\n\n# A heading').catch((e) => e)
+    expect(error.status).toBe(422)
+    expect(error.message).toMatch(/^Line 3 starts with “# ”/)
+  })
+
   it('finds a tag left open at the end', async () => {
     const error = await checkBody(
       'Text\n\n<Chat title="On the train">\n  <ChatMessage>Hi</ChatMessage>'

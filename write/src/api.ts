@@ -4,6 +4,8 @@ import type {
   Note,
   NoteInput,
   NoteList,
+  Proofread,
+  Suggestion,
 } from '../shared/types'
 
 export class ApiError extends Error {
@@ -80,6 +82,8 @@ export const api = {
     queue(() => call<Published>('POST', '/unpublish', note)),
   update: (input: NoteInput) =>
     queue(() => call<Published>('PUT', '/live', input)),
+  proofread: (input: Proofread) =>
+    call<{ suggestions: Suggestion[] }>('POST', '/proofread', input),
   deploy: (sha: string) =>
     call<{ state: DeployState; url?: string }>('GET', `/deploys/${sha}`),
 }

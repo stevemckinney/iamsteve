@@ -2,6 +2,7 @@ import { verifyAccess, type AccessEnv } from './access'
 import { createClient } from './github'
 import { handle } from './handle'
 import { failure, HttpError } from './http'
+import { createProofreader } from './proofread'
 
 interface Env extends AccessEnv {
   ASSETS: Fetcher
@@ -9,6 +10,9 @@ interface Env extends AccessEnv {
   // A fine-grained token for the repo alone: contents and pull requests to
   // read and write, deployments to read. Set with wrangler secret put
   GITHUB_TOKEN?: string
+  // For proofreading with Claude before publishing. Set with wrangler secret
+  // put, or in .dev.vars to try it against the dev server
+  ANTHROPIC_API_KEY?: string
   // Local development only, where the app talks to a stand-in for GitHub
   MOCK?: string
 }
@@ -20,7 +24,14 @@ const worker: ExportedHandler<Env> = {
 
     if (import.meta.env.DEV && env.MOCK) {
       const { fakeGitHub } = await import('./fake')
-      return handle(request, await fakeGitHub())
+      const { fakeProofreader } = await import('./proofread')
+      return handle(
+        request,
+        await fakeGitHub(),
+        env.ANTHROPIC_API_KEY
+          ? createProofreader(env.ANTHROPIC_API_KEY)
+          : fakeProofreader
+      )
     }
 
     try {
@@ -30,7 +41,11 @@ const worker: ExportedHandler<Env> = {
       }
       // Publishing takes a few steps. If the phone drops the connection part
       // way, the Worker carries on to the end rather than stopping between
-      const work = handle(request, createClient(env.GITHUB_TOKEN, env.REPO))
+      const work = handle(
+        request,
+        createClient(env.GITHUB_TOKEN, env.REPO),
+        env.ANTHROPIC_API_KEY ? createProofreader(env.ANTHROPIC_API_KEY) : null
+      )
       ctx.waitUntil(work)
       return await work
     } catch (error) {

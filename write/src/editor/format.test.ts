@@ -8,7 +8,11 @@ import {
 import type { EditorView } from '@codemirror/view'
 import { describe, expect, it } from 'vitest'
 import {
-  cycleHeading,
+  codeBlock,
+  codeLanguage,
+  indent,
+  outdent,
+  setHeading,
   endBlock,
   insertLink,
   toggleBold,
@@ -71,14 +75,20 @@ describe('format', () => {
     expect(show()).toBe('A **|**')
   })
 
-  it('steps a heading from ## to ### to text', () => {
+  it('sets a line’s heading level, or makes it text again', () => {
     const { view, show } = editor('Why| it matters')
-    cycleHeading(view)
-    expect(show()).toBe('## Why| it matters')
-    cycleHeading(view)
+    setHeading(3)(view)
     expect(show()).toBe('### Why| it matters')
-    cycleHeading(view)
+    setHeading(2)(view)
+    expect(show()).toBe('## Why| it matters')
+    setHeading(0)(view)
     expect(show()).toBe('Why| it matters')
+  })
+
+  it('makes a single # a heading rather than a second title', () => {
+    const { view, show } = editor('# Why| it matters')
+    setHeading(2)(view)
+    expect(show()).toBe('## Why| it matters')
   })
 
   it('makes lines a list and back', () => {
@@ -110,5 +120,48 @@ describe('format', () => {
   it('leaves an item with words in it to the markdown keymap', () => {
     const { view } = editor('- One|')
     expect(endBlock(view)).toBe(false)
+  })
+
+  it('tabs in with two spaces, or indents the lines selected', () => {
+    const one = editor('Text|')
+    indent(one.view)
+    expect(one.show()).toBe('Text  |')
+    const lines = editor('|One\n\nTwo|')
+    indent(lines.view)
+    expect(lines.view.state.doc.toString()).toBe('  One\n\n  Two')
+  })
+
+  it('tabs out by up to two spaces', () => {
+    const one = editor('  One|')
+    outdent(one.view)
+    expect(one.show()).toBe('One|')
+    const lines = editor('|    a\n b|')
+    outdent(lines.view)
+    expect(lines.view.state.doc.toString()).toBe('  a\nb')
+  })
+
+  it('fences a line as code in a language, inside it on an empty line', () => {
+    const empty = editor('|')
+    codeBlock('css')(empty.view)
+    expect(empty.show()).toBe('```css\n|\n```')
+    const line = editor('a { color: red }|')
+    codeBlock('css')(line.view)
+    expect(line.view.state.doc.toString()).toBe('```css\na { color: red }\n```')
+  })
+
+  it('fences the lines selected', () => {
+    const { view } = editor('Before\n\n|a {}\nb {}|\n\nAfter')
+    codeBlock('scss')(view)
+    expect(view.state.doc.toString()).toBe(
+      'Before\n\n```scss\na {}\nb {}\n```\n\nAfter'
+    )
+  })
+
+  it('changes the language of the block it’s in', () => {
+    const { view, show } = editor('```javascript\nlet a|\n```')
+    expect(codeLanguage(view.state)).toBe('javascript')
+    codeBlock('php')(view)
+    expect(show()).toBe('```php\nlet a|\n```')
+    expect(codeLanguage(editor('Text|').view.state)).toBeNull()
   })
 })

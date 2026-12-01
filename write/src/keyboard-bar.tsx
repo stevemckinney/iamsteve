@@ -1,16 +1,32 @@
 import type { EditorView } from '@codemirror/view'
 import {
-  ChevronDown,
+  ArrowRightToLine,
+  Bold,
   ChevronLeftForwardslashChevronRight,
+  Curlybraces,
+  Italic,
+  KeyboardChevronCompactDown,
   Link as LinkIcon,
+  ListBullet,
   Plus,
+  QuoteOpening,
 } from '@parchment/loupe/icons'
-import { Button, Separator, Toolbar } from '@parchment/loupe/ui'
-import type { ReactNode } from 'react'
+import {
+  Button,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Separator,
+  Toolbar,
+} from '@parchment/loupe/ui'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { CommandMenu } from './command-menu'
 import type { Found } from './editor/components'
 import {
-  cycleHeading,
+  codeBlock,
+  indent,
   insertLink,
+  setHeading,
   toggleBold,
   toggleCode,
   toggleItalic,
@@ -18,9 +34,9 @@ import {
   toggleQuote,
   type Formats,
 } from './editor/format'
+import { languages } from './editor/languages'
 import { glass } from './glass'
 import { isTouch, useKeyboardInset } from './keyboard'
-import { ListBullet } from './list-icon'
 
 interface Props {
   view: EditorView | null
@@ -41,14 +57,39 @@ export function KeyboardBar({
   onEdit,
 }: Props) {
   const inset = useKeyboardInset()
+  // The menu gives focus back to its button as it closes, after a level is
+  // chosen, so the button passes it on to the note, which keeps the keyboard up
+  const chosen = useRef(false)
+  const refocus = () => {
+    if (!chosen.current) return
+    chosen.current = false
+    view?.focus()
+  }
   const run = (command: (view: EditorView) => boolean) => () => {
     if (!view) return
     command(view)
     view.focus()
   }
 
+  // ⌘/ opens the command menu on a computer, as the button does
+  const [commands, setCommands] = useState(false)
+  useEffect(() => {
+    const open = (event: KeyboardEvent) => {
+      // Not while the note’s hidden behind its publish screen
+      if (!view?.dom.offsetParent) return
+      if ((event.metaKey || event.ctrlKey) && event.key === '/') {
+        event.preventDefault()
+        setCommands((open) => !open)
+      }
+    }
+    addEventListener('keydown', open)
+    return () => removeEventListener('keydown', open)
+  }, [view])
+
   // Two toolbars, as Notes has: formatting on the left, and inserting a
-  // component on its own to the right
+  // component on its own to the right. Every surface is 44px high, with its
+  // buttons 40px circles 2px in, as the note’s header is, so a lone button
+  // is a 44px circle like the back button
   const insert = (
     <Mark label="Insert a component" onPress={onInsert}>
       <Plus />
@@ -77,7 +118,7 @@ export function KeyboardBar({
         className={
           isTouch
             ? 'min-w-0 flex-1 flex-nowrap gap-0.5 overflow-x-auto [scrollbar-width:none]'
-            : `flex-nowrap gap-0.5 rounded-full p-1 ${glass}`
+            : `flex-nowrap gap-0.5 rounded-full p-0.5 ${glass}`
         }
       >
         {component && (
@@ -91,24 +132,105 @@ export function KeyboardBar({
             Edit {component.spec.label.toLowerCase()}
           </Button>
         )}
-        <Mark
-          label="Heading"
-          pressed={formats.heading > 0}
-          onPress={run(cycleHeading)}
-        >
-          <span className="font-(family-name:--typeface-display) font-bold">
-            H{formats.heading > 2 ? '3' : ''}
-          </span>
-        </Mark>
+        <CommandMenu
+          isOpen={commands}
+          onOpenChange={setCommands}
+          formats={formats}
+          run={run}
+          onInsert={onInsert}
+          onChosen={() => (chosen.current = true)}
+          onFocus={refocus}
+          className={mark}
+        />
+        {/* Keys the phone’s keyboard hides, for writing about code */}
+        {isTouch && (
+          <>
+            <Mark label="Tab" onPress={run(indent)}>
+              <ArrowRightToLine />
+            </Mark>
+            <Mark
+              label="Backtick"
+              onPress={run((view) => {
+                view.dispatch(view.state.replaceSelection('`'))
+                return true
+              })}
+            >
+              <span className="font-(family-name:--typeface-mono) text-body">
+                `
+              </span>
+            </Mark>
+          </>
+        )}
+        <MenuTrigger>
+          <Button
+            variant="ghost"
+            aria-label="Code block"
+            preventFocusOnPress
+            onFocus={refocus}
+            className={`${mark} ${
+              formats.language !== null ? 'bg-bleed/12' : ''
+            }`}
+          >
+            <Curlybraces />
+          </Button>
+          <Menu
+            placement="top start"
+            selectionMode="single"
+            selectedKeys={formats.language ? [formats.language] : []}
+            onAction={(key) => {
+              chosen.current = true
+              run(codeBlock(String(key)))()
+            }}
+            className="max-h-80"
+          >
+            {languages.map(({ id, label }) => (
+              <MenuItem key={id} id={id}>
+                {label}
+              </MenuItem>
+            ))}
+          </Menu>
+        </MenuTrigger>
+        {isTouch && (
+          <Separator
+            orientation="vertical"
+            className="mx-1 h-5 shrink-0 self-center"
+          />
+        )}
+        <MenuTrigger>
+          <Button
+            variant="ghost"
+            aria-label="Heading"
+            preventFocusOnPress
+            onFocus={refocus}
+            className={`${mark} ${formats.heading ? 'bg-bleed/12' : ''}`}
+          >
+            <span className="font-(family-name:--typeface-display) font-bold">
+              H
+            </span>
+          </Button>
+          <Menu
+            placement="top start"
+            selectionMode="single"
+            selectedKeys={[String(formats.heading)]}
+            onAction={(key) => {
+              chosen.current = true
+              run(setHeading(Number(key)))()
+            }}
+          >
+            <MenuItem id="0">Text</MenuItem>
+            <MenuItem id="2">Heading</MenuItem>
+            <MenuItem id="3">Subheading</MenuItem>
+          </Menu>
+        </MenuTrigger>
         <Mark label="Bold" pressed={formats.bold} onPress={run(toggleBold)}>
-          <span className="font-bold">B</span>
+          <Bold />
         </Mark>
         <Mark
           label="Italic"
           pressed={formats.italic}
           onPress={run(toggleItalic)}
         >
-          <span className="italic">I</span>
+          <Italic />
         </Mark>
         <Mark label="Link" pressed={formats.link} onPress={run(insertLink)}>
           <LinkIcon />
@@ -117,7 +239,7 @@ export function KeyboardBar({
           <ListBullet />
         </Mark>
         <Mark label="Quote" pressed={formats.quote} onPress={run(toggleQuote)}>
-          <span className="text-[1.25em] leading-none">“</span>
+          <QuoteOpening />
         </Mark>
         <Mark label="Code" pressed={formats.code} onPress={run(toggleCode)}>
           <ChevronLeftForwardslashChevronRight />
@@ -131,17 +253,20 @@ export function KeyboardBar({
             label="Hide the keyboard"
             onPress={() => view?.contentDOM.blur()}
           >
-            <ChevronDown />
+            <KeyboardChevronCompactDown />
           </Mark>
         </Toolbar>
       ) : (
-        <Toolbar aria-label="Insert" className={`rounded-full p-1 ${glass}`}>
+        <Toolbar aria-label="Insert" className={`rounded-full p-0.5 ${glass}`}>
           {insert}
         </Toolbar>
       )}
     </div>
   )
 }
+
+// A 40px circle, as the note header’s buttons are
+const mark = 'size-10 shrink-0 rounded-full px-0'
 
 function Mark({
   label,
@@ -161,7 +286,7 @@ function Mark({
       aria-pressed={pressed === undefined ? undefined : pressed}
       preventFocusOnPress
       onPress={onPress}
-      className="min-w-10 shrink-0 rounded-full aria-pressed:bg-bleed/12"
+      className={`${mark} aria-pressed:bg-bleed/12`}
     >
       {children}
     </Button>
