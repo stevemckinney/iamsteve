@@ -145,6 +145,14 @@ const statusLabels: Record<Status, string> = {
   conflict: '',
 }
 
+// A draft says it’s on GitHub, more quietly still, and isn’t read out each
+// time it saves
+const savingLabels: Partial<Record<Status, string>> = {
+  saved: 'Saved',
+  waiting: 'Saving…',
+  saving: 'Saving…',
+}
+
 const blank: Formats = {
   bold: false,
   italic: false,
@@ -682,6 +690,12 @@ function Writer({
 
   const online = useOnline()
   const label = statusLabels[status]
+  // Not for a new note till it’s first saved, nor a live one, whose changes
+  // stay on this device till they’re published
+  const progress =
+    online && !isLive && (base || status !== 'saved')
+      ? savingLabels[status]
+      : undefined
 
   // Once it’s under way, the screen keeps to what it set out to publish, as
   // the note becomes the live one when it merges
@@ -758,6 +772,11 @@ function Writer({
                 <div
                   className={`flex items-center rounded-full p-0.5 ${glass}`}
                 >
+                  {progress && (
+                    <span className="ps-3.5 text-label text-muted">
+                      {progress}
+                    </span>
+                  )}
                   {!isLive ? (
                     <Button
                       variant="ghost"
