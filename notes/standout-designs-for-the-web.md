@@ -19,4 +19,4 @@ But let’s get into how the book does this.
 
 There’s a good flow to the book from understanding the client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design. 
 
-There’s also the way colour and typography play their parts.
+There’s also the way colour and typography play their parts. What I particu
