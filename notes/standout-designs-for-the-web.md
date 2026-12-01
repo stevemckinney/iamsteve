@@ -15,4 +15,4 @@ Creativity is a muscle that you need to train and this book felt like it has bee
 
 
 
-There’s a simple solution, I need to be creatively challenging myself more frequently. 
+There’s a simple solution, I need to be creatively challenging myself more frequently.
