@@ -136,13 +136,21 @@ export function useViewportFrame(
       element.style.height = `${going ? window.innerHeight : viewport.height}px`
       element.style.translate = `0 ${top}px`
     }
+    // React Aria places a popover by its button each time the viewport
+    // moves, which on a phone is before the frame’s height has caught up and
+    // brought the bar with it. Once it has, the popover’s placed again
+    const settle = (event: TransitionEvent) => {
+      if (event.target === element) dispatchEvent(new Event('resize'))
+    }
     follow()
     viewport.addEventListener('resize', follow)
     viewport.addEventListener('scroll', follow)
+    element.addEventListener('transitionend', settle)
     listeners.add(follow)
     return () => {
       viewport.removeEventListener('resize', follow)
       viewport.removeEventListener('scroll', follow)
+      element.removeEventListener('transitionend', settle)
       listeners.delete(follow)
     }
   }, [frame, scroller])

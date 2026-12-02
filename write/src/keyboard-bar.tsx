@@ -7,7 +7,6 @@ import {
   KeyboardChevronCompactDown,
   Link as LinkIcon,
   ListBullet,
-  Plus,
   QuoteOpening,
 } from '@parchment/loupe/icons'
 import {
@@ -18,8 +17,8 @@ import {
   Toolbar,
 } from '@parchment/loupe/ui'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { CommandMenu } from './command-menu'
-import type { Found } from './editor/components'
+import { CommandMenu, InsertMenu } from './command-menu'
+import type { ComponentSpec, Found } from './editor/components'
 import {
   codeBlock,
   insertLink,
@@ -44,7 +43,7 @@ interface Props {
   view: EditorView | null
   formats: Formats
   component: Found | null
-  onInsert: () => void
+  onInsert: (spec: ComponentSpec) => void
   onEdit: (found: Found) => void
 }
 
@@ -213,9 +212,7 @@ export function KeyboardBar({
         )}
       </Toolbar>
       <Toolbar aria-label="Insert" className={surface}>
-        <Mark label="Insert a component" onPress={onInsert}>
-          <Plus />
-        </Mark>
+        <InsertMenu onInsert={onInsert} className={mark} />
         {isTouch && keyboard && (
           <Mark label="Hide the keyboard" onPress={hideKeyboard}>
             <KeyboardChevronCompactDown />
