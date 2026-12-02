@@ -1,8 +1,10 @@
 <svg viewBox="0 0 16 16">
   <g class="component">
-    <path d="m5 5 3-3 3 3-3 3z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="m2 8 3-3 3 3-3 3z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="m5 11 3-3 3 3-3 3z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="m8 8 3-3 3 3-3 3z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
+    <g fill-rule="evenodd" transform="rotate(45 2.025 10.475)" class="fill-current">
+      <rect width="4" height="4" rx=".5"/>
+      <rect width="4" height="4" x="5" rx=".5"/>
+      <rect width="4" height="4" x="5" y="5" rx=".5"/>
+      <rect width="4" height="4" y="5" rx=".5"/>
+    </g>
   </g>
 </svg>

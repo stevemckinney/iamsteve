@@ -1,5 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="rectangle">
-    <rect width="10" height="10" x="3" y="3" class="fill-(--icon-fill) stroke-current stroke-2 sl-r" rx="1"/>
+    <path fill-rule="evenodd" d="M3 14a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1z" class="fill-current"/>
   </g>
 </svg>

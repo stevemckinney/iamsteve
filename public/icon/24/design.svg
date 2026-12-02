@@ -1,11 +1,9 @@
 <svg viewBox="0 0 24 24">
-  <g class="design">
-    <path d="M4 15c0-4.416 3.584-8 8-8s8 3.584 8 8" class="stroke-current stroke-2 sl-r"/>
-    <path d="M4 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="M20 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="M4 7h16" class="stroke-current stroke-2 sl-r"/>
-    <path d="M10 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z" class="fill-current stroke-current stroke-2 sl-r"/>
-    <path d="M6 5H2v4h4V5Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="M22 5h-4v4h4V5Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
+  <g class="design" transform="scale(1.5)">
+    <g fill-rule="evenodd" transform="translate(1.75 1.75)" class="fill-none">
+      <path d="M1.75 10.75c9 0 0-9 9-9" class="stroke-current stroke-[1.5]"/>
+      <circle cx="1.75" cy="10.75" r="1.75" class="fill-current"/>
+      <circle cx="10.75" cy="1.75" r="1.75" class="fill-current"/>
+    </g>
   </g>
 </svg>

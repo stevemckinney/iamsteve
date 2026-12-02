@@ -1,9 +1,8 @@
 <svg viewBox="0 0 16 16">
   <g class="accessibility">
-    <path d="M8 4C8.552 4 9 3.552 9 3C9 2.448 8.552 2 8 2C7.448 2 7 2.448 7 3C7 3.552 7.448 4 8 4Z" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M12 6C12 6 9.682 7 8 7C6.318 7 4 6 4 6" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M9 7H7V11H9Z" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M7 11L6 14" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M9 11L10 14" class="fill-none stroke-current stroke-2 sl-r"/>
+    <g fill-rule="evenodd" class="fill-current">
+      <path d="M8 1.5A1.75 1.75 0 1 1 8 5a1.75 1.75 0 0 1 0-3.5"/>
+      <path d="M8 11.539c-.204 0-.408.14-.479.421l-.69 2.724c-.048.188-.194.316-.36.316h-.717c-.251 0-.431-.286-.36-.571l1.335-5.26A.7.7 0 0 0 6.75 9v-.924a.5.5 0 0 0-.41-.49q-1.47-.27-3.268-.99-.35-.139-.453-.383-.105-.244.035-.591.278-.697.974-.418Q6.246 6.25 8 6.25q1.756 0 4.371-1.046.697-.28.975.418.14.348.035.591-.104.244-.453.383-1.797.72-3.268.99a.5.5 0 0 0-.41.49V9a.7.7 0 0 0 .021.17l1.334 5.259c.072.285-.108.571-.359.571h-.717c-.166 0-.312-.128-.36-.316l-.69-2.724c-.071-.28-.275-.421-.479-.421"/>
+    </g>
   </g>
 </svg>

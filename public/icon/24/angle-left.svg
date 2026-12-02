@@ -1,5 +1,5 @@
 <svg viewBox="0 0 24 24">
-  <g class="angle-left">
-    <path d="m16 4-8 8 8 8" class="fill-none stroke-current stroke-2 sl-r"/>
+  <g class="angle-left" transform="scale(1.5)">
+    <path fill-rule="evenodd" d="M9.881 13.177 5.058 8.354a.5.5 0 0 1 0-.708l4.823-4.823a.5.5 0 0 1 .707 0l.354.354a.5.5 0 0 1 0 .707L6.826 8l4.116 4.116a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0" class="fill-current"/>
   </g>
 </svg>

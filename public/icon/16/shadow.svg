@@ -1,6 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="shadow">
-    <circle cx="8" cy="6" r="4" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="M3.101 12a6.977 6.977 0 0 0 4.9 2 6.977 6.977 0 0 0 4.898-2" class="fill-none stroke-current stroke-2 sl-r"/>
+    <path fill-rule="evenodd" d="M3.25 6a4.75 4.75 0 1 1 9.5 0 4.75 4.75 0 0 1-9.5 0M8 14.75a7.73 7.73 0 0 1-5.422-2.212.75.75 0 1 1 1.051-1.07A6.23 6.23 0 0 0 8 13.251a6.23 6.23 0 0 0 4.371-1.783.75.75 0 1 1 1.051 1.07A7.73 7.73 0 0 1 8 14.75" class="fill-current"/>
   </g>
 </svg>
