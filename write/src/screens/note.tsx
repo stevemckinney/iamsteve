@@ -250,9 +250,10 @@ function Writer({
   )
   const [formats, setFormats] = useState<Formats>(blank)
   const [component, setComponent] = useState<Found | null>(null)
-  const [inserting, setInserting] = useState<{ editing: Found | null } | null>(
-    null
-  )
+  const [inserting, setInserting] = useState<{
+    spec: ComponentSpec
+    editing: Found | null
+  } | null>(null)
   const [unpublishing, setUnpublishing] = useState(false)
   const [deleting, setDeleting] = useState(false)
   // For a change made from the publish screen, which reads the note’s refs
@@ -683,9 +684,9 @@ function Writer({
 
   // On a phone the keyboard goes before the sheet comes up. A sheet that
   // comes up as the keyboard goes drops by its height partway, and closes
-  function openInsert(editing: Found | null) {
+  function openInsert(spec: ComponentSpec, editing: Found | null = null) {
     if (isTouch) hideKeyboard()
-    afterKeyboard(() => setInserting({ editing }))
+    afterKeyboard(() => setInserting({ spec, editing }))
   }
 
   const online = useOnline()
@@ -948,13 +949,14 @@ function Writer({
           view={view.current}
           formats={formats}
           component={component}
-          onInsert={() => openInsert(null)}
-          onEdit={openInsert}
+          onInsert={openInsert}
+          onEdit={(found) => openInsert(found.spec, found)}
         />
 
         <InsertSheet
           isOpen={inserting !== null}
           onOpenChange={(isOpen) => !isOpen && setInserting(null)}
+          spec={inserting?.spec ?? null}
           editing={inserting?.editing ?? null}
           onSubmit={submitComponent}
         />

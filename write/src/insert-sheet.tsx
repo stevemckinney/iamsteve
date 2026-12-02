@@ -1,11 +1,4 @@
-import {
-  BubbleLeft,
-  ChevronLeftForwardslashChevronRight,
-  Component,
-  Star,
-  Xmark,
-  Plus,
-} from '@parchment/loupe/icons'
+import { Xmark, Plus } from '@parchment/loupe/icons'
 import {
   Button,
   DialogActions,
@@ -18,23 +11,16 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from '@parchment/loupe/ui'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import {
   defaults,
   options,
-  specs,
   type ComponentSpec,
   type Found,
   type PropSpec,
   type Value,
   type Values,
 } from './editor/components'
-
-const glyphs: Record<string, ReactNode> = {
-  Icon: <Star />,
-  Chat: <BubbleLeft />,
-  CodeFigure: <ChevronLeftForwardslashChevronRight />,
-}
 
 // The site’s icons, at each size it draws them, for the icon picker
 const svgs = import.meta.glob(
@@ -54,6 +40,8 @@ for (const [file, svg] of Object.entries(svgs)) {
 interface Props {
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
+  // The component to set up, chosen from the bar’s menus or being changed
+  spec: ComponentSpec | null
   // The component being changed, or none for a new one
   editing: Found | null
   onSubmit: (spec: ComponentSpec, values: Values) => void
@@ -62,17 +50,18 @@ interface Props {
 export function InsertSheet({
   isOpen,
   onOpenChange,
+  spec,
   editing,
   onSubmit,
 }: Props) {
   // A fresh form each time it opens, with what’s being changed in it. What’s
   // in it stays as it slides away, as on a phone the sheet moves by
   // scrolling, and one that empties as it goes stops short of closing
-  const [opened, setOpened] = useState({ isOpen, editing, count: 0 })
+  const [opened, setOpened] = useState({ isOpen, spec, editing, count: 0 })
   if (isOpen !== opened.isOpen)
     setOpened(
       isOpen
-        ? { isOpen, editing, count: opened.count + 1 }
+        ? { isOpen, spec, editing, count: opened.count + 1 }
         : { ...opened, isOpen }
     )
 
@@ -83,55 +72,31 @@ export function InsertSheet({
       position="bottom"
       aria-label="Insert a component"
     >
-      <Sheet
-        key={opened.count}
-        editing={opened.editing}
-        onSubmit={onSubmit}
-        onClose={() => onOpenChange(false)}
-      />
+      {opened.spec && (
+        <Sheet
+          key={opened.count}
+          spec={opened.spec}
+          editing={opened.editing}
+          onSubmit={onSubmit}
+          onClose={() => onOpenChange(false)}
+        />
+      )}
     </Drawer>
   )
 }
 
 function Sheet({
+  spec,
   editing,
   onSubmit,
   onClose,
 }: {
+  spec: ComponentSpec
   editing: Found | null
   onSubmit: Props['onSubmit']
   onClose: () => void
 }) {
-  const [spec, setSpec] = useState<ComponentSpec | null>(editing?.spec ?? null)
-  const [values, setValues] = useState<Values | null>(editing?.values ?? null)
-
-  if (!spec || !values) {
-    return (
-      <>
-        <DialogHeading>Insert</DialogHeading>
-        <GridList
-          aria-label="Components"
-          className="mt-4 -mx-3"
-          onAction={(key) => {
-            const chosen = specs.find((item) => item.name === key)!
-            setSpec(chosen)
-            setValues(defaults(chosen))
-          }}
-        >
-          {specs.map((item) => (
-            <GridListItem key={item.name} id={item.name} textValue={item.label}>
-              <span className="flex items-center gap-3 text-body">
-                <span className="text-muted">
-                  {glyphs[item.name] ?? <Component />}
-                </span>
-                {item.label}
-              </span>
-            </GridListItem>
-          ))}
-        </GridList>
-      </>
-    )
-  }
+  const [values, setValues] = useState(() => editing?.values ?? defaults(spec))
 
   const setProp = (name: string, value: Value) =>
     setValues({ ...values, props: { ...values.props, [name]: value } })
