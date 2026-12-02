@@ -27,7 +27,7 @@ const noteComponents = {
   ),
   p: (props) => (
     <p
-      className="md:text-lg lg:text-xl not-first:indent-8 [&>a]:indent-0 [.not-prose_&]:indent-0 [.not-prose_&]:text-base text-ui-body mb-2"
+      className="md:text-lg lg:text-xl [.not-prose_&]:text-base text-ui-body mb-2"
       {...props}
     />
   ),
