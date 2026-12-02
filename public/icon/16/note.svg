@@ -1,9 +1,8 @@
 <svg viewBox="0 0 16 16">
   <g class="note">
-    <g class="fill-(--icon-fill) stroke-current stroke-2 sl-r">
-      <path d="M3.5 14a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H12a1 1 0 0 1 1 1v6l-5 5H3.5Z"/>
-      <path d="M8 14v-4a1 1 0 0 1 1-1h4m-5 5H3.5a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H12a1 1 0 0 1 1 1v6m-5 5 5-5"/>
+    <g fill-rule="evenodd" class="fill-current">
+      <path d="M4 1h8a1 1 0 0 1 1 1v6.25a1 1 0 0 1-1 1H8.75a1.5 1.5 0 0 0-1.5 1.5v3.75a.5.5 0 0 1-.5.5H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1"/>
+      <path d="M8.75 10h3.896a.25.25 0 0 1 .177.427l-4.396 4.396A.25.25 0 0 1 8 14.646V10.75a.75.75 0 0 1 .75-.75"/>
     </g>
-    <path d="M10 6H6" class="stroke-current stroke-2 sl-r"/>
   </g>
 </svg>

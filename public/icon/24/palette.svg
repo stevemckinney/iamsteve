@@ -1,9 +1,5 @@
 <svg viewBox="0 0 24 24">
-  <g class="palette">
-    <path d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10v1.32a.68.68 0 0 1-.68.68h-4.653A2.667 2.667 0 0 0 14 16.667v4.654a.68.68 0 0 1-.68.679H12C6.477 22 2 17.523 2 12Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <circle cx="12" cy="6" r="1" class="fill-current stroke-current stroke-1"/>
-    <circle cx="8" cy="8" r="1" class="fill-current stroke-current stroke-1"/>
-    <circle cx="6" cy="12" r="1" class="fill-current stroke-current stroke-1"/>
-    <circle cx="8" cy="16" r="1" class="fill-current stroke-current stroke-1"/>
+  <g class="palette" transform="scale(1.5)">
+    <path fill-rule="evenodd" d="M4.98 1.684a7 7 0 0 1 9.83 7.93h.001a.5.5 0 0 1-.486.385H11.5a1.5 1.5 0 0 0-1.5 1.5v2.826a.5.5 0 0 1-.385.486A7 7 0 0 1 1 8a7 7 0 0 1 3.98-6.315m-.66 9.691a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m-.107-4.054a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m3.343-2.298a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m3.747 1.552a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5" class="fill-current"/>
   </g>
 </svg>

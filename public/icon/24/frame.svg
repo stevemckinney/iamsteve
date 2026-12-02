@@ -1,9 +1,11 @@
 <svg viewBox="0 0 24 24">
-  <g class="frame">
-    <path d="M6 6h12v12H6z" class="fill-(--icon-fill)"/>
-    <path d="M3 6h18" class="stroke-current stroke-2 sl-r"/>
-    <path d="M6 3v18" class="stroke-current stroke-2 sl-r"/>
-    <path d="M18 3v18" class="stroke-current stroke-2 sl-r"/>
-    <path d="M3 18h18" class="stroke-current stroke-2 sl-r"/>
+  <g class="frame" transform="scale(1.5)">
+    <g fill-rule="evenodd" class="fill-current">
+      <rect width="1.5" height="12" x="4" y="2" rx=".5"/>
+      <path d="M5.5 5.5h5v5h-5z" opacity=".2"/>
+      <rect width="1.5" height="12" x="10.5" y="2" rx=".5"/>
+      <rect width="12" height="1.5" x="2" y="4" rx=".5"/>
+      <rect width="12" height="1.5" x="2" y="10.5" rx=".5"/>
+    </g>
   </g>
 </svg>

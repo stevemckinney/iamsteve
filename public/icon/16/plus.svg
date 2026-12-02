@@ -1,6 +1,8 @@
 <svg viewBox="0 0 16 16">
   <g class="plus">
-    <path d="M3 8h10" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M8 3v10" class="fill-none stroke-current stroke-2 sl-r"/>
+    <g fill-rule="evenodd" class="fill-current">
+      <rect width="10" height="1.5" x="3" y="7.25" rx=".5"/>
+      <rect width="1.5" height="10" x="7.25" y="3" rx=".5"/>
+    </g>
   </g>
 </svg>
