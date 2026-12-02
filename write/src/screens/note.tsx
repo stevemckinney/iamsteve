@@ -1,5 +1,10 @@
 import type { EditorView, ViewUpdate } from '@codemirror/view'
-import { ChevronLeft, Ellipsis, Globe } from '@parchment/loupe/icons'
+import {
+  ChevronLeft,
+  Ellipsis,
+  Globe,
+  Paperplane,
+} from '@parchment/loupe/icons'
 import {
   Alert,
   Button,
@@ -18,7 +23,6 @@ import {
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { slugify } from '../../shared/slug'
 import type { Note, NoteData, Sent, Suggestion } from '../../shared/types'
-import { Address } from '../address'
 import { longDate } from '../dates'
 import { glass } from '../glass'
 import { api, ApiError, type Published } from '../api'
@@ -286,6 +290,29 @@ function Writer({
   const frame = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   useViewportFrame(frame, scroller)
+
+  // Once the title’s gone up under the header, it shows small in the header,
+  // as iOS has it. The header’s measured while the note’s on screen, as
+  // it isn’t when the note opens on publishing
+  const header = useRef<HTMLElement>(null)
+  const [titled, setTitled] = useState(false)
+  const showing = route.view === 'note'
+  useEffect(() => {
+    if (!showing) return
+    const observer = new IntersectionObserver(
+      ([entry]) =>
+        setTitled(
+          !entry.isIntersecting &&
+            entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0)
+        ),
+      {
+        root: scroller.current,
+        rootMargin: `-${header.current!.offsetHeight}px 0px 0px 0px`,
+      }
+    )
+    observer.observe(titleField.current!)
+    return () => observer.disconnect()
+  }, [showing])
 
   const isLive = base?.branch === 'main'
   const slug = slugify(title)
@@ -747,9 +774,15 @@ function Writer({
           ref={scroller}
           className="h-full overflow-y-auto overscroll-y-contain"
         >
-          {/* No bar, as in Notes: the buttons float over the note as it scrolls */}
-          <header className="pointer-events-none sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
-            <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2 md:px-6">
+          {/* No bar, as in Notes: the buttons float over the note as it
+              scrolls, until the title’s up here and the note fades out under it */}
+          <header
+            ref={header}
+            className={`pointer-events-none sticky top-0 z-30 pt-[env(safe-area-inset-top)] before:absolute before:inset-x-0 before:top-0 before:-bottom-6 before:-z-10 before:bg-[linear-gradient(to_top,transparent,var(--color-ground)_1.5rem)] before:transition-opacity before:duration-200 before:ease-out motion-reduce:before:transition-none ${
+              titled ? '' : 'before:opacity-0'
+            }`}
+          >
+            <div className="mx-auto grid max-w-3xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2 md:px-6">
               <Link
                 href="/"
                 routerOptions={{ back: true }}
@@ -758,7 +791,15 @@ function Writer({
               >
                 <ChevronLeft />
               </Link>
-              <div className="flex items-center gap-2">
+              <p
+                aria-hidden
+                className={`min-w-0 truncate text-control font-semibold text-ink transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+                  titled ? '' : 'opacity-0'
+                }`}
+              >
+                {title}
+              </p>
+              <div className="flex items-center gap-2 justify-self-end">
                 {!online ? (
                   <Status variant="badge" className="pointer-events-auto">
                     Offline
@@ -770,29 +811,24 @@ function Writer({
                     </span>
                   )
                 )}
-                <div
-                  className={`flex items-center rounded-full p-0.5 ${glass}`}
-                >
-                  {progress && (
-                    <span className="ps-3.5 text-label text-muted">
-                      {progress}
-                    </span>
-                  )}
+                <div className={`rounded-full p-0.5 ${glass}`}>
                   {!isLive ? (
                     <Button
                       variant="ghost"
+                      aria-label="Publish"
                       onPress={publish}
-                      className="h-10 rounded-full px-3.5"
+                      className="size-10 rounded-full"
                     >
-                      Publish
+                      <Paperplane />
                     </Button>
                   ) : status === 'changed' ? (
                     <Button
                       variant="ghost"
+                      aria-label="Publish changes"
                       onPress={openPublish}
-                      className="h-10 rounded-full px-3.5"
+                      className="size-10 rounded-full"
                     >
-                      Publish changes
+                      <Paperplane />
                     </Button>
                   ) : (
                     <Link
@@ -804,6 +840,8 @@ function Writer({
                       <Globe />
                     </Link>
                   )}
+                </div>
+                <div className={`rounded-full p-0.5 ${glass}`}>
                   <MenuTrigger>
                     <Button
                       variant="ghost"
@@ -864,6 +902,7 @@ function Writer({
 
           <main className="mx-auto w-full max-w-2xl px-5 pb-16 md:px-10">
             <p className="text-center text-label text-muted">
+              {progress && `${progress} · `}
               {longDate(data.current.date)}
             </p>
             <textarea
@@ -887,16 +926,12 @@ function Writer({
               autoFocus={!base && !title}
               enterKeyHint="next"
               autoCapitalize="sentences"
-              className="mt-4 block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-reading-display text-ink outline-none [field-sizing:content] placeholder:text-muted"
+              // The site’s sizes for a note’s title. Its lines are tight, so
+              // there’s room below for a descender, which the field would
+              // cut off, taken from the space after it. Its address is on the
+              // publish screen
+              className="mt-4 mb-[calc(1.5rem-0.2em)] block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-[3rem]/[0.9167] font-bold tracking-[-0.03125em] text-ink outline-none pb-[0.2em] [field-sizing:content] placeholder:text-muted md:text-[4rem]/[0.875] lg:text-[5.5rem]/[0.818] lg:tracking-[-0.034em]"
             />
-            <p className="mt-1.5 mb-8 min-h-4 text-label">
-              {slug && <Address slug={slug} />}
-              {liveSlug && slug && slug !== liveSlug && (
-                <span className="block text-muted">
-                  Moves from /notes/{liveSlug} when the changes go live
-                </span>
-              )}
-            </p>
 
             {problem && (
               <Alert
