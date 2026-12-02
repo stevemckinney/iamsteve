@@ -1,6 +1,5 @@
 <svg viewBox="0 0 24 24">
-  <g class="enter">
-    <path d="M4.5 12h15V6" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="m6 9-3 3 3 3" class="fill-none stroke-current stroke-2 sl-r"/>
+  <g class="enter" transform="scale(1.5)">
+    <path fill-rule="evenodd" d="M4.146 12.682 1.317 9.854a.5.5 0 0 1 0-.708l2.829-2.828a.5.5 0 0 1 .707 0l.354.354a.5.5 0 0 1 0 .707L3.836 8.75H12.5V3.5A.5.5 0 0 1 13 3h.5a.5.5 0 0 1 .5.5v4.75a2 2 0 0 1-2 2H3.836l1.371 1.371a.5.5 0 0 1 0 .707l-.354.354z" class="fill-current"/>
   </g>
 </svg>

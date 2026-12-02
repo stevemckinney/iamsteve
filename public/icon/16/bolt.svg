@@ -1,5 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="bolt">
-    <path d="M9 6 8 1l-5 9h4l1 5 5-9H9Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
+    <path fill-rule="evenodd" d="m7.77 2.241-4.5 6.731a.5.5 0 0 0 .416.778h2.942a.5.5 0 0 1 .499.471l.188 3.289a.5.5 0 0 0 .915.249l4.5-6.731a.5.5 0 0 0-.416-.778H9.372a.5.5 0 0 1-.499-.471L8.685 2.49a.5.5 0 0 0-.915-.249" class="fill-current"/>
   </g>
 </svg>

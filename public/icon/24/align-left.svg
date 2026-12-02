@@ -1,8 +1,10 @@
 <svg viewBox="0 0 24 24">
-  <g class="align-left">
-    <path d="M3 3h18" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M3 9h12" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M3 15h9" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M3 21h15" class="fill-none stroke-current stroke-2 sl-r"/>
+  <g class="align-left" transform="scale(1.5)">
+    <g fill-rule="evenodd" class="fill-current">
+      <rect width="6" height="1.5" x="2" y="11.75" rx=".5"/>
+      <rect width="11" height="1.5" x="2" y="8.75" rx=".5"/>
+      <rect width="9" height="1.5" x="2" y="5.75" rx=".5"/>
+      <rect width="12" height="1.5" x="2" y="2.75" rx=".5"/>
+    </g>
   </g>
 </svg>

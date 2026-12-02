@@ -1,12 +1,5 @@
 <svg viewBox="0 0 24 24">
-  <g class="enlarge">
-    <path d="M3 18v3h3" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M21 6V3h-3" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M6 3H3v3" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="m21 3-6 6" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="m9 15-6 6" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="m3 3 6 6" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="m15 15 6 6" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M18 21h3v-3" class="fill-none stroke-current stroke-2 sl-r"/>
+  <g class="enlarge" transform="scale(1.5)">
+    <path fill-rule="evenodd" d="M1.25 2.25v-.5a.5.5 0 0 1 .5-.5H5.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5H3.811l2.616 2.616a.5.5 0 0 1 0 .707l-.353.353a.5.5 0 0 1-.707 0L2.751 3.81v1.689a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5zm13.5 3.25a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V3.811l-2.616 2.616a.5.5 0 0 1-.707 0l-.353-.353a.5.5 0 0 1 0-.707l2.616-2.616h-1.689a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h3.75a.5.5 0 0 1 .5.5zm-13.5 5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5v1.689l2.616-2.616a.5.5 0 0 1 .707 0l.353.353a.5.5 0 0 1 0 .707L3.81 13.249h1.689a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5h-3.75a.5.5 0 0 1-.5-.5zm13.5 3.25v.5a.5.5 0 0 1-.5.5H10.5a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h1.689l-2.616-2.616a.5.5 0 0 1 0-.707l.353-.353a.5.5 0 0 1 .707 0l2.616 2.616v-1.689a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5z" class="fill-current"/>
   </g>
 </svg>

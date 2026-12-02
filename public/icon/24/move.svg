@@ -1,12 +1,14 @@
 <svg viewBox="0 0 24 24">
-  <g class="move">
-    <path d="m9 18 3 3 3-3" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="m15 6-3-3-3 3" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="m6 9-3 3 3 3" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M15 12h4.5" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M4.5 12H9" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M12 4.5V9" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M12 15v4.5" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="m18 15 3-3-3-3" class="fill-none stroke-current stroke-2 sl-r"/>
+  <g class="move" transform="scale(1.5)">
+    <g fill-rule="evenodd" class="fill-current">
+      <g transform="translate(5.525 1)">
+        <rect width="1.5" height="12" x="1.725" y="1" rx=".5"/>
+        <path d="M2.828.354 4.596 2.12a.5.5 0 0 1 0 .707l-.353.354a.5.5 0 0 1-.707 0l-1.061-1.06-1.06 1.06a.5.5 0 0 1-.708 0l-.353-.354a.5.5 0 0 1 0-.707L2.12.354a.5.5 0 0 1 .707 0m-.706 13.292L.354 11.88a.5.5 0 0 1 0-.707l.353-.354a.5.5 0 0 1 .707 0l1.06 1.06 1.062-1.06a.5.5 0 0 1 .707 0l.353.354a.5.5 0 0 1 0 .707l-1.768 1.767a.5.5 0 0 1-.707 0"/>
+      </g>
+      <g transform="translate(1 5.525)">
+        <rect width="12" height="1.5" x="1" y="1.725" rx=".5"/>
+        <path d="M.354 2.121 2.12.354a.5.5 0 0 1 .707 0l.354.353a.5.5 0 0 1 0 .707l-1.06 1.06 1.06 1.062a.5.5 0 0 1 0 .707l-.354.353a.5.5 0 0 1-.707 0L.354 2.828a.5.5 0 0 1 0-.707m13.292 0L11.88.354a.5.5 0 0 0-.707 0l-.354.353a.5.5 0 0 0 0 .707l1.06 1.06-1.06 1.062a.5.5 0 0 0 0 .707l.354.353a.5.5 0 0 0 .707 0l1.767-1.768a.5.5 0 0 0 0-.707"/>
+      </g>
+    </g>
   </g>
 </svg>

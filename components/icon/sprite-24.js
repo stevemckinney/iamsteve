@@ -17,317 +17,179 @@ const Sprite24 = (props) => (
   >
     <defs>
       <symbol id="accessibility-24" viewBox="0 0 24 24">
-        <g className="accessibility">
-          <path
-            d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M12 8a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
-            className="fill-(--icon-fill) stroke-current stroke-1 sl-r"
-          />
-          <path
-            d="M16 10s-2.318 1-4 1-4-1-4-1"
-            className="stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M13 11h-2v4h2v-4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m11 15-1 3"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m13 15 1 3"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="accessibility" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M8 1.5A1.75 1.75 0 1 1 8 5a1.75 1.75 0 0 1 0-3.5" />
+            <path d="M8 11.539c-.204 0-.408.14-.479.421l-.69 2.724c-.048.188-.194.316-.36.316h-.717c-.251 0-.431-.286-.36-.571l1.335-5.26A.7.7 0 0 0 6.75 9v-.924a.5.5 0 0 0-.41-.49q-1.47-.27-3.268-.99-.35-.139-.453-.383-.105-.244.035-.591.278-.697.974-.418Q6.246 6.25 8 6.25q1.756 0 4.371-1.046.697-.28.975.418.14.348.035.591-.104.244-.453.383-1.797.72-3.268.99a.5.5 0 0 0-.41.49V9a.7.7 0 0 0 .021.17l1.334 5.259c.072.285-.108.571-.359.571h-.717c-.166 0-.312-.128-.36-.316l-.69-2.724c-.071-.28-.275-.421-.479-.421" />
+          </g>
         </g>
       </symbol>
       <symbol id="airplane-24" viewBox="0 0 24 24">
-        <g className="airplane">
-          <path d="M22 12 8 21v-6l4-3-4-3V3l14 9Z" className="fill-current" />
+        <g className="airplane" transform="scale(1.5)">
           <path
-            d="M22 12 8 21v-6l4-3-4-3V3l14 9Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="m1.382 2.145 1.416 4.248a1 1 0 0 0 .838.678L12 8l-8.364.93a1 1 0 0 0-.838.677l-1.416 4.248a.5.5 0 0 0 .698.605l12.473-6.236a.25.25 0 0 0 0-.448L2.08 1.54a.5.5 0 0 0-.698.605"
+            className="fill-current"
           />
-          <path d="M21 12h-9" className="stroke-current stroke-2 sl-r" />
-          <path d="M3 8h1" className="stroke-current stroke-2 sl-r" />
-          <path d="M3 16h1" className="stroke-current stroke-2 sl-r" />
-          <path d="M2 12h4" className="stroke-current stroke-2 sl-r" />
         </g>
       </symbol>
       <symbol id="align-centre-24" viewBox="0 0 24 24">
-        <g className="align-centre">
-          <path
-            d="M3 3h18"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M3 21h18"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M6 9h12"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M6 15h12"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="align-centre" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect width="6" height="1.5" x="5" y="11.75" rx=".5" />
+            <rect width="11" height="1.5" x="2.5" y="8.75" rx=".5" />
+            <rect width="9" height="1.5" x="3.5" y="5.75" rx=".5" />
+            <rect width="12" height="1.5" x="2" y="2.75" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="align-left-24" viewBox="0 0 24 24">
-        <g className="align-left">
-          <path
-            d="M3 3h18"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M3 9h12"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M3 15h9"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M3 21h15"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="align-left" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect width="6" height="1.5" x="2" y="11.75" rx=".5" />
+            <rect width="11" height="1.5" x="2" y="8.75" rx=".5" />
+            <rect width="9" height="1.5" x="2" y="5.75" rx=".5" />
+            <rect width="12" height="1.5" x="2" y="2.75" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="align-right-24" viewBox="0 0 24 24">
-        <g className="align-right">
-          <path
-            d="M3 3h18"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M9 9h12"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M12 15h9"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M6 21h15"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="align-right" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect width="6" height="1.5" x="8" y="11.75" rx=".5" />
+            <rect width="11" height="1.5" x="3" y="8.75" rx=".5" />
+            <rect width="9" height="1.5" x="5" y="5.75" rx=".5" />
+            <rect width="12" height="1.5" x="2" y="2.75" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="all-24" viewBox="0 0 24 24">
-        <g className="all">
+        <g className="all" transform="scale(1.5)">
           <path
-            d="M7 3H3v4h4V3Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M14 3h-4v4h4V3Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M14 10h-4v4h4v-4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M14 17h-4v4h4v-4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M7 17H3v4h4v-4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M7 10H3v4h4v-4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M21 3h-4v4h4V3Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M21 17h-4v4h4v-4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M21 10h-4v4h4v-4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M2.5 7.25a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1h3.75a1 1 0 0 1 1 1v3.75a1 1 0 0 1-1 1zm7.25 0a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1h3.75a1 1 0 0 1 1 1v3.75a1 1 0 0 1-1 1zM2.5 14.5a1 1 0 0 1-1-1V9.75a1 1 0 0 1 1-1h3.75a1 1 0 0 1 1 1v3.75a1 1 0 0 1-1 1zm7.25 0a1 1 0 0 1-1-1V9.75a1 1 0 0 1 1-1h3.75a1 1 0 0 1 1 1v3.75a1 1 0 0 1-1 1z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="angle-down-24" viewBox="0 0 24 24">
-        <g className="angle-down">
+        <g className="angle-down" transform="scale(1.5)">
           <path
-            d="m4 8 8 8 8-8"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="m13.177 6.119-4.823 4.823a.5.5 0 0 1-.708 0L2.823 6.119a.5.5 0 0 1 0-.707l.354-.354a.5.5 0 0 1 .707 0L8 9.174l4.116-4.116a.5.5 0 0 1 .707 0l.354.354a.5.5 0 0 1 0 .707"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="angle-left-24" viewBox="0 0 24 24">
-        <g className="angle-left">
+        <g className="angle-left" transform="scale(1.5)">
           <path
-            d="m16 4-8 8 8 8"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M9.881 13.177 5.058 8.354a.5.5 0 0 1 0-.708l4.823-4.823a.5.5 0 0 1 .707 0l.354.354a.5.5 0 0 1 0 .707L6.826 8l4.116 4.116a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="angle-right-24" viewBox="0 0 24 24">
-        <g className="angle-right">
+        <g className="angle-right" transform="scale(1.5)">
           <path
-            d="m8 4 8 8-8 8"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="m5.058 3.177.354-.354a.5.5 0 0 1 .707 0l4.823 4.823a.5.5 0 0 1 0 .708l-4.823 4.823a.5.5 0 0 1-.707 0l-.354-.354a.5.5 0 0 1 0-.707L9.174 8 5.058 3.884a.5.5 0 0 1 0-.707"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="angle-up-24" viewBox="0 0 24 24">
-        <g className="angle-up">
+        <g className="angle-up" transform="scale(1.5)">
           <path
-            d="m4 16 8-8 8 8"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="m3.177 10.942-.354-.354a.5.5 0 0 1 0-.707l4.823-4.823a.5.5 0 0 1 .708 0l4.823 4.823a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0L8 6.826l-4.116 4.116a.5.5 0 0 1-.707 0"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="arrow-down-24" viewBox="0 0 24 24">
-        <g className="arrow-down">
-          <path d="M12 22V2" className="stroke-current stroke-2 sl-r" />
-          <path
-            d="m6 16 6 6 6-6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="arrow-down" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M3.757 8.84 8 13.082l4.243-4.242a.5.5 0 0 1 .707 0l.353.353a.5.5 0 0 1 0 .707l-4.95 4.95a.5.5 0 0 1-.707 0L2.696 9.9a.5.5 0 0 1 0-.707l.354-.353a.5.5 0 0 1 .707 0" />
+            <rect width="1.5" height="13" x="7.25" y="1" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="arrow-left-24" viewBox="0 0 24 24">
-        <g className="arrow-left">
-          <path d="M2 12h20" className="stroke-current stroke-2 sl-r" />
-          <path
-            d="m8 6-6 6 6 6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="arrow-left" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M7.164 3.764 2.921 8.007l4.243 4.242a.5.5 0 0 1 0 .708l-.354.353a.5.5 0 0 1-.707 0l-4.95-4.95a.5.5 0 0 1 0-.707l4.95-4.95a.5.5 0 0 1 .707 0l.354.354a.5.5 0 0 1 0 .707" />
+            <rect width="13" height="1.5" x="2" y="7.25" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="arrow-right-24" viewBox="0 0 24 24">
-        <g className="arrow-right">
-          <path d="M22 12H2" className="stroke-current stroke-2 sl-r" />
-          <path
-            d="m16 18 6-6-6-6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="arrow-right" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="m8.84 12.25 4.242-4.243L8.84 3.764a.5.5 0 0 1 0-.707l.353-.353a.5.5 0 0 1 .707 0l4.95 4.95a.5.5 0 0 1 0 .707L9.9 13.31a.5.5 0 0 1-.707 0l-.353-.354a.5.5 0 0 1 0-.707" />
+            <rect width="13" height="1.5" x="1" y="7.25" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="arrow-up-24" viewBox="0 0 24 24">
-        <g className="arrow-up">
-          <path d="M12 2v20" className="stroke-current stroke-2 sl-r" />
-          <path
-            d="m18 8-6-6-6 6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="arrow-up" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M12.243 7.159 8 2.916 3.757 7.16a.5.5 0 0 1-.707 0l-.353-.354a.5.5 0 0 1 0-.707l4.95-4.95a.5.5 0 0 1 .707 0l4.95 4.95a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0" />
+            <rect width="1.5" height="13" x="7.25" y="2" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="bee-24" viewBox="0 0 24 24">
-        <g className="bee">
-          <path
-            d="M10 6c0-3-1-4-4-4"
-            className="stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M14 6c0-3 1-4 4-4"
-            className="stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
-            className="fill-current stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"
-            className="fill-dandelion-100 dark:fill-fern-900 stroke-current stroke-2 sl-r"
-          />
-          <path d="M7 12c3.871 1.341 6.058 1.325 10 0" className="path" />
-          <path
-            d="M7 16c3.871 1.341 6.058 1.325 10 0"
-            className="stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M22 17.667A8.667 8.667 0 0 0 13.333 9H12v1.333A8.667 8.667 0 0 0 20.667 19c.736 0 1.333-.597 1.333-1.333Z"
-            className="fill-dandelion-0 dark:fill-fern-900 stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M2 17.667A8.667 8.667 0 0 1 10.667 9H12v1.333A8.667 8.667 0 0 1 3.333 19 1.333 1.333 0 0 1 2 17.667Z"
-            className="fill-dandelion-0 dark:fill-fern-900 stroke-current stroke-2 sl-r"
-          />
+        <g className="bee" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M5.25 4.75c0-.536.154-1.037.419-1.46a.245.245 0 0 0-.028-.295 1.87 1.87 0 0 0-1.391-.619.625.625 0 1 1 0-1.25c.93 0 1.764.405 2.336 1.05.073.082.186.11.285.066A2.7 2.7 0 0 1 7.999 2c.401 0 .783.086 1.128.24.1.046.212.017.285-.065a3.12 3.12 0 0 1 2.336-1.05.625.625 0 1 1 0 1.25c-.552 0-1.048.238-1.391.619a.245.245 0 0 0-.028.295 2.74 2.74 0 0 1 .255 2.398c-.036.1-.13.17-.238.167-.884-.022-1.665.171-2.21.559a.24.24 0 0 1-.282-.006c-.543-.383-1.319-.575-2.198-.553a.25.25 0 0 1-.242-.167 2.8 2.8 0 0 1-.164-.938M8 11.925a8.7 8.7 0 0 1-2.405-.34c-.098-.028-.106-.163-.013-.205.93-.424 1.719-.981 2.245-1.582.09-.103.248-.112.338-.009.527.604 1.318 1.165 2.253 1.591.093.042.085.177-.013.206-.764.22-1.57.339-2.405.339M8 14.7a4.1 4.1 0 0 1-3.803-2.565.131.131 0 0 1 .171-.171A9.5 9.5 0 0 0 8 12.675a9.3 9.3 0 0 0 3.602-.717.131.131 0 0 1 .172.171C11.17 13.633 9.722 14.7 8 14.7m.169-7.187c.413-1.024 2.285-1.233 4.179-.468s3.095 2.216 2.681 3.24c-.413 1.024-2.285 1.233-4.179.468s-3.095-2.216-2.681-3.24" />
+            <path d="M.969 10.286c-.413-1.024.786-2.474 2.681-3.24 1.894-.765 3.766-.555 4.179.468s-.786 2.474-2.681 3.24c-1.894.765-3.766.555-4.179-.468" />
+          </g>
         </g>
       </symbol>
       <symbol id="bolt-24" viewBox="0 0 24 24">
-        <g className="bolt">
+        <g className="bolt" transform="scale(1.5)">
           <path
-            d="m13 10-1-8-6 12h5l1 8 6-12h-5Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="m7.77 2.241-4.5 6.731a.5.5 0 0 0 .416.778h2.942a.5.5 0 0 1 .499.471l.188 3.289a.5.5 0 0 0 .915.249l4.5-6.731a.5.5 0 0 0-.416-.778H9.372a.5.5 0 0 1-.499-.471L8.685 2.49a.5.5 0 0 0-.915-.249"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="book-24" viewBox="0 0 24 24">
-        <g className="book">
-          <path d="M16 21h3" className="stroke-current stroke-2 sl-r" />
+        <g className="book" transform="scale(1.5)">
           <path
-            d="M19 17V3H6.5A1.5 1.5 0 0 0 5 4.5v11A1.5 1.5 0 0 0 6.5 17H19Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M5 15v4.5A1.5 1.5 0 0 0 6.5 21H18v-4"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M3.5 1H13a1 1 0 0 1 1 1v8.5a.75.75 0 0 1-.75.75H4a1 1 0 1 0 0 2h9.125a.875.875 0 1 1 0 1.75H4a2 2 0 0 1-2-2V2.5A1.5 1.5 0 0 1 3.5 1m2 3.5c0 .138.111.25.25.25h4.5a.25.25 0 0 0 .25-.25V4a.25.25 0 0 0-.25-.25h-4.5A.25.25 0 0 0 5.5 4z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="bookmark-24" viewBox="0 0 24 24">
-        <g className="bookmark">
-          <rect
-            width="18"
-            height="11"
-            x="3"
-            y="9"
-            className="fill-(--icon-fill)"
-            rx="1"
-          />
+        <g className="bookmark" transform="scale(1.5)">
           <path
-            d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <path d="M4 9h10" className="stroke-current stroke-2 sl-r" />
-          <path d="M18 9h3" className="stroke-current stroke-2 sl-r" />
-          <path
-            d="M14 4h4v12l-2-2-2 2V4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M5 1h6a1 1 0 0 1 1 1v12.07c0 .4-.45.64-.78.42L8 12.25l-3.22 2.24a.504.504 0 0 1-.78-.42V2a1 1 0 0 1 1-1"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="box-24" viewBox="0 0 24 24">
-        <g className="box">
+        <g className="box" transform="scale(1.5)">
           <path
-            d="M4 9h16v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V9Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M1 3V2a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 1 3m1 10V5a.75.75 0 0 1 .75-.75h10.5A.75.75 0 0 1 14 5v8a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13m8.5-6.25v-.5a.25.25 0 0 0-.25-.25h-4.5a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h4.5a.25.25 0 0 0 .25-.25"
+            className="fill-current"
           />
-          <rect
-            width="18"
-            height="4"
-            x="3"
-            y="5"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-            rx="1"
-          />
-          <path d="M9 13h6" className="stroke-current stroke-2" />
         </g>
       </symbol>
       <symbol id="bulb-24" viewBox="0 0 24 24">
-        <g className="bulb">
+        <g className="bulb" transform="scale(1.5)">
           <path
-            d="M12 2C9 2 6 4 6 8s3 4 3 8v2h6v-2c0-4 3-4 3-8s-3-6-6-6Z"
-            className="fill-(--icon-fill) stroke-current stroke-2"
-          />
-          <path d="M9 15h6" className="stroke-current stroke-2" />
-          <path
-            d="M15 19a3 3 0 1 1-6 0v-1h6v1Z"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2"
+            fillRule="evenodd"
+            d="M8 1C5.5 1 3 2.7 3 5.6c0 2.7 2 3.3 2 5v.4h6v-.4c0-1.7 2-2.3 2-5C13 2.7 10.5 1 8 1M5 11.75h6v1C11 14 9.6 15 8 15s-3-1-3-2.25z"
+            className="fill-current"
           />
         </g>
       </symbol>
@@ -397,1094 +259,641 @@ const Sprite24 = (props) => (
         </defs>
       </symbol>
       <symbol id="calendar-24" viewBox="0 0 24 24">
-        <g className="calendar">
-          <rect
-            width="20"
-            height="16"
-            x="2"
-            y="4"
-            className="fill-current stroke-current stroke-2 sl-r"
-            rx="1"
-          />
-          <rect
-            width="18"
-            height="12"
-            x="3"
-            y="7"
-            className="fill-(--icon-fill)"
-            rx=".5"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="5"
-            y="15"
+        <g className="calendar" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M2.5 1h11A1.5 1.5 0 0 1 15 2.5V4H1V2.5A1.5 1.5 0 0 1 2.5 1M1 4.75h14v8.75a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5zm3 3.5a1 1 0 1 1 2 0 1 1 0 0 1-2 0m3 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0m3 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0M4 11.5a1 1 0 1 1 2 0 1 1 0 0 1-2 0m3 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0m3 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0"
             className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="5"
-            y="12"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="8"
-            y="15"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="8"
-            y="12"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="8"
-            y="9"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="11"
-            y="15"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="14"
-            y="15"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="11"
-            y="12"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="11"
-            y="9"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="14"
-            y="12"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="17"
-            y="12"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="14"
-            y="9"
-            className="fill-current"
-            rx="1"
-          />
-          <rect
-            width="2"
-            height="2"
-            x="17"
-            y="9"
-            className="fill-current"
-            rx="1"
           />
         </g>
       </symbol>
       <symbol id="caret-down-24" viewBox="0 0 24 24">
-        <g className="caret-down">
+        <g className="caret-down" transform="scale(1.5)">
           <path
-            d="m17 9-5 8-5-8h10Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M11.066 6H4.934a.5.5 0 0 0-.416.777l3.065 4.599a.5.5 0 0 0 .832 0l3.067-4.599A.5.5 0 0 0 11.066 6"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="caret-left-24" viewBox="0 0 24 24">
-        <g className="caret-left">
+        <g className="caret-left" transform="scale(1.5)">
           <path
-            d="m15 7-8 5 8 5V7Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M10 11.066V4.934a.5.5 0 0 0-.777-.416L4.624 7.583a.5.5 0 0 0 0 .832l4.599 3.067a.5.5 0 0 0 .777-.416"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="caret-right-24" viewBox="0 0 24 24">
-        <g className="caret-right">
+        <g className="caret-right" transform="scale(1.5)">
           <path
-            d="m9 7 8 5-8 5V7Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M6 4.934v6.132a.5.5 0 0 0 .777.416l4.599-3.065a.5.5 0 0 0 0-.832L6.777 4.518A.5.5 0 0 0 6 4.934"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="caret-up-24" viewBox="0 0 24 24">
-        <g className="caret-up">
+        <g className="caret-up" transform="scale(1.5)">
           <path
-            d="m17 15-5-8-5 8h10Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M4.934 10h6.132a.5.5 0 0 0 .416-.777L8.417 4.624a.5.5 0 0 0-.832 0L4.518 9.223a.5.5 0 0 0 .416.777"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="checkmark-24" viewBox="0 0 24 24">
-        <g className="checkmark">
+        <g className="checkmark" transform="scale(1.5)">
           <path
-            d="m4 13 5 4L20 6"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="m13.303 4.036.354.353a.5.5 0 0 1 0 .707l-7.071 7.071a.5.5 0 0 1-.707 0L2.343 8.632a.5.5 0 0 1 0-.707l.354-.354a.5.5 0 0 1 .707 0L6.232 10.4l6.364-6.363a.5.5 0 0 1 .707 0"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="checkmark-underline-24" viewBox="0 0 24 24">
-        <g className="checkmark-underline">
-          <path
-            d="M3 22.5h18"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m4 13 5 4L20 6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="checkmark-underline" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="m13.303 4.036.354.353a.5.5 0 0 1 0 .707l-7.071 7.071a.5.5 0 0 1-.707 0L2.343 8.632a.5.5 0 0 1 0-.707l.354-.354a.5.5 0 0 1 .707 0L6.232 10.4l6.364-6.363a.5.5 0 0 1 .707 0" />
+            <rect width="10" height="1.5" x="3" y="13.5" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="clipboard-24" viewBox="0 0 24 24">
-        <g className="clipboard">
+        <g className="clipboard" transform="scale(1.5)">
           <path
-            d="M6.496 21A1.497 1.497 0 0 1 5 19.5V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14.5c0 .828-.669 1.5-1.497 1.5H6.496Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M8 5h8v1H8z"
-            className="fill-current stroke-current stroke-2 sl-r"
-          />
-          <circle
-            cx="12"
-            cy="4"
-            r="2"
-            className="stroke-current stroke-2 sl-r fill-(--icon-fill)"
+            fillRule="evenodd"
+            d="M3.75 15a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 3.75 2h1v1a1.5 1.5 0 0 0 1.5 1.5h3.5a1.5 1.5 0 0 0 1.5-1.5V2h1a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5zm2.5-11.25A.75.75 0 0 1 5.5 3V1.75A.75.75 0 0 1 6.25 1h3.5a.75.75 0 0 1 .75.75V3a.75.75 0 0 1-.75.75z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="clipboard-success-24" viewBox="0 0 24 24">
-        <g className="clipboard-success">
+        <g className="clipboard-success" transform="scale(1.5)">
           <path
-            d="M6.496 21A1.497 1.497 0 0 1 5 19.5V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14.5c0 .828-.669 1.5-1.497 1.5H6.496Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M8 5h8v1H8z"
-            className="fill-current stroke-current stroke-2 sl-r"
-          />
-          <circle
-            cx="12"
-            cy="4"
-            r="2"
-            className="stroke-current stroke-2 sl-r fill-(--icon-fill)"
-          />
-          <path
-            d="m15 11-4 4-2-2"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M2.25 13.5v-10A1.5 1.5 0 0 1 3.75 2h1v1a1.5 1.5 0 0 0 1.5 1.5h3.5a1.5 1.5 0 0 0 1.5-1.5V2h1a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-8.5a1.5 1.5 0 0 1-1.5-1.5m4.495-1.902L5.012 9.866a.375.375 0 0 1 0-.53l.354-.354a.375.375 0 0 1 .53 0l1.114 1.114 3.094-3.094a.375.375 0 0 1 .53 0l.354.353a.375.375 0 0 1 0 .53l-3.713 3.713a.375.375 0 0 1-.53 0M5.5 3V1.75A.75.75 0 0 1 6.25 1h3.5a.75.75 0 0 1 .75.75V3a.75.75 0 0 1-.75.75h-3.5A.75.75 0 0 1 5.5 3"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="clock-reverse-24" viewBox="0 0 24 24">
-        <g className="clock-reverse">
-          <path
-            d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Z"
-            className="fill-(--icon-fill)"
-          />
-          <path
-            d="M3 9s1.988-2.32 2.727-3.192c.176-.208.382-.436.587-.615C9.1 2.753 13.09 2.237 16.5 4.206a9 9 0 0 1-9 15.588"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path d="m15 15-3-3V8" className="stroke-current stroke-2 sl-r" />
-          <path d="M3 5v4h4" className="stroke-current stroke-2 sl-r" />
+        <g className="clock-reverse" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M2.02 7.5a6.5 6.5 0 1 1 1.884 5.096l1.06-1.06A5 5 0 1 0 3.526 7.5h.705a.25.25 0 0 1 .195.406L3.14 9.512a.5.5 0 0 1-.78 0L1.075 7.906A.25.25 0 0 1 1.27 7.5z" />
+            <path d="M8.25 4h.5a.5.5 0 0 1 .5.5v3.19l1.677 1.676a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0l-1.97-1.97a.5.5 0 0 1-.146-.353V4.5a.5.5 0 0 1 .5-.5" />
+          </g>
         </g>
       </symbol>
       <symbol id="close-24" viewBox="0 0 24 24">
-        <g className="close">
-          <path d="M19 19 5 5" className="stroke-current stroke-2 sl-r" />
-          <path d="M19 5 5 19" className="stroke-current stroke-2 sl-r" />
+        <g className="close" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect
+              width="1.5"
+              height="13"
+              x="7.25"
+              y="1.5"
+              rx=".5"
+              transform="rotate(45 8 8)"
+            />
+            <rect
+              width="1.5"
+              height="13"
+              x="7.25"
+              y="1.5"
+              rx=".5"
+              transform="rotate(135 8 8)"
+            />
+          </g>
         </g>
       </symbol>
       <symbol id="cmd-24" viewBox="0 0 24 24">
-        <g className="cmd">
+        <g className="cmd" transform="scale(1.5)">
           <path
-            d="M6 21a3 3 0 0 0 3-3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 0 6Z"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M1.25 4a2.75 2.75 0 0 1 5.5 0v1.25h2.5V4A2.75 2.75 0 1 1 12 6.75h-1.25v2.5H12A2.75 2.75 0 1 1 9.25 12v-1.25h-2.5V12A2.75 2.75 0 1 1 4 9.25h1.25v-2.5H4A2.75 2.75 0 0 1 1.25 4m8 2.75h-2.5v2.5h2.5zM4 5.25a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m8 0a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m-8 8a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m8 0a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="code-24" viewBox="0 0 24 24">
-        <g className="code">
+        <g className="code" transform="scale(1.5)">
           <path
-            d="M3.993 20A.994.994 0 0 1 3 19V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v14c0 .552-.442 1-.995 1H3.993Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M2.5 2h11A1.5 1.5 0 0 1 15 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5v-9A1.5 1.5 0 0 1 2.5 2m.837 9.858-.176-.177a.5.5 0 0 1 0-.707l1.205-1.206-1.205-1.205a.5.5 0 0 1 0-.708l.176-.176a.5.5 0 0 1 .707 0L5.78 9.414a.5.5 0 0 1 0 .706l-1.736 1.736a.5.5 0 0 1-.708 0M7 10.75h1.75a.5.5 0 0 1 .5.5v.25a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5v-.25a.5.5 0 0 1 .5-.5"
+            className="fill-current"
           />
-          <path
-            d="m7 12 2 2-2 2"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path d="M12 16h3" className="stroke-current stroke-2 sl-r" />
         </g>
       </symbol>
       <symbol id="collections-24" viewBox="0 0 24 24">
-        <g className="collections">
-          <path
-            d="M8 6H3v15h5V6Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m17.812 4.005-4.83 1.294 4.209 15.706 4.83-1.294-4.21-15.706Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M13 3H8v18h5V3Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
+        <g className="collections" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M5 13.5v-11a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5m4 0v-11a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5" />
+            <path d="M14.762 12.924 11.915 2.3a.5.5 0 0 0-.613-.353l-1.932.517a.5.5 0 0 0-.353.613L11.864 13.7a.5.5 0 0 0 .612.353l1.932-.517a.5.5 0 0 0 .354-.613" />
+          </g>
         </g>
       </symbol>
       <symbol id="comment-24" viewBox="0 0 24 24">
-        <g className="comment">
+        <g className="comment" transform="scale(1.5)">
           <path
-            d="M16.5 3h-9A4.5 4.5 0 0 0 3 7.5v12c0 1.236 1.411 1.942 2.4 1.2l2-1.5A6 6 0 0 1 11 18h5.5a4.5 4.5 0 0 0 4.5-4.5v-6A4.5 4.5 0 0 0 16.5 3Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M15 7.5c0 .942-.054 1.885-.165 2.559-.11.673-.277 1.078-.495 1.47a4.4 4.4 0 0 1-.827 1.088 4.7 4.7 0 0 1-1.171.768c-.422.202-.858.357-1.584.46-.725.102-1.74.153-2.755.153q-.378 0-.751-.009c-1.778.104-2.308.583-5.06.908-.487.087-.738.089-.814-.062-.075-.149.083-.307.343-.665.943-1.3.053-2.164-.296-3.143a4.7 4.7 0 0 1-.255-.969c-.11-.673-.165-1.616-.165-2.559 0-.942.054-1.885.165-2.559.11-.673.277-1.078.495-1.47s.487-.772.827-1.088a4.7 4.7 0 0 1 1.171-.768c.422-.202.858-.357 1.584-.46.725-.102 1.74-.153 2.755-.153s2.03.05 2.755.153c.725.102 1.161.257 1.584.46.422.202.832.452 1.171.768.339.315.609.695.827 1.088.218.392.384.797.495 1.47s.165 1.616.165 2.559z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="component-24" viewBox="0 0 24 24">
-        <g className="component">
-          <path
-            d="m14.632 12 3.684-3.684L22 12l-3.684 3.684z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M8.316 18.316 12 14.632l3.684 3.684L12 22z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M8.316 5.684 12 2l3.684 3.684L12 9.368z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m2 12 3.684-3.684L9.368 12l-3.684 3.684z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
+        <g className="component" transform="scale(1.5)">
+          <g
+            fillRule="evenodd"
+            transform="rotate(45 2.025 10.475)"
+            className="fill-current"
+          >
+            <rect width="4" height="4" rx=".5" />
+            <rect width="4" height="4" x="5" rx=".5" />
+            <rect width="4" height="4" x="5" y="5" rx=".5" />
+            <rect width="4" height="4" y="5" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="copy-24" viewBox="0 0 24 24">
-        <g className="copy">
-          <path
-            d="M8 9H4.5A1.5 1.5 0 0 0 3 10.5v9A1.5 1.5 0 0 0 4.5 21h10a1.5 1.5 0 0 0 1.5-1.5V15"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <rect
-            width="13"
-            height="12"
-            x="8"
-            y="3"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-            rx="1.5"
-          />
+        <g className="copy" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path
+              d="M14 13V6a1 1 0 0 0-1-1h-1.25v5A1.75 1.75 0 0 1 10 11.75H5V13a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1"
+              opacity=".6"
+              className="fill-current"
+            />
+            <path d="M11 10V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1" />
+          </g>
         </g>
       </symbol>
       <symbol id="css-24" viewBox="0 0 24 24">
-        <g className="css">
-          <path
-            d="M6 2h12v6.667L21 12l-3 3.333V22H6v-6.667L3 12l3-3.333V2Z"
-            className="fill-(--icon-fill)"
-          />
-          <path
-            d="M9 2H7.417a1.5 1.5 0 0 0-1.5 1.5v4.979a.5.5 0 0 1-.124.33L3.288 11.67a.5.5 0 0 0 0 .658l2.505 2.863a.5.5 0 0 1 .124.33V20.5a1.5 1.5 0 0 0 1.5 1.5H9"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M15 2h1.583a1.5 1.5 0 0 1 1.5 1.5v4.979a.5.5 0 0 0 .124.33l2.505 2.862a.5.5 0 0 1 0 .658l-2.505 2.863a.5.5 0 0 0-.124.33V20.5a1.5 1.5 0 0 1-1.5 1.5H15"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="css" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M5.75 2.5H6a.5.5 0 0 0 .5-.5v-.5A.5.5 0 0 0 6 1h-.25zM3 3.75A2.75 2.75 0 0 1 5.75 1v1.5c-.69 0-1.25.56-1.25 1.25zm0 0V6.5h1.5V3.75z" />
+            <path d="m3.308 5.631 1.061 1.061L3.061 8l1.308 1.308-1.061 1.061-2.015-2.015a.5.5 0 0 1 0-.708z" />
+            <path d="M3 9.5v2.75h1.5V9.5zM5.75 15A2.75 2.75 0 0 1 3 12.25h1.5c0 .69.56 1.25 1.25 1.25zm0 0H6a.5.5 0 0 0 .5-.5V14a.5.5 0 0 0-.5-.5h-.25zm4.5-14H10a.5.5 0 0 0-.5.5V2a.5.5 0 0 0 .5.5h.25zm0 0A2.75 2.75 0 0 1 13 3.75h-1.5c0-.69-.56-1.25-1.25-1.25zm1.25 2.75V6.5H13V3.75z" />
+            <path d="m12.692 10.369-1.061-1.061L12.939 8l-1.308-1.308 1.061-1.061 2.015 2.015a.5.5 0 0 1 0 .708z" />
+            <path d="M11.5 9.5v2.75H13V9.5zm1.5 2.75A2.75 2.75 0 0 1 10.25 15v-1.5c.69 0 1.25-.56 1.25-1.25zm-2.75 1.25H10a.5.5 0 0 0-.5.5v.5a.5.5 0 0 0 .5.5h.25z" />
+          </g>
         </g>
       </symbol>
       <symbol id="cursor-24" viewBox="0 0 24 24">
-        <g className="cursor">
+        <g className="cursor" transform="scale(1.5)">
           <path
-            d="m4 4 18 6-9 3-3 9L4 4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M5 2.076a.5.5 0 0 1 .857-.35l6.25 6.36a.75.75 0 0 1-.522 1.275l-2.011.034 1.558 3.806a.75.75 0 0 1-.41.978l-.463.19a.75.75 0 0 1-.978-.41l-1.558-3.807-1.457 1.385a.75.75 0 0 1-1.26-.443L5 10.993Z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="design-24" viewBox="0 0 24 24">
-        <g className="design">
-          <path
-            d="M4 15c0-4.416 3.584-8 8-8s8 3.584 8 8"
-            className="stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M4 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M20 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path d="M4 7h16" className="stroke-current stroke-2 sl-r" />
-          <path
-            d="M10 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z"
-            className="fill-current stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M6 5H2v4h4V5Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M22 5h-4v4h4V5Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
+        <g className="design" transform="scale(1.5)">
+          <g
+            fillRule="evenodd"
+            transform="translate(1.75 1.75)"
+            className="fill-none"
+          >
+            <path
+              d="M1.75 10.75c9 0 0-9 9-9"
+              className="stroke-current stroke-[1.5]"
+            />
+            <circle cx="1.75" cy="10.75" r="1.75" className="fill-current" />
+            <circle cx="10.75" cy="1.75" r="1.75" className="fill-current" />
+          </g>
         </g>
       </symbol>
       <symbol id="download-24" viewBox="0 0 24 24">
-        <path
-          stroke="color(display-p3 .0353 .1804 .1412)"
-          d="M3 22.5h18m-13.5-9L12 18l4.5-4.5M12 3v13.5"
-          className="slc-r sl-r stroke-2"
-        />
+        <g className="download" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect width="1.5" height="8" x="7.25" y="3.5" rx=".5" />
+            <path d="m3.404 7.197.353-.354a.5.5 0 0 1 .707 0L8 10.38l3.536-3.536a.5.5 0 0 1 .707 0l.353.354a.5.5 0 0 1 0 .707l-4.242 4.242a.5.5 0 0 1-.708 0L3.404 7.904a.5.5 0 0 1 0-.707" />
+            <rect width="10.5" height="1.5" x="2.75" y="13.25" rx=".5" />
+          </g>
+        </g>
       </symbol>
       <symbol id="enlarge-24" viewBox="0 0 24 24">
-        <g className="enlarge">
+        <g className="enlarge" transform="scale(1.5)">
           <path
-            d="M3 18v3h3"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M21 6V3h-3"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M6 3H3v3"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m21 3-6 6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m9 15-6 6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m3 3 6 6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m15 15 6 6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M18 21h3v-3"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M1.25 2.25v-.5a.5.5 0 0 1 .5-.5H5.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5H3.811l2.616 2.616a.5.5 0 0 1 0 .707l-.353.353a.5.5 0 0 1-.707 0L2.751 3.81v1.689a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5zm13.5 3.25a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V3.811l-2.616 2.616a.5.5 0 0 1-.707 0l-.353-.353a.5.5 0 0 1 0-.707l2.616-2.616h-1.689a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h3.75a.5.5 0 0 1 .5.5zm-13.5 5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5v1.689l2.616-2.616a.5.5 0 0 1 .707 0l.353.353a.5.5 0 0 1 0 .707L3.81 13.249h1.689a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5h-3.75a.5.5 0 0 1-.5-.5zm13.5 3.25v.5a.5.5 0 0 1-.5.5H10.5a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h1.689l-2.616-2.616a.5.5 0 0 1 0-.707l.353-.353a.5.5 0 0 1 .707 0l2.616 2.616v-1.689a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="enter-24" viewBox="0 0 24 24">
-        <g className="enter">
+        <g className="enter" transform="scale(1.5)">
           <path
-            d="M4.5 12h15V6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m6 9-3 3 3 3"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M4.146 12.682 1.317 9.854a.5.5 0 0 1 0-.708l2.829-2.828a.5.5 0 0 1 .707 0l.354.354a.5.5 0 0 1 0 .707L3.836 8.75H12.5V3.5A.5.5 0 0 1 13 3h.5a.5.5 0 0 1 .5.5v4.75a2 2 0 0 1-2 2H3.836l1.371 1.371a.5.5 0 0 1 0 .707l-.354.354z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="envelope-24" viewBox="0 0 24 24">
-        <g className="envelope">
-          <path d="M21 10v11H3V10l9 6 9-6Z" className="fill-(--icon-fill)" />
-          <path
-            d="M5 4h14v6h2l-9 6-9-6h2V4Z"
-            className="fill-(--icon-fill-bg)"
-          />
-          <path
-            d="M19 8.222 21 10v11H3V10l2-1.778"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M14.25 4 12 2 9.75 4"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m3 10 9 6 9-6"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M19 11V4H5v7"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="envelope" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="m1.362 6.18 6.47 3.236c.106.053.23.053.336 0l6.47-3.235a.25.25 0 0 1 .362.224V12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6.405a.25.25 0 0 1 .362-.224" />
+            <path d="M1.25 3h13.5a.25.25 0 0 1 .25.25v1.441a.5.5 0 0 1-.276.447L8 8.5 1.276 5.138A.5.5 0 0 1 1 4.691V3.25A.25.25 0 0 1 1.25 3" />
+          </g>
         </g>
       </symbol>
       <symbol id="external-24" viewBox="0 0 24 24">
-        <g className="external">
-          <rect
-            width="13"
-            height="13"
-            x="4"
-            y="7"
-            className="fill-(--icon-fill)"
-            rx="1"
-          />
-          <path d="m12 12 8-8" className="stroke-current stroke-2 sl-r" />
-          <path d="M15 4h5v5" className="stroke-current stroke-2 sl-r" />
-          <path
-            d="M9.333 7H5.5A1.5 1.5 0 0 0 4 8.5v10A1.5 1.5 0 0 0 5.5 20h10a1.5 1.5 0 0 0 1.5-1.5v-3.833"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="external" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M7 4.5H3.5A1.5 1.5 0 0 0 2 6v6.5A1.5 1.5 0 0 0 3.5 14H10a1.5 1.5 0 0 0 1.5-1.5V9a.5.5 0 0 0-.5-.5h-.5a.5.5 0 0 0-.5.5v3.5H3.5V6H7a.5.5 0 0 0 .5-.5V5a.5.5 0 0 0-.5-.5" />
+            <path d="M9.75 2h3.75a.5.5 0 0 1 .5.5v3.75a.5.5 0 0 1-.5.5H13a.5.5 0 0 1-.5-.5V4.56L8.134 8.928a.5.5 0 0 1-.707 0l-.354-.354a.5.5 0 0 1 0-.707L11.44 3.5H9.75a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5" />
+          </g>
         </g>
       </symbol>
       <symbol id="folder-24" viewBox="0 0 24 24">
-        <g className="folder">
+        <g className="folder" transform="scale(1.5)">
           <path
-            d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H8l1 1h9.5c.828 0 1.5.67 1.5 1.498V9"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M2.05 9.545A.5.5 0 0 1 2.548 9h18.905a.5.5 0 0 1 .497.545l-.826 9.09A1.5 1.5 0 0 1 19.63 20H4.37a1.5 1.5 0 0 1-1.494-1.364l-.826-9.09Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            d="M2 3.75V2.5a.5.5 0 0 1 .5-.5h2.293a.5.5 0 0 1 .353.146l.708.708A.5.5 0 0 0 6.207 3h7.543a.25.25 0 0 1 .25.25V4a.25.25 0 0 1-.25.25H2.5a.5.5 0 0 1-.5-.5M1.559 5H14.44a.5.5 0 0 1 .497.555l-.889 8a.5.5 0 0 1-.497.445H2.448a.5.5 0 0 1-.497-.445l-.89-8A.5.5 0 0 1 1.56 5"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="font-24" viewBox="0 0 24 24">
-        <g className="font">
+        <g className="font" transform="scale(1.5)">
           <path
-            d="M12 5v15"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M9 21h6Z"
-            className="fill-none stroke-current stroke-2 sl-s"
-          />
-          <path
-            d="m4 7 1-4 1.155.578A4 4 0 0 0 7.945 4h8.11a4 4 0 0 0 1.79-.422L19 3l1 4-.088-.265A4 4 0 0 0 16.116 4H15c-1 0-2 1-2 3h-2c0-2-1-3-2-3H7.884a4 4 0 0 0-3.796 2.735L4 7Z"
-            className="Vector 35"
+            fillRule="evenodd"
+            d="M3.5 1.5h9a.5.5 0 0 1 .5.5v1.674c0 .247-.321.345-.458.139l-.394-.59A.5.5 0 0 0 11.732 3H9.75a.75.75 0 0 0-.75.75v8c0 .414.336.75.75.75h1a.25.25 0 0 1 .25.25v1a.25.25 0 0 1-.25.25h-5.5a.25.25 0 0 1-.25-.25v-1a.25.25 0 0 1 .25-.25h1a.75.75 0 0 0 .75-.75v-8A.75.75 0 0 0 6.25 3H4.268a.5.5 0 0 0-.416.223l-.394.59C3.321 4.019 3 3.921 3 3.674V2a.5.5 0 0 1 .5-.5"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="font-outline-24" viewBox="0 0 24 24">
-        <g className="font-outline">
+        <g className="font-outline" transform="scale(1.5)">
           <path
-            d="M6.155 3.578 5 3l-1 7s1-2 4-2h2v7c0 2-1 3-2 3v3h8v-3c-1 0-2-1-2-3V8h2c3 0 4 2 4 2l-1-7-1.155.578a4 4 0 0 1-1.79.422h-8.11a4 4 0 0 1-1.79-.422Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-s"
+            fillRule="evenodd"
+            d="M3.5 1.5h9a.5.5 0 0 1 .5.5v1.674c0 .247-.321.345-.458.139l-.394-.59A.5.5 0 0 0 11.732 3H9.75a.75.75 0 0 0-.75.75v8c0 .414.336.75.75.75h1a.25.25 0 0 1 .25.25v1a.25.25 0 0 1-.25.25h-5.5a.25.25 0 0 1-.25-.25v-1a.25.25 0 0 1 .25-.25h1a.75.75 0 0 0 .75-.75v-8A.75.75 0 0 0 6.25 3H4.268a.5.5 0 0 0-.416.223l-.394.59C3.321 4.019 3 3.921 3 3.674V2a.5.5 0 0 1 .5-.5"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="foundry-24" viewBox="0 0 24 24">
-        <g className="foundry">
+        <g className="foundry" transform="scale(1.5)">
           <path
-            d="M3.993 21A.994.994 0 0 1 3 20V4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v16c0 .552-.442 1-.995 1H3.993Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M8 9V7h8v2"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M12 7v9"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M11 17h2"
-            className="fill-none stroke-current stroke-2 sl-s"
+            fillRule="evenodd"
+            d="M3 14a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1zm4.375-8.5v5.875c0 .207.167.375.375.375h.5a.374.374 0 0 0 .375-.375V5.5h2.5a.374.374 0 0 0 .375-.375v-.5a.374.374 0 0 0-.375-.375h-6.25a.374.374 0 0 0-.375.375v.5c0 .207.167.375.375.375z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="frame-24" viewBox="0 0 24 24">
-        <g className="frame">
-          <path d="M6 6h12v12H6z" className="fill-(--icon-fill)" />
-          <path d="M3 6h18" className="stroke-current stroke-2 sl-r" />
-          <path d="M6 3v18" className="stroke-current stroke-2 sl-r" />
-          <path d="M18 3v18" className="stroke-current stroke-2 sl-r" />
-          <path d="M3 18h18" className="stroke-current stroke-2 sl-r" />
+        <g className="frame" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect width="1.5" height="12" x="4" y="2" rx=".5" />
+            <path d="M5.5 5.5h5v5h-5z" opacity=".2" />
+            <rect width="1.5" height="12" x="10.5" y="2" rx=".5" />
+            <rect width="12" height="1.5" x="2" y="4" rx=".5" />
+            <rect width="12" height="1.5" x="2" y="10.5" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="home-24" viewBox="0 0 24 24">
-        <g className="home">
+        <g className="home" transform="scale(1.5)">
           <path
-            d="m12 3-8 7v11h5v-8h6v8h5V10l-8-7Z"
-            className="fill-(--icon-fill)"
+            fillRule="evenodd"
+            d="M13 1.25a1 1 0 0 1 1 1v3.142l-4-3.43V1.5a.25.25 0 0 1 .193-.243l.057-.007zm2 6.002v1.5h-1.5v5a1 1 0 0 1-1 1H11a1 1 0 0 1-1-1v-4H6v4a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1v-5H1V7.25l6.35-5.442a1 1 0 0 1 1.3 0z"
+            className="fill-current"
           />
-          <path
-            d="m2 12 10-9 10 9"
-            className="fill-none stroke-current stroke-2 sl-s"
-          />
-          <path
-            d="M4 11v10h5v-7.93h6V21h5V11"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path d="M9 20h6" className="stroke-current stroke-2 sl-s" />
         </g>
       </symbol>
       <symbol id="link-24" viewBox="0 0 24 24">
-        <g className="link">
-          <path
-            d="m18.364 13.207 1.768-1.768a5 5 0 1 0-7.071-7.07l-2.829 2.828a5 5 0 0 0 0 7.07 6.81 6.81 0 0 0 1.633 1.197m-6.229-3.671L3.868 13.56a5 5 0 0 0 7.071 7.07l2.829-2.828a5 5 0 0 0 0-7.07 6.796 6.796 0 0 0-1.633-1.197"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="link" transform="scale(1.5)">
+          <g
+            fillRule="evenodd"
+            transform="rotate(45 4.793 12.328)"
+            className="fill-current"
+          >
+            <path d="M2 0h4a2 2 0 0 1 2 2v3.5a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5V1.75a.25.25 0 0 0-.25-.25h-4.5a.25.25 0 0 0-.25.25V5.5A.5.5 0 0 1 1 6H.5a.5.5 0 0 1-.5-.5V2a2 2 0 0 1 2-2M.5 8H1a.5.5 0 0 1 .5.5v3.75c0 .138.112.25.25.25h4.5a.25.25 0 0 0 .25-.25V8.5A.5.5 0 0 1 7 8h.5a.5.5 0 0 1 .5.5V12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V8.5A.5.5 0 0 1 .5 8" />
+            <rect width="1.5" height="8" x="3.25" y="3" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="move-24" viewBox="0 0 24 24">
-        <g className="move">
-          <path
-            d="m9 18 3 3 3-3"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m15 6-3-3-3 3"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m6 9-3 3 3 3"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M15 12h4.5"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M4.5 12H9"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M12 4.5V9"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M12 15v4.5"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m18 15 3-3-3-3"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="move" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <g transform="translate(5.525 1)">
+              <rect width="1.5" height="12" x="1.725" y="1" rx=".5" />
+              <path d="M2.828.354 4.596 2.12a.5.5 0 0 1 0 .707l-.353.354a.5.5 0 0 1-.707 0l-1.061-1.06-1.06 1.06a.5.5 0 0 1-.708 0l-.353-.354a.5.5 0 0 1 0-.707L2.12.354a.5.5 0 0 1 .707 0m-.706 13.292L.354 11.88a.5.5 0 0 1 0-.707l.353-.354a.5.5 0 0 1 .707 0l1.06 1.06 1.062-1.06a.5.5 0 0 1 .707 0l.353.354a.5.5 0 0 1 0 .707l-1.768 1.767a.5.5 0 0 1-.707 0" />
+            </g>
+            <g transform="translate(1 5.525)">
+              <rect width="12" height="1.5" x="1" y="1.725" rx=".5" />
+              <path d="M.354 2.121 2.12.354a.5.5 0 0 1 .707 0l.354.353a.5.5 0 0 1 0 .707l-1.06 1.06 1.06 1.062a.5.5 0 0 1 0 .707l-.354.353a.5.5 0 0 1-.707 0L.354 2.828a.5.5 0 0 1 0-.707m13.292 0L11.88.354a.5.5 0 0 0-.707 0l-.354.353a.5.5 0 0 0 0 .707l1.06 1.06-1.06 1.062a.5.5 0 0 0 0 .707l.354.353a.5.5 0 0 0 .707 0l1.767-1.768a.5.5 0 0 0 0-.707" />
+            </g>
+          </g>
         </g>
       </symbol>
       <symbol id="navigation-24" viewBox="0 0 24 24">
-        <g className="navigation">
-          <path d="M21 5H3" className="stroke-current stroke-2 sl-r" />
-          <path d="M19 12H5" className="stroke-current stroke-2 sl-r" />
-          <path d="M21 19H3" className="stroke-current stroke-2 sl-r" />
+        <g className="navigation" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M2.5 6.75a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zm0 4a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5z"
+            className="fill-current"
+          />
         </g>
       </symbol>
       <symbol id="note-24" viewBox="0 0 24 24">
-        <g className="note">
-          <path
-            d="M7.707 3.293A1 1 0 0 1 8.414 3H19a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.414a1 1 0 0 1 .293-.707l3.414-3.414Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path d="M8 13h8" className="stroke-current stroke-2 sl-r" />
-          <path d="M12 9h4" className="stroke-current stroke-2 sl-r" />
-          <path d="M8 17h8" className="stroke-current stroke-2 sl-r" />
-          <path
-            d="M9 3v3a2 2 0 0 1-2 2H4"
-            className="stroke-current stroke-2 sl-r"
-          />
+        <g className="note" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M4 1h8a1 1 0 0 1 1 1v6.25a1 1 0 0 1-1 1H8.75a1.5 1.5 0 0 0-1.5 1.5v3.75a.5.5 0 0 1-.5.5H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1" />
+            <path d="M8.75 10h3.896a.25.25 0 0 1 .177.427l-4.396 4.396A.25.25 0 0 1 8 14.646V10.75a.75.75 0 0 1 .75-.75" />
+          </g>
         </g>
       </symbol>
       <symbol id="note-pencil-24" viewBox="0 0 24 24">
-        <g className="note-pencil">
-          <rect
-            width="16"
-            height="18"
-            x="4"
-            y="3"
-            className="fill-(--icon-fill)"
-            rx="1"
-          />
-          <path
-            d="M13 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path d="M8 17h8" className="stroke-current stroke-2 sl-r" />
-          <path d="M8 14h8" className="stroke-current stroke-2 sl-r" />
-          <path d="m18 3-5 5v2h2l5-5-2-2Z" className="Vector 33" />
+        <g className="note-pencil" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="m9.657 13.603 2.616-2.616a.25.25 0 0 0 0-.353l-.707-.707a.25.25 0 0 0-.354 0l-2.615 2.616a.3.3 0 0 0-.056.085q-.58 1.472-.51 1.541.07.07 1.54-.51a.3.3 0 0 0 .086-.056" />
+            <path d="M12 1a1 1 0 0 1 1 1v6.25a1 1 0 0 1-1 1H8.75a1.5 1.5 0 0 0-1.5 1.5v3.75a.5.5 0 0 1-.5.5H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4.75 5a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h4.5a.25.25 0 0 0 .25-.25v-.5A.25.25 0 0 0 9.25 5zm0-2.5a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h6.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25z" />
+          </g>
         </g>
       </symbol>
       <symbol id="note-plus-24" viewBox="0 0 24 24">
-        <g className="note-plus">
-          <rect
-            width="16"
-            height="18"
-            x="4"
-            y="3"
-            className="fill-(--icon-fill)"
-            rx="1"
-          />
-          <path
-            d="M13 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v10"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path d="M8 7h3" className="stroke-current stroke-2 sl-r" />
-          <path d="M8 11h8" className="stroke-current stroke-2 sl-r" />
-          <path d="M15 18h4" className="stroke-current stroke-2 sl-r" />
-          <path d="M17 16v4" className="stroke-current stroke-2 sl-r" />
+        <g className="note-plus" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M12.5 12.75v-.5a.25.25 0 0 0-.25-.25h-3.5a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25" />
+            <path d="M11 14.25v-3.5a.25.25 0 0 0-.25-.25h-.5a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h.5a.25.25 0 0 0 .25-.25" />
+            <path
+              d="M12 1a1 1 0 0 1 1 1v6.25a1 1 0 0 1-1 1H8.75a1.5 1.5 0 0 0-1.5 1.5v3.75a.5.5 0 0 1-.5.5H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4.75 5a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h4.5a.25.25 0 0 0 .25-.25v-.5A.25.25 0 0 0 9.25 5zm0-2.5a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h6.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25z"
+              className="fill-current"
+            />
+          </g>
         </g>
       </symbol>
       <symbol id="notepad-24" viewBox="0 0 24 24">
-        <g className="notepad">
+        <g className="notepad" transform="scale(1.5)">
           <path
-            d="M6.496 21A1.497 1.497 0 0 1 5 19.5V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v14.5c0 .828-.669 1.5-1.497 1.5H6.496Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M3 2a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v1.5H3zm0 2.25h10V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm2 3.5c0 .138.111.25.25.25h5.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25h-5.5a.25.25 0 0 0-.25.25zm0 2c0 .138.111.25.25.25h5.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25h-5.5a.25.25 0 0 0-.25.25zm0 2c0 .138.111.25.25.25h3a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25h-3a.25.25 0 0 0-.25.25z"
+            className="fill-current"
           />
-          <path d="M9 2v4" className="stroke-current stroke-2 sl-r" />
-          <path d="M15 2v4" className="stroke-current stroke-2 sl-r" />
-          <path d="M9 16h6" className="stroke-current stroke-2 sl-r" />
-          <path d="M9 12h6" className="stroke-current stroke-2 sl-r" />
         </g>
       </symbol>
       <symbol id="palette-24" viewBox="0 0 24 24">
-        <g className="palette">
+        <g className="palette" transform="scale(1.5)">
           <path
-            d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10v1.32a.68.68 0 0 1-.68.68h-4.653A2.667 2.667 0 0 0 14 16.667v4.654a.68.68 0 0 1-.68.679H12C6.477 22 2 17.523 2 12Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <circle
-            cx="12"
-            cy="6"
-            r="1"
-            className="fill-current stroke-current stroke-1"
-          />
-          <circle
-            cx="8"
-            cy="8"
-            r="1"
-            className="fill-current stroke-current stroke-1"
-          />
-          <circle
-            cx="6"
-            cy="12"
-            r="1"
-            className="fill-current stroke-current stroke-1"
-          />
-          <circle
-            cx="8"
-            cy="16"
-            r="1"
-            className="fill-current stroke-current stroke-1"
+            fillRule="evenodd"
+            d="M4.98 1.684a7 7 0 0 1 9.83 7.93h.001a.5.5 0 0 1-.486.385H11.5a1.5 1.5 0 0 0-1.5 1.5v2.826a.5.5 0 0 1-.385.486A7 7 0 0 1 1 8a7 7 0 0 1 3.98-6.315m-.66 9.691a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m-.107-4.054a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m3.343-2.298a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5m3.747 1.552a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="pen-24" viewBox="0 0 24 24">
-        <g className="pen">
+        <g className="pen" transform="scale(1.5)">
           <path
-            d="M16 22H8c0-3-4-7-4-7l8-13 8 13s-4 4-4 7Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M7.25 1a.25.25 0 0 1 .25.25v6.354a1.25 1.25 0 1 0 1 0V1.25A.25.25 0 0 1 8.75 1h1.088a.25.25 0 0 1 .228.148l3.85 8.663a.25.25 0 0 1-.086.304Q11 12.057 11 14H5q0-1.942-2.83-3.885a.25.25 0 0 1-.086-.304l3.85-8.663A.25.25 0 0 1 6.162 1zm-3 13h7.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-7.5a.25.25 0 0 1-.25-.25v-.5a.25.25 0 0 1 .25-.25"
+            className="fill-current"
           />
-          <path d="M12 2v9" className="stroke-current stroke-2 sl-r" />
-          <circle
-            cx="12"
-            cy="14"
-            r="2"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <path d="M7 22h10" className="stroke-current stroke-2 sl-s" />
         </g>
       </symbol>
       <symbol id="person-24" viewBox="0 0 24 24">
-        <g className="person">
+        <g className="person" transform="scale(1.5)">
           <path
-            d="M14.478 14.186V13.8c1.215-.926 2.012-1.813 2.012-3.6V7.5c0-1.556 0-2.777-.905-3.639C14.84 3.151 13.79 3 12.898 3c-.81 0-.898.836-2.215.836-1.833 0-3.186 1.864-3.186 3.625V10.2c0 1.787.796 2.687 2.012 3.6v.373c-.122 1.556-1.256 1.556-2.823 2.018a18.32 18.32 0 0 0-2.106.759C3.62 17.374 3 18.287 3 19.29V21h18v-1.697c0-1.003-.608-1.916-1.58-2.34a19.11 19.11 0 0 0-2.106-.759c-1.567-.463-2.715-.463-2.836-2.018Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M11.375 5.5c.3 0 .375.35.375.75s-.15.625-.25.625c-.25 0-.25-.125-.25-.125 0 .988-.084 2.146-.5 2.75-.321.466-1 .75-1 .75.021.318.256 1.192.434 1.363.306.515 1.54.731 2.47.822a1.5 1.5 0 0 1 1.324 1.203l.152.764a.5.5 0 0 1-.49.598H2.36a.5.5 0 0 1-.49-.598l.152-.764a1.5 1.5 0 0 1 1.323-1.203c.932-.09 2.165-.307 2.471-.822.178-.171.413-1.045.434-1.363 0 0-.679-.284-1-.75-.416-.604-.5-1.762-.5-2.75 0 0 0 .125-.25.125-.1 0-.25-.225-.25-.625s.075-.75.375-.75c.095 0 .125.25.125.25C4.5 4 4.75 3.25 5 2.5s.75-.5 1-.75.75-.5 1.25-.5c.75 0 1-.25 1.5-.25.75 0 .75.75 1.5.75.25 0 .75 0 1 .75.178.533.25 1.5 0 3.25 0 0 .03-.25.125-.25"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="play-24" viewBox="0 0 24 24">
-        <g className="play">
+        <g className="play" transform="scale(1.5)">
           <path
-            d="M5 3.7a1 1 0 0 1 1.486-.875l14.94 8.3a1 1 0 0 1 0 1.75l-14.94 8.3A1 1 0 0 1 5 20.3V3.7Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M4 3.549A.748.748 0 0 1 5.125 2.9l7.709 4.45a.75.75 0 0 1 0 1.3L5.125 13.1A.75.75 0 0 1 4 12.451z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="plus-24" viewBox="0 0 24 24">
-        <g className="plus">
-          <path
-            d="M4.5 12h15"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M12 4.5v15"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="plus" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect width="10" height="1.5" x="3" y="7.25" rx=".5" />
+            <rect width="1.5" height="10" x="7.25" y="3" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="publication-24" viewBox="0 0 24 24">
-        <g className="publication">
+        <g className="publication" transform="scale(1.5)">
           <path
-            d="M4.5 21A1.5 1.5 0 0 1 3 19.5v-15A1.5 1.5 0 0 1 4.5 3h15A1.5 1.5 0 0 1 21 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11A1.5 1.5 0 0 1 2.5 1m2.25 4.25h6.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5h-6.5a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5m1 3h4.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5h-4.5a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5"
+            className="fill-current"
           />
-          <path
-            d="M13.5 12a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path d="M6 8h4" className="stroke-current stroke-2" />
-          <path d="M6 12h4" className="stroke-current stroke-2" />
-          <path d="M6 16h12" className="stroke-current stroke-2" />
         </g>
       </symbol>
       <symbol id="puzzle-24" viewBox="0 0 24 24">
-        <g className="puzzle">
+        <g className="puzzle" transform="scale(1.5)">
           <path
-            d="M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5V9s4-2 4 3-4 3-4 3v3.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5V15s4 1.5 4-3-4-3-4-3V5.5Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M2.5 1.5h9a1 1 0 0 1 1 1v3.25S15 4 15 8s-2.5 2.25-2.5 2.25v3.25a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-3.25S4 11.75 4 8 1.5 5.75 1.5 5.75V2.5a1 1 0 0 1 1-1"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="rectangle-24" viewBox="0 0 24 24">
-        <g className="rectangle">
-          <rect
-            width="16"
-            height="16"
-            x="4"
-            y="4"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-            rx="1.5"
+        <g className="rectangle" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M3 14a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="search-24" viewBox="0 0 24 24">
-        <g className="search">
-          <path d="m19 19 1 1" className="stroke-current stroke-4 sl-r" />
-          <path d="m17 17 1 1" className="stroke-current stroke-4 sl-s" />
-          <path
-            d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
+        <g className="search" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M7 1a6 6 0 1 1 0 12A6 6 0 0 1 7 1m0 1.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9" />
+            <rect
+              width="5"
+              height="3"
+              x="9.786"
+              y="10.786"
+              rx=".5"
+              transform="rotate(45 12.286 12.285)"
+            />
+          </g>
         </g>
       </symbol>
       <symbol id="settings-24" viewBox="0 0 24 24">
-        <g className="settings">
-          <path d="M8 9v12" className="stroke-current stroke-2 sl-r" />
-          <circle
-            cx="8"
-            cy="6"
-            r="3"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path d="M16 3v12" className="stroke-current stroke-2 sl-r" />
-          <circle
-            cx="16"
-            cy="18"
-            r="3"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+        <g className="settings" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M4.25 2.5v1.379a2.25 2.25 0 0 1 0 4.242V13.5a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V8.121a2.25 2.25 0 0 1 0-4.242V2.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5m4.5 0v5.879a2.25 2.25 0 0 1 0 4.242v.879a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5v-.879a2.25 2.25 0 0 1 0-4.242V2.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5m4.5 0v2.879a2.25 2.25 0 0 1 0 4.242V13.5a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V9.621a2.25 2.25 0 0 1 0-4.242V2.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5M3.5 6.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5m4.5 4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5m4.5-3a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="shadow-24" viewBox="0 0 24 24">
-        <g className="shadow">
-          <circle
-            cx="12"
-            cy="10"
-            r="6"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
+        <g className="shadow" transform="scale(1.5)">
           <path
-            d="M18.983 19A10.955 10.955 0 0 1 12 21.5c-2.651 0-5.083-.938-6.983-2.5"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M3.25 6a4.75 4.75 0 1 1 9.5 0 4.75 4.75 0 0 1-9.5 0M8 14.75a7.73 7.73 0 0 1-5.422-2.212.75.75 0 1 1 1.051-1.07A6.23 6.23 0 0 0 8 13.251a6.23 6.23 0 0 0 4.371-1.783.75.75 0 1 1 1.051 1.07A7.73 7.73 0 0 1 8 14.75"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="shapes-24" viewBox="0 0 24 24">
-        <g className="shapes">
-          <circle
-            cx="17.5"
-            cy="17.5"
-            r="3.5"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M10 14H3v7h7v-7Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M8 10h8l-4-7-4 7Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
+        <g className="shapes" transform="scale(1.5)">
+          <g
+            fillRule="evenodd"
+            transform="translate(1.5 1.25)"
+            className="fill-current"
+          >
+            <path d="m7.036.893 2.646 4.41a.625.625 0 0 1-.536.947H3.854a.625.625 0 0 1-.536-.947L5.964.893a.625.625 0 0 1 1.072 0M.75 7.5H5a.75.75 0 0 1 .75.75v4.25a.75.75 0 0 1-.75.75H.75A.75.75 0 0 1 0 12.5V8.25a.75.75 0 0 1 .75-.75" />
+            <circle cx="10" cy="10.375" r="3" />
+          </g>
         </g>
       </symbol>
       <symbol id="share-24" viewBox="0 0 24 24">
-        <g className="share">
-          <rect
-            width="14"
-            height="11"
-            x="5"
-            y="10"
-            className="fill-(--icon-fill)"
-            rx="1"
-          />
+        <g className="share" transform="scale(1.5)">
           <path
-            d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M12 3v11"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m15 6-3-3-3 3"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M12.243 7.159 8.75 3.666V10.5a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V3.667L3.757 7.16a.5.5 0 0 1-.707 0l-.353-.354a.5.5 0 0 1 0-.707l4.95-4.95a.5.5 0 0 1 .707 0l4.95 4.95a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0zM4.5 9.999v2.5h7V10a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a.5.5 0 0 1 .5-.5H4a.5.5 0 0 1 .5.5"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="sidebar-bottom-24" viewBox="0 0 24 24">
-        <g className="sidebar-bottom">
+        <g className="sidebar-bottom" transform="scale(1.5)">
           <path
-            d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-3A1.5 1.5 0 0 1 4.5 14h15a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-(--icon-fill)"
-          />
-          <path
-            d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M3 14h18"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m.5 6.5v4h9v-4z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="sidebar-bottom-closed-24" viewBox="0 0 24 24">
-        <g className="sidebar-bottom-closed">
+        <g className="sidebar-bottom-closed" transform="scale(1.5)">
           <path
-            d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M3 14h18"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m.5 9v1.5h9V11z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="sidebar-left-24" viewBox="0 0 24 24">
-        <g className="sidebar-left">
+        <g className="sidebar-left" transform="scale(1.5)">
           <path
-            d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h3A1.5 1.5 0 0 1 9 5.5v13A1.5 1.5 0 0 1 7.5 20h-3Z"
-            className="fill-(--icon-fill)"
-          />
-          <path
-            d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M9 4v15"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m.5 1.5v9h4v-9z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="sidebar-left-closed-24" viewBox="0 0 24 24">
-        <g className="sidebar-left-closed">
+        <g className="sidebar-left-closed" transform="scale(1.5)">
           <path
-            d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M9 4v15"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m.5 1.5v9H5v-9z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="sidebar-right-24" viewBox="0 0 24 24">
-        <g className="sidebar-right">
+        <g className="sidebar-right" transform="scale(1.5)">
           <path
-            d="M16.5 20a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 16.5 4h3A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-3Z"
-            className="fill-(--icon-fill)"
-          />
-          <path
-            d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M15 4v15"
-            className="fill-none stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m5.5 1.5v9h4v-9z"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="sidebar-right-closed-24" viewBox="0 0 24 24">
-        <path
-          stroke="color(display-p3 .0353 .1804 .1412)"
-          d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15ZM15 4v15"
-          className="slc-r sl-r stroke-2"
-        />
+        <g className="sidebar-right-closed" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m8 1.5v9h1.5v-9z"
+            className="fill-current"
+          />
+        </g>
       </symbol>
       <symbol id="square-info-24" viewBox="0 0 24 24">
-        <g className="square-info">
+        <g className="square-info" transform="scale(1.5)">
           <path
-            d="M3.993 21A.994.994 0 0 1 3 20V4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v16c0 .552-.442 1-.995 1H3.993Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path d="M10 11h2v6" className="stroke-current stroke-2 sl-r" />
-          <path d="M10 17h4" className="stroke-current stroke-2 sl-r" />
-          <circle
-            cx="11.5"
-            cy="7.5"
-            r=".5"
-            className="fill-current stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m5 3.75a1 1 0 1 0 0-2 1 1 0 0 0 0 2M7.75 7h.5a.5.5 0 0 1 .5.5v4.25a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V7.5a.5.5 0 0 1 .5-.5"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="star-24" viewBox="0 0 24 24">
-        <g className="star">
+        <g className="star" transform="scale(1.5)">
           <path
-            d="M11.11 3.231a1 1 0 0 1 1.78 0l2.19 4.263a1 1 0 0 0 .73.53l4.73.766a1 1 0 0 1 .55 1.692l-3.378 3.4a1 1 0 0 0-.278.858l.734 4.736a1 1 0 0 1-1.44 1.045l-4.277-2.161a1 1 0 0 0-.902 0l-4.277 2.16a1 1 0 0 1-1.44-1.045l.734-4.736a1 1 0 0 0-.278-.858l-3.378-3.4a1 1 0 0 1 .55-1.692l4.73-.766a1 1 0 0 0 .73-.53l2.19-4.263Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="m8.558 1.792 1.465 3.728a.4.4 0 0 0 .348.253l3.998.24a.6.6 0 0 1 .345 1.063L11.621 9.62a.4.4 0 0 0-.133.41l1.007 3.876a.6.6 0 0 1-.904.657l-3.376-2.156a.4.4 0 0 0-.43 0l-3.376 2.156a.6.6 0 0 1-.904-.657l1.007-3.877a.4.4 0 0 0-.133-.41L1.286 7.077a.6.6 0 0 1 .345-1.063l3.998-.24a.4.4 0 0 0 .348-.253l1.465-3.728a.6.6 0 0 1 1.116 0"
+            className="fill-current"
           />
         </g>
       </symbol>
       <symbol id="star-square-24" viewBox="0 0 24 24">
         <g className="star-square">
-          <path
-            d="M4.5 21A1.5 1.5 0 0 1 3 19.5v-15A1.5 1.5 0 0 1 4.5 3h15A1.5 1.5 0 0 1 21 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M11.784 6.618a.25.25 0 0 1 .432 0l1.676 2.858a.25.25 0 0 0 .162.118l3.236.71a.25.25 0 0 1 .133.41l-2.2 2.478a.25.25 0 0 0-.062.19l.324 3.298a.25.25 0 0 1-.349.253L12.1 15.606a.25.25 0 0 0-.2 0l-3.036 1.327a.25.25 0 0 1-.349-.253l.324-3.298a.25.25 0 0 0-.062-.19l-2.2-2.477a.25.25 0 0 1 .133-.41l3.236-.711a.25.25 0 0 0 .162-.118l1.676-2.858Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
+          <g className="stroke-current stroke-2 sl-r">
+            <path
+              d="M4.5 21A1.5 1.5 0 0 1 3 19.5v-15A1.5 1.5 0 0 1 4.5 3h15A1.5 1.5 0 0 1 21 4.5v15a1.5 1.5 0 0 1-1.5 1.5z"
+              className="fill-none"
+            />
+            <path
+              d="M11.784 6.618a.25.25 0 0 1 .432 0l1.676 2.858a.25.25 0 0 0 .162.118l3.236.71a.25.25 0 0 1 .133.41l-2.2 2.478a.25.25 0 0 0-.062.19l.324 3.298a.25.25 0 0 1-.349.253L12.1 15.606a.25.25 0 0 0-.2 0l-3.036 1.327a.25.25 0 0 1-.349-.253l.324-3.298a.25.25 0 0 0-.062-.19l-2.2-2.477a.25.25 0 0 1 .133-.41l3.236-.711a.25.25 0 0 0 .162-.118z"
+              className="fill-(--icon-fill)"
+            />
+          </g>
         </g>
       </symbol>
       <symbol id="timer-24" viewBox="0 0 24 24">
-        <g className="timer">
-          <path d="M6 17h2v4H6z" className="Rectangle 152" />
-          <path d="M16 17h2v4h-2z" className="Rectangle 153" />
+        <g className="timer" transform="scale(1.5)">
           <path
-            d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+            fillRule="evenodd"
+            d="M2.25 9a5.75 5.75 0 1 1 11.5 0 5.75 5.75 0 0 1-11.5 0m6.5-3a.5.5 0 0 0-.5-.5h-.5a.5.5 0 0 0-.5.5v3.25a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5v-.5a.5.5 0 0 0-.5-.5h-1zM2.323 3.573a.5.5 0 0 1 0-.707l1.042-1.042a.5.5 0 0 1 .707 0l.353.353a.5.5 0 0 1 0 .707L3.383 3.926a.5.5 0 0 1-.707 0zm11 .353a.5.5 0 0 1-.707 0l-1.042-1.042a.5.5 0 0 1 0-.707l.353-.353a.5.5 0 0 1 .707 0l1.042 1.042a.5.5 0 0 1 0 .707z"
+            className="fill-current"
           />
-          <path d="M12 8v5.25L14 15" className="stroke-current stroke-2 sl-r" />
-          <g className="fill-current stroke-current stroke-2 sl-r">
-            <path
-              fillRule="evenodd"
-              d="M8.199 4.959a8.023 8.023 0 0 0-3.81 4.572 3 3 0 1 1 3.81-4.572Z"
-              clipRule="evenodd"
-            />
-            <path d="m8.199 4.959.476.88a1 1 0 0 0 .257-1.56l-.733.68Zm-3.81 4.572-.539.843a1 1 0 0 0 1.49-.535l-.952-.308Zm3.81-4.572-.476-.88a9.023 9.023 0 0 0-4.286 5.143l.951.309.952.308a7.023 7.023 0 0 1 3.335-4l-.476-.88Zm-3.81 4.572.537-.843A1.998 1.998 0 0 1 4 7H2c0 1.42.74 2.665 1.85 3.374l.538-.843ZM3 7h1a2 2 0 0 1 2-2V3a4 4 0 0 0-4 4h1Zm3-3v1c.58 0 1.1.245 1.466.64l.733-.681.733-.68A3.992 3.992 0 0 0 6 3v1Z" />
-          </g>
-          <g className="fill-current stroke-current stroke-2 sl-r">
-            <path
-              fillRule="evenodd"
-              d="M15.801 4.959a8.023 8.023 0 0 1 3.81 4.572 3 3 0 1 0-3.81-4.572Z"
-              clipRule="evenodd"
-            />
-            <path d="m15.801 4.959-.476.88a1 1 0 0 1-.256-1.56l.732.68Zm3.81 4.572.539.843a1 1 0 0 1-1.49-.535l.952-.308Zm-3.81-4.572.476-.88a9.023 9.023 0 0 1 4.286 5.143l-.951.309-.952.308a7.023 7.023 0 0 0-3.335-4l.476-.88Zm3.81 4.572-.537-.843A2 2 0 0 0 20 7h2c0 1.42-.74 2.665-1.85 3.374l-.538-.843ZM21 7h-1a2 2 0 0 0-2-2V3a4 4 0 0 1 4 4h-1Zm-3-3v1c-.58 0-1.1.245-1.466.64l-.733-.681-.732-.68A3.992 3.992 0 0 1 18 3v1Z" />
-          </g>
         </g>
       </symbol>
       <symbol id="type-24" viewBox="0 0 24 24">
-        <g className="type">
-          <path d="m12 3 3 6.5V16H6l6-13Z" className="fill-(--icon-fill)" />
+        <g className="type" transform="scale(1.5)">
           <path
-            d="M12 2a1 1 0 0 1 .912.59L15 7.23v4.873l-3-6.666L4.547 22H2.354l8.734-19.41A1 1 0 0 1 12 2Z"
+            fillRule="evenodd"
+            d="m7.047 3.164 3.457 8.992a.28.28 0 0 1-.025.234c-.042.062-.118.099-.211.108H9.17a.27.27 0 0 1-.146-.045.3.3 0 0 1-.093-.123l-.721-1.981a.25.25 0 0 0-.234-.164H4.245a.25.25 0 0 0-.234.163l-.734 1.985a.3.3 0 0 1-.092.121.3.3 0 0 1-.147.044H2.006q-.143-.012-.209-.108c-.042-.062-.05-.146-.025-.236L5.23 3.162a.3.3 0 0 1 .092-.119A.3.3 0 0 1 5.466 3h1.348q.09.006.144.043a.3.3 0 0 1 .093.12zM4.702 8.78a.25.25 0 0 0 .205.107h2.4a.247.247 0 0 0 .233-.335L6.345 5.297a.25.25 0 0 0-.468 0L4.672 8.552a.25.25 0 0 0 .029.229zm7.548-5.779a.3.3 0 0 0-.014-.084c-.076-.218-.351-.152-.525-.225a.76.76 0 0 1-.43-.907.8.8 0 0 1 .104-.215c.319-.455.963-.352 1.396-.137q.114.058.219.13.105-.073.219-.13c.433-.215 1.077-.318 1.396.137a.8.8 0 0 1 .104.215.76.76 0 0 1-.43.907c-.174.073-.449.007-.525.225a.3.3 0 0 0-.014.084v9.998q0 .044.014.084c.076.218.351.152.525.225a.76.76 0 0 1 .43.907.8.8 0 0 1-.104.215c-.319.455-.963.352-1.396.137a2 2 0 0 1-.219-.13q-.105.073-.219.13c-.433.215-1.077.318-1.396-.137a.8.8 0 0 1-.104-.215.76.76 0 0 1 .43-.907c.174-.073.449-.007.525-.225a.3.3 0 0 0 .014-.084z"
             className="fill-current"
-          />
-          <path d="M6 16h9" className="fill-none stroke-current stroke-2" />
-          <path
-            d="M16 3h2v18h-2"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M20 3h-2v18h2"
-            className="fill-none stroke-current stroke-2 sl-r"
           />
         </g>
       </symbol>
       <symbol id="vector-square-24" viewBox="0 0 24 24">
-        <g className="vector-square">
-          <path
-            d="M6 19a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12c0 .552-.442 1-.994 1H6Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M7 3H3v4h4V3Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M7 17H3v4h4v-4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M21 3h-4v4h4V3Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="M21 17h-4v4h4v-4Z"
-            className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-          />
-        </g>
-      </symbol>
-      <symbol id="views-24" viewBox="0 0 24 24">
-        <g className="views">
-          <g className="fill-(--icon-fill) stroke-current stroke-2 sl-r">
+        <g className="vector-square" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
             <path
-              d="M4 9h4v12H4z"
-              className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
+              d="M3.25 10.5v-5h1.5a.75.75 0 0 0 .75-.75v-1.5h5v1.5c0 .414.336.75.75.75h1.5v5h-1.5a.75.75 0 0 0-.75.75v1.5h-5v-1.5a.75.75 0 0 0-.75-.75z"
+              opacity=".6"
             />
-            <path
-              d="M8 5h4v16H8z"
-              className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-            />
-            <path
-              d="M12 9h4v12h-4z"
-              className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-            />
-            <path
-              d="M16 3h4v18h-4z"
-              className="fill-(--icon-fill) stroke-current stroke-2 sl-r"
-            />
+            <path d="M1.75 5.5A.75.75 0 0 1 1 4.75v-3A.75.75 0 0 1 1.75 1h3a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-.75.75zm.75-3V4H4V2.5zm8.75 3a.75.75 0 0 1-.75-.75v-3a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-.75.75zm.75-3V4h1.5V2.5zM1.75 15a.75.75 0 0 1-.75-.75v-3a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-.75.75zm.75-3v1.5H4V12zm8.75 3a.75.75 0 0 1-.75-.75v-3a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-.75.75zm.75-3v1.5h1.5V12z" />
           </g>
         </g>
       </symbol>
+      <symbol id="views-24" viewBox="0 0 24 24">
+        <g className="views" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M5 4.5v10a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5m5 3v7a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5m5-6v13a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
       <symbol id="website-24" viewBox="0 0 24 24">
-        <g className="website">
-          <rect
-            width="18"
-            height="12"
-            x="3"
-            y="8"
-            className="fill-(--icon-fill)"
-            rx="1"
-          />
-          <path
-            d="M4.5 20A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15Z"
-            className="fill-(--icon-fill-bg) stroke-current stroke-2 sl-r"
-          />
-          <path d="M4 8h16" className="stroke-current stroke-2 sl-r" />
-          <path d="M11 12h6" className="stroke-current stroke-2 sl-r" />
-          <path d="M11 15h4" className="stroke-current stroke-2 sl-r" />
-          <path
-            d="M8 8v11"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
+        <g className="website" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M2.5 2h11A1.5 1.5 0 0 1 15 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5v-9A1.5 1.5 0 0 1 2.5 2m11 3.5V12a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V5.5A.5.5 0 0 1 3 5h10a.5.5 0 0 1 .5.5" />
+            <path d="M5.25 5h1.5v7.5h-1.5z" />
+            <path
+              d="M6.75 5H13a.5.5 0 0 1 .5.5V12a.5.5 0 0 1-.5.5H6.75zm-1.5 0v7.5H3a.5.5 0 0 1-.5-.5V5.5A.5.5 0 0 1 3 5z"
+              opacity=".2"
+            />
+          </g>
         </g>
       </symbol>
     </defs>
