@@ -71,7 +71,7 @@ function AccessibilityLinks({ isArticlePage }) {
   )
 }
 
-function Desktop({ pathname }) {
+function Desktop({ pathname, categories }) {
   return (
     <nav
       className={cn(
@@ -83,9 +83,9 @@ function Desktop({ pathname }) {
       id="nav"
       suppressHydrationWarning
     >
-      <ul className="flex justify-between md:gap-8 2xl:py-0.5 items-center">
+      <ul className="flex justify-between md:gap-6 lg:gap-8 2xl:py-0.5 items-center">
         {navigation.map((link) => {
-          const isLibrary = link.title === 'Library'
+          const isLibrary = link.title === 'Blog'
 
           if (isLibrary) {
             return (
@@ -102,7 +102,7 @@ function Desktop({ pathname }) {
                     <Icon
                       icon={link.icon}
                       size={link.size}
-                      className="text-current"
+                      className="text-current max-lg:size-4"
                       variant="header"
                       aria-hidden="true"
                     />
@@ -143,13 +143,14 @@ function Desktop({ pathname }) {
                       />
                     </svg>
                     <Menu className="w-[412px] rounded-2xl shadow-picked bg-neutral-01-100/80 backdrop-blur-sm dark:bg-fern-1200 outline-none focus-visible:outline-2 focus-visible:outline-fern-900 dark:focus-visible:outline-fern-400 focus-visible:outline-offset-2">
-                      <MenuSection className="rounded-t-2xl flex flex-col p-4 bg-surface shadow-reduced dark:shadow-[0_1px_var(--color-fern-1000)]">
+                      {/* Two columns, for the categories under each section */}
+                      <MenuSection className="rounded-t-2xl grid grid-cols-2 p-4 pb-6 bg-surface shadow-reduced dark:shadow-[0_1px_var(--color-fern-1000)]">
                         {library.map((item, index) => (
                           <React.Fragment key={index}>
                             <MenuItem
                               key={item.href}
                               href={item.href}
-                              className="relative flex flex-col gap-1 p-4 data-[focused]:bg-neutral-01-50 dark:data-[focused]:bg-fern-1100 transition duration-200 ease-out rounded-sm outline-none cursor-pointer focus-visible:z-10"
+                              className="col-span-2 relative flex flex-col gap-1 p-4 data-[focused]:bg-neutral-01-50 dark:data-[focused]:bg-fern-1100 transition duration-200 ease-out rounded-sm outline-none cursor-pointer focus-visible:z-10"
                             >
                               <span className="flex items-center gap-2">
                                 <Icon
@@ -167,8 +168,30 @@ function Desktop({ pathname }) {
                                 {item.description}
                               </span>
                             </MenuItem>
+                            {categories
+                              .filter(
+                                (category) =>
+                                  `/category/${category.parent}` === item.href
+                              )
+                              .map((category) => (
+                                <MenuItem
+                                  key={category.slug}
+                                  id={category.slug}
+                                  href={category.slug}
+                                  textValue={category.title}
+                                  className="flex items-center gap-2 px-4 py-2 rounded-sm font-ui lowercase text-base leading-none text-ui-body data-[focused]:text-heading data-[focused]:bg-neutral-01-50 dark:data-[focused]:bg-fern-1100 transition duration-200 ease-out outline-none cursor-pointer"
+                                >
+                                  <Icon
+                                    icon={category.icon}
+                                    size={16}
+                                    variant="header"
+                                    aria-hidden="true"
+                                  />
+                                  {category.title}
+                                </MenuItem>
+                              ))}
                             {index < library.length - 1 && (
-                              <Separator className="border-b border-neutral-01-50 dark:border-fern-1100" />
+                              <Separator className="col-span-2 mt-2 border-b border-neutral-01-50 dark:border-fern-1100" />
                             )}
                           </React.Fragment>
                         ))}
@@ -205,7 +228,7 @@ function Desktop({ pathname }) {
                 <Icon
                   icon={link.icon}
                   size={link.size}
-                  className="text-current"
+                  className="text-current max-lg:size-4"
                   variant="header"
                   aria-hidden="true"
                 />
@@ -214,16 +237,6 @@ function Desktop({ pathname }) {
             </li>
           )
         })}
-        <li aria-hidden className="w-0.5 h-7 bg-border-medium max-lg:-mx-4" />
-        <li>
-          <Search
-            variant="desktop"
-            className={cn(
-              'flex items-center gap-2 text-base font-ui lowercase leading-none relative',
-              'lg:text-xl/none lg:py-1 xl:py-0.5'
-            )}
-          />
-        </li>
       </ul>
     </nav>
   )
@@ -232,7 +245,8 @@ function Desktop({ pathname }) {
 function Tabbar({ pathname }) {
   const tab = cn(
     'flex items-center gap-1 text-base font-ui lowercase leading-none relative',
-    'max-lg:text-[12px] max-lg:font-sans max-lg:font-medium max-lg:flex-col max-lg:flex-1 max-lg:justify-center max-lg:py-3',
+    // Icons only, so the padding keeps each tap target 48px wide
+    'max-lg:flex-1 max-lg:justify-center max-lg:px-3 max-lg:py-4',
     styles.link,
     styles.start
   )
@@ -245,7 +259,7 @@ function Tabbar({ pathname }) {
         // Mobile positioning
         'max-lg:fixed max-lg:left-1/2 max-lg:-translate-x-1/2 max-lg:z-100 isolate',
         // Mobile spacing: six items have to fit a 360px screen
-        'max-lg:px-6 max-lg:gap-6',
+        'max-lg:px-2 max-lg:gap-6',
         // Mobile appearance
         'max-lg:rounded-full max-lg:shadow-placed',
         // Mobile background
@@ -259,7 +273,7 @@ function Tabbar({ pathname }) {
       id="tabbar"
       suppressHydrationWarning
     >
-      <ul className="flex justify-between max-lg:gap-4">
+      <ul className="flex justify-between max-lg:gap-1">
         {tabbar.map((link) => {
           const isActive = isActiveLink(pathname, link.href)
           return (
@@ -280,7 +294,7 @@ function Tabbar({ pathname }) {
                   variant="header"
                   aria-hidden="true"
                 />
-                {link.title}
+                <span className="sr-only">{link.title}</span>
               </Link>
             </li>
           )
@@ -299,7 +313,7 @@ function Tabbar({ pathname }) {
   )
 }
 
-export default function Header() {
+export default function Header({ categories }) {
   const pathname = usePathname()
   const isArticlePage = pathname.startsWith('/blog/') && pathname !== '/blog'
 
@@ -312,11 +326,13 @@ export default function Header() {
       >
         <div
           className={cn(
-            'col-container md:col-content lg:col-page flex items-center align-center justify-between gap-8 text-emphasis'
+            'col-container md:col-content lg:col-page flex items-center align-center justify-between gap-8 text-emphasis',
+            // Equal sides keep the nav on the page’s centre line
+            'md:grid md:grid-cols-[1fr_auto_1fr]'
           )}
         >
           {/* span so that focus indicator isn't weird with the spacing applied here */}
-          <span className="flex py-4 sm:px-4 sm:-mx-4 lg:py-6.5 xl:px-8 xl:-mx-8 2xl:py-5.5 rounded-full relative">
+          <span className="flex justify-self-start py-4 sm:px-4 sm:-mx-4 lg:py-6.5 xl:px-8 xl:-mx-8 2xl:py-5.5 rounded-full relative">
             <span
               className="absolute col-container lg:col-content h-[4px] top-1/2
             -translate-y-1/2 right-0 left-0 bg-[url(/images/texture.png)] dark:bg-[url(/images/texture-dark.png)] bg-size-[172px_auto] bg-blend-multiply dark:bg-blend-color-dodge bg-canvas z-[-1]"
@@ -339,7 +355,17 @@ export default function Header() {
               />
             </Link>
           </span>
-          <Desktop pathname={pathname} />
+          <Desktop pathname={pathname} categories={categories} />
+          {/* span so the frame line stops short of search, as it does for the logo and nav */}
+          <span className="justify-self-end max-md:hidden sm:px-4 sm:-mx-4 xl:px-8 xl:-mx-8 bg-[url(/images/texture.png)] dark:bg-[url(/images/texture-dark.png)] bg-size-[172px_auto] bg-blend-multiply dark:bg-blend-color-dodge bg-canvas">
+            <Search
+              variant="desktop"
+              className={cn(
+                'flex items-center gap-2 text-base font-ui lowercase leading-none relative',
+                'lg:text-xl/none lg:py-1 xl:py-0.5'
+              )}
+            />
+          </span>
           <Tabbar pathname={pathname} />
           <Navigation />
         </div>
