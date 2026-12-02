@@ -1,7 +1,8 @@
 // Desktop nav (header)
 export const navigation = [
-  { href: '#', title: 'Library', icon: 'book', size: 24 },
+  { href: '#', title: 'Blog', icon: 'book', size: 24 },
   { href: '/notes', title: 'Notes', icon: 'notepad', size: 24 },
+  { href: '/collections', title: 'Collections', icon: 'collections', size: 24 },
   { href: '/about', title: 'About', icon: 'person', size: 24 },
 ]
 
@@ -18,18 +19,6 @@ export const library = [
     title: 'Code',
     description: 'Building interfaces with HTML, CSS & JavaScript',
     icon: 'code',
-  },
-  {
-    href: '/collections',
-    title: 'Collections',
-    description: 'A growing collection of links, articles and tools',
-    icon: 'collections',
-  },
-  {
-    href: '/uses',
-    title: 'Uses',
-    description: 'Everything I use on a daily basis on my computer',
-    icon: 'settings',
   },
 ]
 
