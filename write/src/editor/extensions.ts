@@ -79,7 +79,6 @@ const theme = EditorView.theme({
   '.cm-line': { padding: '0', paddingTop: 'var(--cm-space, 0)' },
   // The blank line between two blocks, which takes no room of its own
   '.cm-blank': { lineHeight: '0' },
-  '.cm-indent': { textIndent: '2rem' },
   '.cm-heading-2': {
     fontFamily: 'var(--typeface-display)',
     fontSize: '1.3em',

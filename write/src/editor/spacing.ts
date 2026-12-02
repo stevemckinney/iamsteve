@@ -104,13 +104,12 @@ export function spaceBlocks(state: EditorState): Layout {
     const starts = block ? block.from === line.from : after
     if (previous !== undefined && (after || starts)) {
       const space = between(state, previous, block, after)
-      // Paragraphs after the first are indented, as on the site
-      const indent = starts && (!block || block.name === 'Paragraph')
-      const spec: { class?: string; attributes?: Record<string, string> } = {}
-      if (indent) spec.class = 'cm-indent'
-      if (space) spec.attributes = { style: `--cm-space: ${space}rem` }
-      if (indent || space)
-        decorations.push(Decoration.line(spec).range(line.from))
+      if (space)
+        decorations.push(
+          Decoration.line({
+            attributes: { style: `--cm-space: ${space}rem` },
+          }).range(line.from)
+        )
     }
     previous = block
   }

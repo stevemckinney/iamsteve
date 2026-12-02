@@ -5,8 +5,8 @@ import { spaceBlocks, spacing } from './spacing'
 
 const language = markdown({ base: markdownLanguage })
 
-// Each line as it sits: a gap, or its words with the room above it in rem,
-// and whether it’s indented. A blank line that isn’t a gap shows as ·
+// Each line as it sits: a gap, or its words with the room above it in rem.
+// A blank line that isn’t a gap shows as ·
 function lay(text: string) {
   const state = EditorState.create({ doc: text, extensions: [language] })
   const { decorations, atoms } = spaceBlocks(state)
@@ -14,11 +14,7 @@ function lay(text: string) {
   decorations.between(0, state.doc.length, (from, _to, deco) => {
     const { class: name, attributes } = deco.spec
     const space = attributes?.style.match(/--cm-space: ([\d.]+)rem/)?.[1]
-    const indent = name === 'cm-indent' && 'indent'
-    marks.set(
-      from,
-      name === 'cm-blank' ? 'gap' : [space, indent].filter(Boolean).join(', ')
-    )
+    marks.set(from, name === 'cm-blank' ? 'gap' : space ?? '')
   })
   const lines: string[] = []
   for (let n = 1; n <= state.doc.lines; n++) {
@@ -40,13 +36,7 @@ function lay(text: string) {
 describe('spacing', () => {
   it('sets paragraphs apart as the site does, over blank lines that take no room', () => {
     expect(lay('One\n\nTwo\n\nThree')).toEqual({
-      lines: [
-        'One',
-        '(gap)',
-        'Two (0.5, indent)',
-        '(gap)',
-        'Three (0.5, indent)',
-      ],
+      lines: ['One', '(gap)', 'Two (0.5)', '(gap)', 'Three (0.5)'],
       skips: [
         [3, 5],
         [8, 10],
@@ -61,18 +51,18 @@ describe('spacing', () => {
     ).toEqual([
       '## One',
       '(gap)',
-      'Text (0.5, indent)',
+      'Text (0.5)',
       '(gap)',
       '- a (0.5)',
       '- b',
       '(gap)',
-      'More (0.75, indent)',
+      'More (0.75)',
       '(gap)',
       '### Two (1.25)',
       '(gap)',
       '> Said (1)',
       '(gap)',
-      'End (1, indent)',
+      'End (1)',
     ])
   })
 
@@ -86,19 +76,19 @@ describe('spacing', () => {
       'b',
       '```',
       '(gap)',
-      'Two (2, indent)',
+      'Two (2)',
     ])
   })
 
   it('keeps a blank line between gaps as a paragraph to write in', () => {
     expect(lay('One\n\n\n\nTwo')).toEqual({
-      lines: ['One', '(gap)', '· (0.5, indent)', '(gap)', 'Two (0.5, indent)'],
+      lines: ['One', '(gap)', '· (0.5)', '(gap)', 'Two (0.5)'],
       skips: [
         [3, 5],
         [5, 7],
       ],
     })
-    expect(lay('One\n\n').lines).toEqual(['One', '(gap)', '· (0.5, indent)'])
+    expect(lay('One\n\n').lines).toEqual(['One', '(gap)', '· (0.5)'])
     // A line break, as Shift-Return leaves
     expect(lay('One\n').lines).toEqual(['One', '·'])
   })
@@ -113,7 +103,7 @@ describe('spacing', () => {
       '<Image src="a" />',
       '</Figure>',
       '(gap)',
-      'Two (1, indent)',
+      'Two (1)',
     ])
     expect(
       lay(
@@ -130,7 +120,7 @@ describe('spacing', () => {
       '(gap)',
       '</CodeFigure>',
       '(gap)',
-      'Two (2, indent)',
+      'Two (2)',
     ])
   })
 
