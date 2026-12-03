@@ -15,4 +15,6 @@ It’s a matter of applying a skill and AI will go ahead and polish that animati
 
 It’s something I’m questioning at the moment, whilst AI trivialises a lot of what we build and make, how do we keep pushing for better or more unique experiences or visual design? There are difficult things to replicate with AI _still_, but it’s up to you to challenge yourself creatively.
 
-All this to say, I feel there’s going to be another shift in design that might resemble the removal of what AI makes easy. Maybe restraint will be the counter-movement to AI ‘tells’. Kind of like the brutalist movement on the web a decade or so ago.
+All this to say, I feel there’s going to be another shift in design that might resemble the removal of what AI makes easy. Maybe restraint will be the counter-movement to AI ‘tells’. 
+
+Kind of like the brutalist movement on the web a decade or so ago.
