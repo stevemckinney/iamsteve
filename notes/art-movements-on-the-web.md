@@ -18,4 +18,6 @@ Rauno responds well I feel, as the core idea is now everything is easy to create
 
 I’ve been reviewing a lot of portfolios for a role and it’s very easy to see where AI has purely dictated the outcome. Or the “Emil” style portfolio with layers on top of it to make it their own, but the part that makes it their own has the flaws.
 
-All this to say, I feel there’s going to be another shift in design that might resemble the removal of what AI makes easy. Maybe restraint will be the
+All this to say, I feel there’s going to be another shift in design that might resemble the removal of what AI makes easy. Maybe restraint will be the counter-movement to AI tells. 
+
+It’s something I’m struggling with at the moment the design identity, whilst in this AI world. There’s difficult things to replicate with AI currently.
