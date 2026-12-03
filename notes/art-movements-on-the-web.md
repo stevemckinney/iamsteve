@@ -6,7 +6,7 @@ status: draft
 
 [Rauno Freiberg](https://x.com/raunofreiberg/status/2125641835003654572?a=H8g-M5NlF79W5BMed-4&s=20) posted recently on X which got some pushback in the responses regarding the design of the website itself. Irrespective of the design the ‘back to basics’ idea hits on something.
 
-In one of [Rauno’s responses](https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20): the design details that stood out as ‘craft’ are so easy to achieve, what’s the point? 
+In one of [Rauno’s responses](https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20) it questions the design details that stood out as ‘craft’ are so easy to achieve, what’s the point? 
 
 > Many of the extravagant interaction / animation details nowadays aren't worth building because there is no tangible effort involved.
 > cite: https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20
