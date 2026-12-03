@@ -13,8 +13,7 @@ In one of Rauno’s responses, the core idea is: the design details that stood o
 > Many of the extravagant interaction / animation details nowadays aren't worth building because there is no tangible effort involved.
 > cite: https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20
 
-
-I’ve been reviewing a lot of portfolios for a role and it’s very easy to see where AI has purely dictated the outcome. Or the “Emil” style portfolio with layers on top of it to make it their own, but the part that makes it their own has the flaws.
+It’s a matter of applying a skill now in some cases and AI will go ahead and polish that animation with 
 
 All this to say, I feel there’s going to be another shift in design that might resemble the removal of what AI makes easy. Maybe restraint will be the counter-movement to AI tells. 
 
