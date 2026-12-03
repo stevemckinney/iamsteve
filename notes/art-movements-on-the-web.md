@@ -17,3 +17,5 @@ Rauno responds well I feel, as the core idea is now everything is easy to create
 > Many of the extravagant interaction / animation details nowadays aren't worth building because there is no tangible effort involved.
 
 I’ve been reviewing a lot of portfolios for a role and it’s very easy to see where AI has purely dictated the outcome. Or the “Emil” style portfolio with layers on top of it to make it their own, but the part that makes it their own has the flaws.
+
+All this to say,
