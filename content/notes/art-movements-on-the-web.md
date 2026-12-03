@@ -9,7 +9,6 @@ status: published
 In one of [Rauno’s responses](https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20) it questions whether the design details that stand out as ‘craft’ at this present moment are a worthwhile pursuit now.
 
 > Many of the extravagant interaction / animation details nowadays aren’t worth building because there is no tangible effort involved.
-> cite: https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20
 
 It’s a matter of applying a skill and AI will go ahead and polish that animation to feel right for you. It has raised the bar in this sense. I imagine these will become the defaults for models over time.
 
