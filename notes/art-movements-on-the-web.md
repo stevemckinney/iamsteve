@@ -8,7 +8,7 @@ Rauno Freiberg posted recently which got a fair bit of attention and interesting
 
 https://x.com/raunofreiberg/status/2125641835003654572?a=H8g-M5NlF79W5BMed-4&s=20
 
-Irrespective of the criticism towards the design of the website itself; back to basics h.
+Irrespective of the criticism towards the design of the website itself; back to basics hits on something.
 
 Rauno responds well I feel, as the core idea is now everything is easy to create with the details we find. What’s the point?
 
