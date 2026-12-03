@@ -18,4 +18,4 @@ Rauno responds well I feel, as the core idea is now everything is easy to create
 
 I’ve been reviewing a lot of portfolios for a role and it’s very easy to see where AI has purely dictated the outcome. Or the “Emil” style portfolio with layers on top of it to make it their own, but the part that makes it their own has the flaws.
 
-All this to say,
+All this to say, I feel there’s going to be another shift in design that might resemble
