@@ -119,6 +119,32 @@ function togglePrefix(prefix: string, pattern: RegExp): Command {
 export const toggleList = togglePrefix('- ', /^\s*(?:[-*+]|\d+[.)])\s+/)
 export const toggleQuote = togglePrefix('> ', /^>\s?/)
 
+// A citation for the quote the cursor’s in: a last line starting with an em
+// dash, which the site shows as the quote’s caption. Outside a quote, the line
+// becomes one first, and a quote with a citation already goes to it
+export const addCitation: Command = (view) => {
+  const quoted = (text: string) => text.startsWith('>')
+  const { head } = view.state.selection.main
+  if (!quoted(view.state.doc.lineAt(head).text)) toggleQuote(view)
+  const { doc } = view.state
+  let line = doc.lineAt(view.state.selection.main.head)
+  while (line.number < doc.lines && quoted(doc.line(line.number + 1).text)) {
+    line = doc.line(line.number + 1)
+  }
+  if (/^>\s?—/.test(line.text)) {
+    view.dispatch({ selection: { anchor: line.to }, scrollIntoView: true })
+    return true
+  }
+  const insert = /^>\s*$/.test(line.text) ? '\n> — ' : '\n>\n> — '
+  view.dispatch({
+    changes: { from: line.to, insert },
+    selection: { anchor: line.to + insert.length },
+    scrollIntoView: true,
+    userEvent: 'input.format',
+  })
+  return true
+}
+
 // Code in a line, or a fenced block when the selection runs over lines or
 // the line is empty
 export const toggleCode: Command = (view) => {

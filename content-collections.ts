@@ -22,6 +22,7 @@ import {
 import rehypeHeadingLinks from './lib/rehype-heading-links'
 import remarkCodeTitles from './lib/remark-code-title'
 import remarkChat from './lib/remark-chat'
+import remarkQuoteCitation from './lib/remark-quote-citation'
 import { compileMdxForRssWithMarked } from './lib/compile-mdx-for-rss.js'
 import {
   postSchema,
@@ -33,7 +34,13 @@ import GithubSlugger from 'github-slugger'
 import siteMetadata from './content/metadata'
 
 const mdxOptions = {
-  remarkPlugins: [remarkGfm, remarkCodeTitles, smartypants, remarkChat],
+  remarkPlugins: [
+    remarkGfm,
+    remarkCodeTitles,
+    smartypants,
+    remarkQuoteCitation,
+    remarkChat,
+  ],
   rehypePlugins: [
     rehypeSlug,
     rehypeHeadingLinks,

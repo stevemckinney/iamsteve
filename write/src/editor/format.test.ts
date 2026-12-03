@@ -8,14 +8,15 @@ import {
 import type { EditorView } from '@codemirror/view'
 import { describe, expect, it } from 'vitest'
 import {
+  addCitation,
   codeBlock,
   codeLanguage,
-  indent,
-  outdent,
-  setHeading,
   endBlock,
+  indent,
   insertLink,
   insertParagraph,
+  outdent,
+  setHeading,
   toggleBold,
   toggleItalic,
   toggleList,
@@ -188,5 +189,21 @@ describe('format', () => {
     codeBlock('php')(view)
     expect(show()).toBe('```php\nlet a|\n```')
     expect(codeLanguage(editor('Text|').view.state)).toBeNull()
+  })
+
+  it('cites a quote on a last line of its own', () => {
+    const one = editor('> Less |is more.\n\nAfter')
+    addCitation(one.view)
+    expect(one.show()).toBe('> Less is more.\n>\n> — |\n\nAfter')
+
+    // Outside a quote, the line becomes one first
+    const two = editor('Less is |more.')
+    addCitation(two.view)
+    expect(two.show()).toBe('> Less is more.\n>\n> — |')
+
+    // With a citation already, it goes there
+    const three = editor('> Less |is more.\n>\n> — Jakub\n\nAfter')
+    addCitation(three.view)
+    expect(three.show()).toBe('> Less is more.\n>\n> — Jakub|\n\nAfter')
   })
 })
