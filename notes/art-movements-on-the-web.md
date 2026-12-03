@@ -8,6 +8,8 @@ Rauno Freiberg posted recently which got a fair bit of attention and interesting
 
 https://x.com/raunofreiberg/status/2125641835003654572?a=H8g-M5NlF79W5BMed-4&s=20
 
+A particular 
+
 > Many of the extravagant interaction / animation details nowadays aren't worth building because there is no tangible effort involved.
 > cite: https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20
 
