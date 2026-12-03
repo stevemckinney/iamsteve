@@ -11,7 +11,7 @@ In one of [Rauno’s responses](https://x.com/raunofreiberg/status/2125706145042
 > Many of the extravagant interaction / animation details nowadays aren't worth building because there is no tangible effort involved.
 > cite: https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20
 
-It’s a matter of applying a skill and AI will go ahead and polish that animation to feel right for you. It has raised the bar in this sense, these are the what will become a lot of the defaults.
+It’s a matter of applying a skill and AI will go ahead and polish that animation to feel right for you. It has raised the bar in this sense. I imagine these will become the defaults for models over time.
 
 It’s something I’m questioning at the moment, whilst AI trivialises a lot of what we build and make how do we keep pushing for better? There’s difficult things to replicate with AI currently, but creativity and uniqueness are yours. You have to keep challenging yourself. 
 
