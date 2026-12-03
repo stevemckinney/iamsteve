@@ -12,7 +12,8 @@ export interface Option {
 export interface PropSpec {
   name: string
   label: string
-  type: 'text' | 'choice' | 'icon'
+  // A tweet’s address fills in the rest of the form from X
+  type: 'text' | 'choice' | 'icon' | 'tweet'
   options?: (Value | Option)[]
   default?: Value
 }
@@ -24,6 +25,7 @@ export interface ComponentSpec {
   props: PropSpec[]
   content?:
     | { type: 'code' }
+    | { type: 'text'; label: string }
     | { type: 'list'; name: string; label: string; props: PropSpec[] }
 }
 
@@ -33,6 +35,8 @@ export interface Values {
   items?: { props: Record<string, Value>; text: string }[]
   // Code’s language comes from the fence, and what’s in it here
   code?: string
+  // Markdown between the tags, such as a tweet’s words
+  text?: string
 }
 
 export interface Found {
@@ -71,6 +75,7 @@ export function defaults(spec: ComponentSpec): Values {
         ? [{ props: props(spec.content.props), text: '' }]
         : undefined,
     code: spec.content?.type === 'code' ? '' : undefined,
+    text: spec.content?.type === 'text' ? '' : undefined,
   }
 }
 
@@ -106,6 +111,9 @@ export function writeComponent(spec: ComponentSpec, values: Values) {
     const language = String(values.props.language ?? '')
     const code = (values.code ?? '').replace(/\s+$/, '')
     return `${open}>\n\n\`\`\`${language}\n${code}\n\`\`\`\n\n</${spec.name}>`
+  }
+  if (content.type === 'text') {
+    return `${open}>\n\n${(values.text ?? '').trim()}\n\n</${spec.name}>`
   }
   const items = (values.items ?? [])
     .filter((item) => item.text.trim())
@@ -151,6 +159,7 @@ function readValues(
     if (fence?.[1] && !values.props.language)
       values.props.language = fence[1].trim()
   }
+  if (content?.type === 'text') values.text = inner.trim()
   if (content?.type === 'list') {
     const item = new RegExp(`<${content.name}(?=[\\s/>])`, 'g')
     values.items = []

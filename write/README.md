@@ -25,6 +25,7 @@ The address comes from the title, by the rule `scripts/process-notes.js` uses, a
 - A link pasted over words links them. ⌘B, ⌘I and ⌘K on a keyboard.
 - The bar sits on the keyboard on a phone and floats at the foot of the window on a computer.
 - The + in the bar inserts one of the site’s components, with a form for its props. With the cursor in one, the bar offers to edit it in the same form. The components and their props are listed in `components/mdx-props.js`, beside the site’s own MDX components, so a new one goes in both.
+- A tweet goes in from its address. The Worker asks X for its words, author and date once, as it goes in, and the site shows it as a card with nothing loaded from X when the note’s read. The words can be changed, or written in by hand if X won’t say.
 
 ## Running it
 

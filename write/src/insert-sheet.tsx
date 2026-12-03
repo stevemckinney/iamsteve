@@ -11,7 +11,9 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from '@parchment/loupe/ui'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { tweetAddress, type Tweet } from '../shared/tweet'
+import { api, type ApiError } from './api'
 import {
   defaults,
   options,
@@ -113,15 +115,47 @@ function Sheet({
     >
       <DialogHeading>{spec.label}</DialogHeading>
       <div className="mt-4 flex flex-col gap-4">
-        {spec.props.map((prop) => (
-          <Field
-            key={prop.name}
-            prop={prop}
-            value={values.props[prop.name]}
-            onChange={(value) => setProp(prop.name, value)}
-            size={String(values.props.size ?? 24)}
+        {spec.props.map((prop) =>
+          prop.type === 'tweet' ? (
+            <TweetField
+              key={prop.name}
+              label={prop.label}
+              value={String(values.props[prop.name] ?? '')}
+              onChange={(value) => setProp(prop.name, value)}
+              onFound={(tweet) =>
+                setValues((current) => ({
+                  ...current,
+                  props: {
+                    ...current.props,
+                    [prop.name]: tweet.url,
+                    author: tweet.author,
+                    handle: tweet.handle,
+                    date: tweet.date,
+                  },
+                  text: tweet.text,
+                }))
+              }
+            />
+          ) : (
+            <Field
+              key={prop.name}
+              prop={prop}
+              value={values.props[prop.name]}
+              onChange={(value) => setProp(prop.name, value)}
+              size={String(values.props.size ?? 24)}
+            />
+          )
+        )}
+
+        {content?.type === 'text' && (
+          <TextField
+            label={content.label}
+            isMultiline
+            rows={4}
+            value={values.text ?? ''}
+            onChange={(text) => setValues({ ...values, text })}
           />
-        ))}
+        )}
 
         {content?.type === 'code' && (
           <TextField
@@ -240,6 +274,60 @@ function Field({
       label={prop.label}
       value={String(value ?? '')}
       onChange={onChange}
+    />
+  )
+}
+
+// A tweet’s address. Pasted in, the Worker gets the tweet from X and fills in
+// the rest, which can still be changed, or written by hand if X won’t say
+function TweetField({
+  label,
+  value,
+  onChange,
+  onFound,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  onFound: (tweet: Tweet) => void
+}) {
+  const [finding, setFinding] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const latest = useRef(value)
+
+  // Once typing stops, and only for the address that’s still there
+  function find(address: string) {
+    window.clearTimeout(timer.current)
+    setProblem(null)
+    if (!tweetAddress.test(address)) return setFinding(false)
+    timer.current = window.setTimeout(async () => {
+      setFinding(true)
+      try {
+        const tweet = await api.tweet(address)
+        if (latest.current.trim() === address) onFound(tweet)
+      } catch (error) {
+        if (latest.current.trim() === address)
+          setProblem((error as ApiError).message)
+      } finally {
+        if (latest.current.trim() === address) setFinding(false)
+      }
+    }, 400)
+  }
+
+  return (
+    <TextField
+      label={label}
+      type="url"
+      value={value}
+      onChange={(next) => {
+        latest.current = next
+        onChange(next)
+        find(next.trim())
+      }}
+      description={finding ? 'Getting it from X' : undefined}
+      isInvalid={problem !== null}
+      errorMessage={problem ?? undefined}
     />
   )
 }

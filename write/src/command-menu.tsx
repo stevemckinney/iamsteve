@@ -4,6 +4,7 @@ import {
   ChevronLeftForwardslashChevronRight,
   Command,
   Component,
+  Megaphone,
   Plus,
   Star,
 } from '@parchment/loupe/icons'
@@ -316,6 +317,7 @@ const glyphs: Record<string, ReactNode> = {
   Icon: <Star />,
   Chat: <BubbleLeft />,
   CodeFigure: <ChevronLeftForwardslashChevronRight />,
+  Tweet: <Megaphone />,
 }
 
 const specFor = (key: string) =>

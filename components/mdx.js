@@ -2,6 +2,7 @@ import Image from '@/components/image'
 import Icon from '@/components/icon'
 import { Chat, ChatMessage } from '@/components/chat'
 import CodeFigure from '@/components/code/figure'
+import Tweet from '@/components/tweet'
 
 export const components = {
   Image,
@@ -9,6 +10,7 @@ export const components = {
   Chat,
   ChatMessage,
   CodeFigure,
+  Tweet,
   a: (props) => (
     <a
       className="text-link underline [text-underline-offset:12.5%] [text-decoration-thickness:1.5px] [text-decoration-color:color-mix(in_oklch,currentcolor,transparent_60%)] hover:text-link-hover hover:no-underline has-[svg]:inline-flex has-[svg]:gap-0 has-[svg]:items-center has-[svg]:align-middle transition duration-200 ease-out"

@@ -11,6 +11,7 @@ import {
   updateNote,
 } from './notes'
 import type { Proofreader } from './proofread'
+import { findTweet } from './tweet'
 
 // Only these files, so nothing the app sends can reach the rest of the repo
 const draftPath = z.string().regex(/^notes\/[^/\\]+\.md$/)
@@ -60,6 +61,8 @@ export async function handle(
     switch (`${request.method} ${url.pathname}`) {
       case 'GET /api/notes':
         return json(await listNotes(gh))
+      case 'GET /api/tweet':
+        return json(await findTweet(url.searchParams.get('url') ?? ''))
       case 'PUT /api/drafts':
         return json(await saveDraft(gh, await read(request, draftInput)))
       case 'DELETE /api/drafts':
