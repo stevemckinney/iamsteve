@@ -7,6 +7,7 @@ The writing app for iamsteve.me’s notes, at `write.iamsteve.me`. It runs on Cl
 - A draft is `notes/<name>.md` on the `drafts` branch, the same file iA Writer opens, so a note can start in either and finish in the other. The app saves it a few seconds after typing stops, and when it goes to the background.
 - What’s typed is kept on the device as well, so a lapsed sign-in or a dropped signal never loses any of it.
 - It works without a signal once it’s been opened with one, with the notes it last loaded. What you write offline, new notes included, goes to GitHub when the connection comes back, and a note that changed on another device meanwhile asks which version to keep. Publishing waits for a connection. The service worker takes pages from the network first, so Access can still ask you to sign in.
+- Before publishing, Claude can proofread the note in British English. Each suggestion can be fixed, ignored, or asked about in your own words, and Claude answers under it and redraws the change, which Fix then takes.
 - Publish, at the top of a draft, does what `/publish` does once you’ve confirmed: a branch off main with `content/notes/<slug>.md`, a pull request, a squash merge, and the draft off the drafts branch. Then it watches Vercel’s deploy until the note is live, and the button becomes a Live badge that opens it on the site.
 - If the connection drops part way through publishing, the Worker carries on to the end, and publishing again finds it done rather than refusing. Its branches are under `write/`, so one left by a try that stopped is cleared on the next.
 - Unpublish, in the ⋯ menu of a live note, takes it back to the drafts branch through a pull request the same way.
@@ -46,7 +47,7 @@ Once, in this order, so the address is never open:
 3. In Zero Trust, add a self-hosted Access application for `write.iamsteve.me`, with a policy that allows only your GitHub account. A month’s session means signing in about once a month.
 4. Put the team’s address and the application’s audience tag in `ACCESS_TEAM` and `ACCESS_AUD` in `wrangler.jsonc`. Neither is secret.
 5. Create a fine-grained GitHub token for `stevemckinney/iamsteve` only: Contents and Pull requests to read and write, and Deployments to read.
-6. Deploy with `pnpm run deploy`, after `pnpm exec wrangler login` the first time. Then store the token with `pnpm exec wrangler secret put GITHUB_TOKEN`, and the email address on your GitHub account with `pnpm exec wrangler secret put ACCESS_EMAIL`. The Worker answers that address alone, and as a secret it stays out of this public repository.
+6. Deploy with `pnpm run deploy`, after `pnpm exec wrangler login` the first time. Then store the token with `pnpm exec wrangler secret put GITHUB_TOKEN`, and the email address on your GitHub account with `pnpm exec wrangler secret put ACCESS_EMAIL`. The Worker answers that address alone, and as a secret it stays out of this public repository. Proofreading needs an Anthropic API key, stored with `pnpm exec wrangler secret put ANTHROPIC_API_KEY`.
 
 On the iPhone, open the address in Safari and add it to the Home Screen. The site’s typefaces come from its Adobe Fonts kit, which needs `write.iamsteve.me` in its web project’s domains; until then the app uses the system’s.
 

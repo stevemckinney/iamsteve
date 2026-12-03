@@ -78,3 +78,18 @@ export interface Suggestion {
   replacement: string
   reason: string
 }
+
+// The writer’s question about a suggestion, with the note it’s in and what
+// was asked about it before
+export interface Question extends Proofread {
+  suggestion: Suggestion
+  thread: { question: string; answer: string }[]
+  question: string
+}
+
+// Claude’s answer, and the change again as it would now make it, for the same
+// original text. The original itself when it should stay as written
+export interface Answer {
+  answer: string
+  replacement: string
+}

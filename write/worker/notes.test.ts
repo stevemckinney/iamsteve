@@ -8,6 +8,8 @@ import { createClient } from './github'
 import { FakeRepo, fakeFetch } from './fake'
 import { handle } from './handle'
 import { HttpError } from './http'
+import type { Proofreader } from './proofread'
+import type { Question } from '../shared/types'
 import {
   deleteDraft,
   findDeploy,
@@ -341,6 +343,48 @@ describe('api', () => {
       gh
     )
     expect(response.status).toBe(403)
+  })
+
+  it('passes a question about a suggestion to Claude', async () => {
+    const { gh } = setup()
+    const asked: Question[] = []
+    const proofreader: Proofreader = {
+      read: async () => [],
+      ask: async (input) => {
+        asked.push(input)
+        return { answer: 'They, then.', replacement: 'they note' }
+      },
+    }
+    const question = (text: string) =>
+      handle(
+        request('/api/proofread/ask', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: 'Craft',
+            body: 'Then it questions the details.',
+            suggestion: {
+              field: 'body',
+              kind: 'grammar',
+              original: 'it questions',
+              replacement: 'he notes',
+              reason: 'Garbled sentence structure',
+            },
+            thread: [],
+            question: text,
+          }),
+        }),
+        gh,
+        proofreader
+      )
+
+    const response = await question('Could it not assume gender?')
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({
+      answer: 'They, then.',
+      replacement: 'they note',
+    })
+    expect(asked[0].suggestion.replacement).toBe('he notes')
+    expect((await question('   ')).status).toBe(400)
   })
 
   it('answers a stale save with the current note', async () => {
