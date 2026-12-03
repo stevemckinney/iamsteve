@@ -42,10 +42,17 @@ const liveInput = z.object({
   message: z.string().max(200).optional(),
 })
 
+// What Claude proofreads: the note as it stands
+const note = z.object({
+  title: z.string().max(300),
+  summary: z.string().max(1000).nullable().optional(),
+  body: z.string().max(100_000),
+})
+
 export async function handle(
   request: Request,
   gh: GitHub,
-  proofread: Proofreader | null = null
+  proofreader: Proofreader | null = null
 ) {
   const url = new URL(request.url)
   try {
@@ -75,19 +82,37 @@ export async function handle(
         )
       case 'PUT /api/live':
         return json(await updateNote(gh, await read(request, liveInput)))
-      case 'POST /api/proofread': {
-        if (!proofread) {
+      case 'POST /api/proofread':
+      case 'POST /api/proofread/ask': {
+        if (!proofreader) {
           throw new HttpError(503, 'The ANTHROPIC_API_KEY secret isn’t set')
+        }
+        if (url.pathname === '/api/proofread') {
+          const input = await read(request, note)
+          return json({ suggestions: await proofreader.read(input) })
         }
         const input = await read(
           request,
-          z.object({
-            title: z.string().max(300),
-            summary: z.string().max(1000).nullable().optional(),
-            body: z.string().max(100_000),
+          note.extend({
+            suggestion: z.object({
+              field: z.enum(['title', 'summary', 'body']),
+              kind: z.enum(['spelling', 'grammar', 'punctuation', 'style']),
+              original: z.string().max(5000),
+              replacement: z.string().max(5000),
+              reason: z.string().max(300),
+            }),
+            thread: z
+              .array(
+                z.object({
+                  question: z.string().max(1000),
+                  answer: z.string().max(4000),
+                })
+              )
+              .max(10),
+            question: z.string().trim().min(1).max(1000),
           })
         )
-        return json({ suggestions: await proofread(input) })
+        return json(await proofreader.ask(input))
       }
     }
     const deploy = url.pathname.match(/^\/api\/deploys\/([0-9a-f]{40})$/)

@@ -1,10 +1,12 @@
 import type {
+  Answer,
   DeployState,
   Merge,
   Note,
   NoteInput,
   NoteList,
   Proofread,
+  Question,
   Suggestion,
 } from '../shared/types'
 
@@ -84,6 +86,7 @@ export const api = {
     queue(() => call<Published>('PUT', '/live', input)),
   proofread: (input: Proofread) =>
     call<{ suggestions: Suggestion[] }>('POST', '/proofread', input),
+  ask: (input: Question) => call<Answer>('POST', '/proofread/ask', input),
   deploy: (sha: string) =>
     call<{ state: DeployState; url?: string }>('GET', `/deploys/${sha}`),
 }

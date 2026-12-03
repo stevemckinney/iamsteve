@@ -8,8 +8,8 @@ import {
 import { Alert, Button, Link } from '@parchment/loupe/ui'
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { diffWords } from 'diff'
-import { Input, TextField } from 'react-aria-components'
-import type { Note, Suggestion } from '../../shared/types'
+import { Input, TextArea, TextField } from 'react-aria-components'
+import type { Note, Proofread, Question, Suggestion } from '../../shared/types'
 import { Address } from '../address'
 import { api, type ApiError } from '../api'
 import { compare, summarise, type Block } from '../changes'
@@ -319,6 +319,20 @@ function Proofreading({
     }
   }
 
+  // Asked about, Claude makes the change again, for the same original text
+  function revise(item: Suggestion, replacement: string) {
+    setReading((current) =>
+      current.state === 'read'
+        ? {
+            ...current,
+            suggestions: current.suggestions.map((each) =>
+              each === item ? { ...item, replacement } : each
+            ),
+          }
+        : current
+    )
+  }
+
   // Gone once taken, left, or written over since
   const fields = { title, summary: summary ?? '', body }
   const open =
@@ -367,52 +381,14 @@ function Proofreading({
       {reading.state === 'read' &&
         (open.length ? (
           open.map((item) => (
-            <div
+            <Suggested
               key={`${item.field}${item.original}`}
-              className="flex flex-col gap-2 px-4 py-3"
-            >
-              <span className="text-label text-muted">
-                {item.reason}
-                {item.field !== 'body' &&
-                  `, in the ${item.field === 'title' ? 'title' : 'summary'}`}
-              </span>
-              <p className="text-body text-ink">
-                {diffWords(item.original, item.replacement).map((part, i) =>
-                  part.added ? (
-                    <ins key={i} className={`${word} bg-code-add no-underline`}>
-                      {part.value}
-                    </ins>
-                  ) : part.removed ? (
-                    <del
-                      key={i}
-                      className={`${word} bg-code-remove text-muted line-through me-1`}
-                    >
-                      {part.value}
-                    </del>
-                  ) : (
-                    <span key={i}>{part.value}</span>
-                  )
-                )}
-              </p>
-              <div className="flex justify-end gap-2">
-                <Button
-                  variant="secondary"
-                  size="small"
-                  shape="full"
-                  onPress={() => setLeft((current) => [...current, item])}
-                >
-                  Ignore
-                </Button>
-                <Button
-                  variant="primary"
-                  size="small"
-                  shape="full"
-                  onPress={() => onFix(item)}
-                >
-                  Fix
-                </Button>
-              </div>
-            </div>
+              item={item}
+              note={{ title, summary, body }}
+              onFix={() => onFix(item)}
+              onIgnore={() => setLeft((current) => [...current, item])}
+              onRevise={(replacement) => revise(item, replacement)}
+            />
           ))
         ) : (
           <div className="flex min-h-11 items-center gap-3 px-4 py-2.5 text-body">
@@ -421,6 +397,162 @@ function Proofreading({
           </div>
         ))}
     </Group>
+  )
+}
+
+// One of Claude’s suggestions, to take, leave or ask about. Asked, Claude
+// answers under it and makes the change again, which Fix then takes
+function Suggested({
+  item,
+  note,
+  onFix,
+  onIgnore,
+  onRevise,
+}: {
+  item: Suggestion
+  note: Proofread
+  onFix: () => void
+  onIgnore: () => void
+  onRevise: (replacement: string) => void
+}) {
+  const [thread, setThread] = useState<Question['thread']>([])
+  // The question being written, or null before Ask is pressed
+  const [question, setQuestion] = useState<string | null>(null)
+  const [asking, setAsking] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  const answer = thread.at(-1)?.answer
+
+  async function ask() {
+    const text = question?.trim()
+    if (!text || asking) return
+    setAsking(true)
+    setProblem(null)
+    try {
+      const reply = await api.ask({
+        ...note,
+        suggestion: item,
+        thread,
+        question: text,
+      })
+      setThread(
+        [...thread, { question: text, answer: reply.answer }].slice(-10)
+      )
+      setQuestion(null)
+      onRevise(reply.replacement)
+    } catch (error) {
+      setProblem((error as ApiError).message)
+    } finally {
+      setAsking(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2 px-4 py-3">
+      <span className="text-label text-muted">
+        {item.reason}
+        {item.field !== 'body' &&
+          `, in the ${item.field === 'title' ? 'title' : 'summary'}`}
+      </span>
+      <p className="text-body text-ink">
+        {diffWords(item.original, item.replacement).map((part, i) =>
+          part.added ? (
+            <ins key={i} className={`${word} bg-code-add no-underline`}>
+              {part.value}
+            </ins>
+          ) : part.removed ? (
+            <del
+              key={i}
+              className={`${word} bg-code-remove text-muted line-through me-1`}
+            >
+              {part.value}
+            </del>
+          ) : (
+            <span key={i}>{part.value}</span>
+          )
+        )}
+      </p>
+      {answer && <p className="text-body text-muted">{answer}</p>}
+      {question !== null && (
+        <TextField
+          aria-label="Ask Claude about this change"
+          value={question}
+          onChange={setQuestion}
+          isReadOnly={asking}
+          autoFocus
+          className="flex"
+        >
+          <TextArea
+            rows={3}
+            enterKeyHint="send"
+            placeholder="Ask about this change"
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.shiftKey) return
+              event.preventDefault()
+              void ask()
+            }}
+            className="w-full resize-none rounded-lg bg-ground px-3 py-2 text-[16px] text-ink outline-ink [field-sizing:content] placeholder:text-muted focus-visible:outline-2 read-only:text-muted"
+          />
+        </TextField>
+      )}
+      {problem && <p className="text-label text-danger">{problem}</p>}
+      {question !== null ? (
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="secondary"
+            size="small"
+            shape="full"
+            onPress={() => {
+              setQuestion(null)
+              setProblem(null)
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            size="small"
+            shape="full"
+            isPending={asking}
+            isDisabled={!question.trim()}
+            onPress={ask}
+          >
+            Ask
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-2">
+          <Button
+            variant="ghost"
+            size="small"
+            shape="full"
+            onPress={() => setQuestion('')}
+          >
+            Ask
+          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              size="small"
+              shape="full"
+              onPress={onIgnore}
+            >
+              Ignore
+            </Button>
+            {/* Claude can answer that it should stay as written */}
+            {item.replacement !== item.original && (
+              <Button
+                variant="primary"
+                size="small"
+                shape="full"
+                onPress={onFix}
+              >
+                Fix
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
 
