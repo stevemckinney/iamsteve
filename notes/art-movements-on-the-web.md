@@ -4,7 +4,7 @@ date: '2026-12-03T08:42:43.774Z'
 status: draft
 ---
 
-[Rauno Freiberg](https://x.com/raunofreiberg/status/2125641835003654572?a=H8g-M5NlF79W5BMed-4&s=20) posted recently on X which got some pushback in the comments, regarding the design of the website itself. Irrespective of the design the ‘back to basics’ idea hits on something.
+[Rauno Freiberg](https://x.com/raunofreiberg/status/2125641835003654572?a=H8g-M5NlF79W5BMed-4&s=20) posted recently on X which got some pushback in the responses regarding the design of the website itself. Irrespective of the design the ‘back to basics’ idea hits on something.
 
 In one of Rauno’s responses, the core idea is: the design details that stood out as ‘craft’ are so easy to achieve, what’s the point? 
 
