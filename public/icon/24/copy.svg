@@ -1,7 +1,7 @@
 <svg viewBox="0 0 24 24">
   <g class="copy" transform="scale(1.5)">
     <g fill-rule="evenodd" class="fill-current">
-      <path d="M14 13V6a1 1 0 0 0-1-1h-1.25v5A1.75 1.75 0 0 1 10 11.75H5V13a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1" opacity=".6" class="fill-current"/>
+      <path d="M14 13V6a1 1 0 0 0-1-1h-1a.25.25 0 0 0-.25.25V10A1.75 1.75 0 0 1 10 11.75H5.25A.25.25 0 0 0 5 12v1a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1" opacity=".6" class="fill-current"/>
       <path d="M11 10V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1"/>
     </g>
   </g>

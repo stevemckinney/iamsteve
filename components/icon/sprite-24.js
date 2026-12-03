@@ -388,11 +388,10 @@ const Sprite24 = (props) => (
       </symbol>
       <symbol id="collections-24" viewBox="0 0 24 24">
         <g className="collections" transform="scale(1.5)">
-          <path
-            fillRule="evenodd"
-            d="M5 12.5v-9a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5m4 0v-9a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5m3.07.589 1.932-.518a.5.5 0 0 0 .353-.614l-2.327-8.585a.5.5 0 0 0-.612-.352l-1.932.52a.5.5 0 0 0-.353.613l2.327 8.584a.5.5 0 0 0 .612.352"
-            className="fill-current"
-          />
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M5 13.5v-11a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5m4 0v-11a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5" />
+            <path d="M14.762 12.924 11.915 2.3a.5.5 0 0 0-.613-.353l-1.932.517a.5.5 0 0 0-.353.613L11.864 13.7a.5.5 0 0 0 .612.353l1.932-.517a.5.5 0 0 0 .354-.613" />
+          </g>
         </g>
       </symbol>
       <symbol id="comment-24" viewBox="0 0 24 24">
@@ -422,7 +421,7 @@ const Sprite24 = (props) => (
         <g className="copy" transform="scale(1.5)">
           <g fillRule="evenodd" className="fill-current">
             <path
-              d="M14 13V6a1 1 0 0 0-1-1h-1.25v5A1.75 1.75 0 0 1 10 11.75H5V13a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1"
+              d="M14 13V6a1 1 0 0 0-1-1h-1a.25.25 0 0 0-.25.25V10A1.75 1.75 0 0 1 10 11.75H5.25A.25.25 0 0 0 5 12v1a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1"
               opacity=".6"
               className="fill-current"
             />
@@ -496,8 +495,8 @@ const Sprite24 = (props) => (
       <symbol id="envelope-24" viewBox="0 0 24 24">
         <g className="envelope" transform="scale(1.5)">
           <g fillRule="evenodd" className="fill-current">
-            <path d="m1.4 4.05 6.375 4.781c.133.1.317.1.45 0L14.6 4.05a.25.25 0 0 1 .4.2V12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4.25a.25.25 0 0 1 .4-.2" />
-            <path d="M2.75 3h10.5a.25.25 0 0 1 .15.45L8 7.5 2.6 3.45A.25.25 0 0 1 2.75 3" />
+            <path d="m1.362 6.18 5.967 2.985a1.5 1.5 0 0 0 1.342 0l5.967-2.984a.25.25 0 0 1 .362.224V13a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6.405a.25.25 0 0 1 .362-.224" />
+            <path d="M2 2h12a1 1 0 0 1 1 1v1.691a.5.5 0 0 1-.276.447l-6.5 3.25a.5.5 0 0 1-.448 0l-6.5-3.25A.5.5 0 0 1 1 4.691V3a1 1 0 0 1 1-1" />
           </g>
         </g>
       </symbol>
