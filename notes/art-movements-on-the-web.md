@@ -10,8 +10,6 @@ https://x.com/raunofreiberg/status/2125641835003654572?a=H8g-M5NlF79W5BMed-4&s=2
 
 Irrespective of the criticism towards the design, back to basics, there is an interesting idea there.
 
-https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20
-
 Rauno responds well I feel, as the core idea is now everything is easy to create with the details we find. What’s the point?
 
 > Many of the extravagant interaction / animation details nowadays aren't worth building because there is no tangible effort involved.
