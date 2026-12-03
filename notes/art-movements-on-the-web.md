@@ -8,14 +8,12 @@ Rauno Freiberg posted recently which got a fair bit of attention and some pushba
 
 https://x.com/raunofreiberg/status/2125641835003654572?a=H8g-M5NlF79W5BMed-4&s=20
 
-
+In one of Rauno’s responses as the core idea is now everything is easy to create with the details we find. What’s the point?
 
 > Many of the extravagant interaction / animation details nowadays aren't worth building because there is no tangible effort involved.
 > cite: https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20
 >
 
-
-In one of Rauno’s responses as the core idea is now everything is easy to create with the details we find. What’s the point?
 
 I’ve been reviewing a lot of portfolios for a role and it’s very easy to see where AI has purely dictated the outcome. Or the “Emil” style portfolio with layers on top of it to make it their own, but the part that makes it their own has the flaws.
 
