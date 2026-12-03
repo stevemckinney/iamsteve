@@ -15,6 +15,6 @@ In one of Rauno’s responses, the core idea is: the design details that stood o
 
 It’s a matter of applying a skill and AI will go ahead and polish that animation to feel right for you. It has raised the bar in this sense, these are the what will become a lot of the defaults.
 
-All this to say, I feel there’s going to be another shift in design that might resemble the removal of what AI makes easy. Maybe restraint will be the counter-movement to AI tells, another shift in the. 
+All this to say, I feel there’s going to be another shift in design that might resemble the removal of what AI makes easy. Maybe restraint will be the counter-movement to AI tells, another shift in the brutalist movement . 
 
 It’s something I’m struggling with at the moment the design identity, whilst in this AI world. There’s difficult things to replicate with AI currently.
