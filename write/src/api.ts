@@ -9,6 +9,7 @@ import type {
   Question,
   Suggestion,
 } from '../shared/types'
+import type { Tweet } from '../shared/tweet'
 
 export class ApiError extends Error {
   status: number
@@ -87,6 +88,8 @@ export const api = {
   proofread: (input: Proofread) =>
     call<{ suggestions: Suggestion[] }>('POST', '/proofread', input),
   ask: (input: Question) => call<Answer>('POST', '/proofread/ask', input),
+  tweet: (url: string) =>
+    call<Tweet>('GET', `/tweet?url=${encodeURIComponent(url)}`),
   deploy: (sha: string) =>
     call<{ state: DeployState; url?: string }>('GET', `/deploys/${sha}`),
 }

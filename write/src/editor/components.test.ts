@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { checkBody } from '../check'
 import { defaults, findComponent, specs, writeComponent } from './components'
 
 const spec = (name: string) => specs.find((spec) => spec.name === name)!
@@ -66,5 +67,26 @@ describe('components', () => {
     expect(defaults(spec('Chat')).items).toEqual([
       { props: { align: 'left' }, text: '' },
     ])
+  })
+
+  it('round-trips a tweet, which the site can build', async () => {
+    const values = {
+      props: {
+        url: 'https://x.com/Interior/status/507185938620219395',
+        author: 'US Department of the Interior',
+        handle: 'Interior',
+        date: '2014-09-03',
+      },
+      text: 'Sunsets over [@GrandTetonNPS](https://x.com/GrandTetonNPS).\nOne \\{brace\\}',
+    }
+    const written = writeComponent(spec('Tweet'), values)
+    expect(written).toBe(
+      '<Tweet url="https://x.com/Interior/status/507185938620219395" author="US Department of the Interior" handle="Interior" date="2014-09-03">\n\nSunsets over [@GrandTetonNPS](https://x.com/GrandTetonNPS).\nOne \\{brace\\}\n\n</Tweet>'
+    )
+    const text = `Before\n\n${written}\n\nAfter`
+    const found = findComponent(text, text.indexOf('Sunsets'))!
+    expect(found.values.props).toEqual(values.props)
+    expect(found.values.text).toBe(values.text)
+    await expect(checkBody(text)).resolves.toBeUndefined()
   })
 })

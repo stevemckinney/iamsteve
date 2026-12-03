@@ -4,9 +4,10 @@
  * components/mdx.js or components/mdx-note.js, add it here too, and the menu
  * offers it.
  *
- * A prop is text, a choice of options, or an icon from public/icon. What a
- * component holds goes in content: code, or a list of another component, as a
- * chat holds its messages.
+ * A prop is text, a choice of options, an icon from public/icon, or a tweet’s
+ * address, which fills in the rest from X. What a component holds goes in
+ * content: code, text, or a list of another component, as a chat holds its
+ * messages.
  */
 export const mdxProps = [
   {
@@ -62,5 +63,16 @@ export const mdxProps = [
       { name: 'language', label: 'Language', type: 'text' },
     ],
     content: { type: 'code' },
+  },
+  {
+    name: 'Tweet',
+    label: 'Tweet',
+    props: [
+      { name: 'url', label: 'Address', type: 'tweet' },
+      { name: 'author', label: 'Name', type: 'text' },
+      { name: 'handle', label: 'Handle', type: 'text' },
+      { name: 'date', label: 'Date', type: 'text' },
+    ],
+    content: { type: 'text', label: 'Text' },
   },
 ]
