@@ -13,7 +13,7 @@ In one of Rauno’s responses, the core idea is: the design details that stood o
 > Many of the extravagant interaction / animation details nowadays aren't worth building because there is no tangible effort involved.
 > cite: https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20
 
-It’s a matter of applying a skill now in some cases and AI will go ahead and polish that animation to feel right for you. It’s
+It’s a matter of applying a skill now in some cases and AI will go ahead and polish that animation to feel right for you. It has ris
 
 All this to say, I feel there’s going to be another shift in design that might resemble the removal of what AI makes easy. Maybe restraint will be the counter-movement to AI tells. 
 
