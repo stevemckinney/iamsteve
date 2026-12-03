@@ -8,7 +8,7 @@ Rauno Freiberg posted recently which got a fair bit of attention and some pushba
 
 https://x.com/raunofreiberg/status/2125641835003654572?a=H8g-M5NlF79W5BMed-4&s=20
 
-In one of Rauno’s responses, the core idea is: now everything is easy to create with the details we find. What’s the point?
+In one of Rauno’s responses, the core idea is: now everything is easy to create in terms of the details you would highlight as ‘Design Engineer’ craft. What’s the point?
 
 > Many of the extravagant interaction / animation details nowadays aren't worth building because there is no tangible effort involved.
 > cite: https://x.com/raunofreiberg/status/2125706145042199018?a=_KMiUfJjcTn9mQqeB28&s=20
