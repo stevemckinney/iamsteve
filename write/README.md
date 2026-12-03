@@ -21,6 +21,7 @@ The address comes from the title, by the rule `scripts/process-notes.js` uses, a
 - Markdown shows as you type, with its marks quieter than the words.
 - Quotes curl as you type, except in code and in a component’s props.
 - Return carries on a list or quote, and on an empty item ends it with the blank line Markdown needs.
+- A quote whose last line starts with an em dash takes that line as its citation, which the site shows under it as a caption. Citation, in the command menu, adds one.
 - A link pasted over words links them. ⌘B, ⌘I and ⌘K on a keyboard.
 - The bar sits on the keyboard on a phone and floats at the foot of the window on a computer.
 - The + in the bar inserts one of the site’s components, with a form for its props. With the cursor in one, the bar offers to edit it in the same form. The components and their props are listed in `components/mdx-props.js`, beside the site’s own MDX components, so a new one goes in both.

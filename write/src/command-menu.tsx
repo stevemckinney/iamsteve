@@ -26,6 +26,7 @@ import {
 } from 'react-aria-components'
 import { specs, type ComponentSpec } from './editor/components'
 import {
+  addCitation,
   codeBlock,
   indent,
   insertLink,
@@ -78,6 +79,7 @@ export function CommandMenu({
     link: run(insertLink),
     list: run(toggleList),
     quote: run(toggleQuote),
+    citation: run(addCitation),
     indent: run(indent),
     outdent: run(outdent),
     ...Object.fromEntries(
@@ -141,6 +143,9 @@ export function CommandMenu({
         </Item>
         <Item id="quote" keys=">">
           Quote
+        </Item>
+        <Item id="citation" keys="—">
+          Citation
         </Item>
         <Item id="indent" keys="⇥">
           Indent
