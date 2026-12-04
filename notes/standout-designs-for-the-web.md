@@ -6,6 +6,8 @@ status: draft
 
 Andy Clarke published a new book recently ‘Standout designs for the web’. I’ve always enjoyed Andy’s writing and design style. It’s been a while since I’ve read a book by Andy. I can’t quite believe it was 2010’s Hardboiled Web Design, which I still have a copy of. I feel like I’ve read more recent things, but maybe not.
 
+
+
 ## I want the book to challenge me
 I had been following a few of the announcements around this new book and decided to pre-order. Andy’s push for art direction on the web and the character he brings with his designs is something I believe he’s know for. It’s something I aspire to do myself, albeit I do find it challenging. 
 
