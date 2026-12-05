@@ -16,26 +16,6 @@ const Sprite16 = (props) => (
     {...props}
   >
     <defs>
-      <symbol id=" checkmark-16" viewBox="0 0 16 16">
-        <g className="checkmark / checkmark">
-          <path
-            d="m3 8 3 3 7-7"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-        </g>
-      </symbol>
-      <symbol id=" checkmark-underline-16" viewBox="0 0 16 16">
-        <g className="checkmark / underline">
-          <path
-            d="M2 15h12"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-          <path
-            d="m3 8 3 3 7-7"
-            className="fill-none stroke-current stroke-2 sl-r"
-          />
-        </g>
-      </symbol>
       <symbol id="about-16" viewBox="0 0 16 16">
         <g className="about">
           <path

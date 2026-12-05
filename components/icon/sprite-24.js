@@ -16,6 +16,15 @@ const Sprite24 = (props) => (
     {...props}
   >
     <defs>
+      <symbol id="about-24" viewBox="0 0 24 24">
+        <g className="about" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M11.375 5.5c.3 0 .375.35.375.75s-.15.625-.25.625c-.25 0-.25-.125-.25-.125 0 .988-.084 2.146-.5 2.75-.321.466-1 .75-1 .75.021.318.256 1.192.434 1.363.306.515 1.54.731 2.47.822a1.5 1.5 0 0 1 1.324 1.203l.152.764a.5.5 0 0 1-.49.598H2.36a.5.5 0 0 1-.49-.598l.152-.764a1.5 1.5 0 0 1 1.323-1.203c.932-.09 2.165-.307 2.471-.822.178-.171.413-1.045.434-1.363 0 0-.679-.284-1-.75-.416-.604-.5-1.762-.5-2.75 0 0 0 .125-.25.125-.1 0-.25-.225-.25-.625s.075-.75.375-.75c.095 0 .125.25.125.25C4.5 4 4.75 3.25 5 2.5s.75-.5 1-.75.75-.5 1.25-.5c.75 0 1-.25 1.5-.25.75 0 .75.75 1.5.75.25 0 .75 0 1 .75.178.533.25 1.5 0 3.25 0 0 .03-.25.125-.25"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
       <symbol id="accessibility-24" viewBox="0 0 24 24">
         <g className="accessibility" transform="scale(1.5)">
           <g fillRule="evenodd" className="fill-current">
@@ -140,12 +149,37 @@ const Sprite24 = (props) => (
           </g>
         </g>
       </symbol>
+      <symbol id="autolayout-h-24" viewBox="0 0 24 24">
+        <g className="autolayout-h" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect width="5" height="13" x="2" y="1.5" rx=".5" />
+            <rect width="5" height="13" x="9" y="1.5" rx=".5" />
+          </g>
+        </g>
+      </symbol>
+      <symbol id="autolayout-v-24" viewBox="0 0 24 24">
+        <g className="autolayout-v" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect width="13" height="5" x="1.5" y="2" rx=".5" />
+            <rect width="13" height="5" x="1.5" y="9" rx=".5" />
+          </g>
+        </g>
+      </symbol>
       <symbol id="bee-24" viewBox="0 0 24 24">
         <g className="bee" transform="scale(1.5)">
           <g fillRule="evenodd" className="fill-current">
             <path d="M5.25 4.75c0-.536.154-1.037.419-1.46a.245.245 0 0 0-.028-.295 1.87 1.87 0 0 0-1.391-.619.625.625 0 1 1 0-1.25c.93 0 1.764.405 2.336 1.05.073.082.186.11.285.066A2.7 2.7 0 0 1 7.999 2c.401 0 .783.086 1.128.24.1.046.212.017.285-.065a3.12 3.12 0 0 1 2.336-1.05.625.625 0 1 1 0 1.25c-.552 0-1.048.238-1.391.619a.245.245 0 0 0-.028.295 2.74 2.74 0 0 1 .255 2.398c-.036.1-.13.17-.238.167-.884-.022-1.665.171-2.21.559a.24.24 0 0 1-.282-.006c-.543-.383-1.319-.575-2.198-.553a.25.25 0 0 1-.242-.167 2.8 2.8 0 0 1-.164-.938M8 11.925a8.7 8.7 0 0 1-2.405-.34c-.098-.028-.106-.163-.013-.205.93-.424 1.719-.981 2.245-1.582.09-.103.248-.112.338-.009.527.604 1.318 1.165 2.253 1.591.093.042.085.177-.013.206-.764.22-1.57.339-2.405.339M8 14.7a4.1 4.1 0 0 1-3.803-2.565.131.131 0 0 1 .171-.171A9.5 9.5 0 0 0 8 12.675a9.3 9.3 0 0 0 3.602-.717.131.131 0 0 1 .172.171C11.17 13.633 9.722 14.7 8 14.7m.169-7.187c.413-1.024 2.285-1.233 4.179-.468s3.095 2.216 2.681 3.24c-.413 1.024-2.285 1.233-4.179.468s-3.095-2.216-2.681-3.24" />
             <path d="M.969 10.286c-.413-1.024.786-2.474 2.681-3.24 1.894-.765 3.766-.555 4.179.468s-.786 2.474-2.681 3.24c-1.894.765-3.766.555-4.179-.468" />
           </g>
+        </g>
+      </symbol>
+      <symbol id="blog-24" viewBox="0 0 24 24">
+        <g className="blog" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M7.25 1a.25.25 0 0 1 .25.25v6.354a1.25 1.25 0 1 0 1 0V1.25A.25.25 0 0 1 8.75 1h1.088a.25.25 0 0 1 .228.148l3.85 8.663a.25.25 0 0 1-.086.304Q11 12.057 11 14H5q0-1.942-2.83-3.885a.25.25 0 0 1-.086-.304l3.85-8.663A.25.25 0 0 1 6.162 1zm-3 13h7.5a.25.25 0 0 1 .25.25v.5a.25.25 0 0 1-.25.25h-7.5a.25.25 0 0 1-.25-.25v-.5a.25.25 0 0 1 .25-.25"
+            className="fill-current"
+          />
         </g>
       </symbol>
       <symbol id="bolt-24" viewBox="0 0 24 24">
@@ -303,6 +337,23 @@ const Sprite24 = (props) => (
           />
         </g>
       </symbol>
+      <symbol id="category-24" viewBox="0 0 24 24">
+        <g className="category" transform="scale(1.5)">
+          <path
+            d="M2 3.75V2.5a.5.5 0 0 1 .5-.5h2.293a.5.5 0 0 1 .353.146l.708.708A.5.5 0 0 0 6.207 3h7.543a.25.25 0 0 1 .25.25V4a.25.25 0 0 1-.25.25H2.5a.5.5 0 0 1-.5-.5M1.559 5H14.44a.5.5 0 0 1 .497.555l-.889 8a.5.5 0 0 1-.497.445H2.448a.5.5 0 0 1-.497-.445l-.89-8A.5.5 0 0 1 1.56 5"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
+      <symbol id="checkbox-24" viewBox="0 0 24 24">
+        <g className="checkbox" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m3.603 8.716L4.517 8.63a.375.375 0 0 1 0-.53l.354-.354a.375.375 0 0 1 .53 0L6.87 9.214l3.73-3.73a.375.375 0 0 1 .53 0l.354.353a.375.375 0 0 1 0 .53l-4.35 4.35a.375.375 0 0 1-.53 0"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
       <symbol id="checkmark-24" viewBox="0 0 24 24">
         <g className="checkmark" transform="scale(1.5)">
           <path
@@ -417,6 +468,23 @@ const Sprite24 = (props) => (
           </g>
         </g>
       </symbol>
+      <symbol id="component-instance-24" viewBox="0 0 24 24">
+        <g className="component-instance" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="m8.708 1.418 5.874 5.876a1 1 0 0 1 0 1.414l-5.874 5.874a1 1 0 0 1-1.414 0L1.418 8.708a1 1 0 0 1 0-1.414l5.876-5.876a1 1 0 0 1 1.414 0"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
+      <symbol id="contact-24" viewBox="0 0 24 24">
+        <g className="contact" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="m8.872 1.623 5.558 3.97a.5.5 0 0 1 0 .814L12.395 7.86A.25.25 0 0 1 12 7.656V5.5a.5.5 0 0 0-.41-.492L11.5 5h-7a.5.5 0 0 0-.5.5v2.156a.25.25 0 0 1-.395.204L1.57 6.407a.5.5 0 0 1 0-.814l5.558-3.97a1.5 1.5 0 0 1 1.744 0" />
+            <path d="m1.649 7.545 5.48 4.06a1.5 1.5 0 0 0 1.757.022l5.47-3.85a.25.25 0 0 1 .394.205V14.5a.5.5 0 0 1-.5.5H1.75a.5.5 0 0 1-.5-.5V7.746a.25.25 0 0 1 .399-.2" />
+          </g>
+        </g>
+      </symbol>
       <symbol id="copy-24" viewBox="0 0 24 24">
         <g className="copy" transform="scale(1.5)">
           <g fillRule="evenodd" className="fill-current">
@@ -426,6 +494,29 @@ const Sprite24 = (props) => (
               className="fill-current"
             />
             <path d="M11 10V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1" />
+          </g>
+        </g>
+      </symbol>
+      <symbol id="copy-alternate-24" viewBox="0 0 24 24">
+        <g className="copy-alternate" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path
+              d="M14 13V6a1 1 0 0 0-1-1h-1a.25.25 0 0 0-.25.25V10A1.75 1.75 0 0 1 10 11.75H5.25A.25.25 0 0 0 5 12v1a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1"
+              opacity=".6"
+              className="fill-current"
+            />
+            <path d="M11 10V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1" />
+          </g>
+        </g>
+      </symbol>
+      <symbol id="copy-success-24" viewBox="0 0 24 24">
+        <g className="copy-success" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M2 10V3a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1m3.386-1.42L4.007 7.2a.375.375 0 0 1 0-.53l.354-.354a.375.375 0 0 1 .53 0l.76.76L8.11 4.62a.375.375 0 0 1 .53 0l.354.354a.375.375 0 0 1 0 .53L5.917 8.58a.375.375 0 0 1-.53 0" />
+            <path
+              d="M13 5h-1a.25.25 0 0 0-.25.25V10A1.75 1.75 0 0 1 10 11.75H5.25A.25.25 0 0 0 5 12v1a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1"
+              opacity=".6"
+            />
           </g>
         </g>
       </symbol>
@@ -441,6 +532,15 @@ const Sprite24 = (props) => (
           <path
             fillRule="evenodd"
             d="M5 2.076a.5.5 0 0 1 .857-.35l6.25 6.36a.75.75 0 0 1-.522 1.275l-2.011.034 1.558 3.806a.75.75 0 0 1-.41.978l-.463.19a.75.75 0 0 1-.978-.41l-1.558-3.807-1.457 1.385a.75.75 0 0 1-1.26-.443L5 10.993Z"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
+      <symbol id="date-24" viewBox="0 0 24 24">
+        <g className="date" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M2.5 15A1.5 1.5 0 0 1 1 13.5v-11A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5zm0-10v8.5h11V5zM4 7.5a.5.5 0 0 1-.5-.5v-.5A.5.5 0 0 1 4 6h.5a.5.5 0 0 1 .5.5V7a.5.5 0 0 1-.5.5zm2.5 0A.5.5 0 0 1 6 7v-.5a.5.5 0 0 1 .5-.5H7a.5.5 0 0 1 .5.5V7a.5.5 0 0 1-.5.5zm2.5 0a.5.5 0 0 1-.5-.5v-.5A.5.5 0 0 1 9 6h.5a.5.5 0 0 1 .5.5V7a.5.5 0 0 1-.5.5zm2.5 0A.5.5 0 0 1 11 7v-.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5V7a.5.5 0 0 1-.5.5zM4 10a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h.5A.5.5 0 0 1 5 9v.5a.5.5 0 0 1-.5.5zm2.5 0a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5H7a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zM9 10a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zm2.5 0a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zM4 12.5a.5.5 0 0 1-.5-.5v-.5A.5.5 0 0 1 4 11h.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zm2.5 0A.5.5 0 0 1 6 12v-.5a.5.5 0 0 1 .5-.5H7a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zm2.5 0a.5.5 0 0 1-.5-.5v-.5A.5.5 0 0 1 9 11h.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zm2.5 0a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5z"
             className="fill-current"
           />
         </g>
@@ -470,6 +570,15 @@ const Sprite24 = (props) => (
           </g>
         </g>
       </symbol>
+      <symbol id="dropdown-24" viewBox="0 0 24 24">
+        <g className="dropdown" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M11.066 6H4.934a.5.5 0 0 0-.416.777l3.065 4.599a.5.5 0 0 0 .832 0l3.067-4.599A.5.5 0 0 0 11.066 6"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
       <symbol id="enlarge-24" viewBox="0 0 24 24">
         <g className="enlarge" transform="scale(1.5)">
           <path
@@ -496,12 +605,30 @@ const Sprite24 = (props) => (
           </g>
         </g>
       </symbol>
+      <symbol id="expand-24" viewBox="0 0 24 24">
+        <g className="expand" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M1.5 3A1.5 1.5 0 0 1 3 1.5h2.5A.5.5 0 0 1 6 2v.5a.5.5 0 0 1-.5.5H3v2.5a.5.5 0 0 1-.5.5H2a.5.5 0 0 1-.5-.5zm13 2.5a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V3h-2.5a.5.5 0 0 1-.5-.5V2a.5.5 0 0 1 .5-.5H13A1.5 1.5 0 0 1 14.5 3zm-13 5A.5.5 0 0 1 2 10h.5a.5.5 0 0 1 .5.5V13h2.5a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5H3A1.5 1.5 0 0 1 1.5 13zm13 2.5a1.5 1.5 0 0 1-1.5 1.5h-2.5a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5H13v-2.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5z"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
       <symbol id="external-24" viewBox="0 0 24 24">
         <g className="external" transform="scale(1.5)">
           <g fillRule="evenodd" className="fill-current">
             <path d="M7 4.5H3.5A1.5 1.5 0 0 0 2 6v6.5A1.5 1.5 0 0 0 3.5 14H10a1.5 1.5 0 0 0 1.5-1.5V9a.5.5 0 0 0-.5-.5h-.5a.5.5 0 0 0-.5.5v3.5H3.5V6H7a.5.5 0 0 0 .5-.5V5a.5.5 0 0 0-.5-.5" />
             <path d="M9.75 2h3.75a.5.5 0 0 1 .5.5v3.75a.5.5 0 0 1-.5.5H13a.5.5 0 0 1-.5-.5V4.56L8.134 8.928a.5.5 0 0 1-.707 0l-.354-.354a.5.5 0 0 1 0-.707L11.44 3.5H9.75a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5" />
           </g>
+        </g>
+      </symbol>
+      <symbol id="external-1-24" viewBox="0 0 24 24">
+        <g className="external-1" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M2 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zm8.92 2.455v4.25a.375.375 0 0 1-.375.375h-.5a.375.375 0 0 1-.375-.375l.001-2.492-3.7 3.7a.375.375 0 0 1-.531 0l-.353-.353a.375.375 0 0 1 0-.531l3.7-3.7-2.492.001a.375.375 0 0 1-.375-.375v-.5c0-.207.168-.375.375-.375h4.25c.207 0 .375.168.375.375"
+            className="fill-current"
+          />
         </g>
       </symbol>
       <symbol id="folder-24" viewBox="0 0 24 24">
@@ -590,6 +717,15 @@ const Sprite24 = (props) => (
           <path
             fillRule="evenodd"
             d="M2.5 6.75a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zm0 4a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5z"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
+      <symbol id="newsletter-24" viewBox="0 0 24 24">
+        <g className="newsletter" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="m1.382 2.145 1.416 4.248a1 1 0 0 0 .838.678L12 8l-8.364.93a1 1 0 0 0-.838.677l-1.416 4.248a.5.5 0 0 0 .698.605l12.473-6.236a.25.25 0 0 0 0-.448L2.08 1.54a.5.5 0 0 0-.698.605"
             className="fill-current"
           />
         </g>
@@ -700,6 +836,23 @@ const Sprite24 = (props) => (
             d="M3 14a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1z"
             className="fill-current"
           />
+        </g>
+      </symbol>
+      <symbol id="save-24" viewBox="0 0 24 24">
+        <g className="save" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <rect width="1.5" height="8" x="7.25" y="3.5" rx=".5" />
+            <path d="m3.404 7.197.353-.354a.5.5 0 0 1 .707 0L8 10.38l3.536-3.536a.5.5 0 0 1 .707 0l.353.354a.5.5 0 0 1 0 .707l-4.242 4.242a.5.5 0 0 1-.708 0L3.404 7.904a.5.5 0 0 1 0-.707" />
+            <rect width="10.5" height="1.5" x="2.75" y="13.25" rx=".5" />
+          </g>
+        </g>
+      </symbol>
+      <symbol id="saved-24" viewBox="0 0 24 24">
+        <g className="saved" transform="scale(1.5)">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="m13.303 4.036.354.353a.5.5 0 0 1 0 .707l-7.071 7.071a.5.5 0 0 1-.707 0L2.343 8.632a.5.5 0 0 1 0-.707l.354-.354a.5.5 0 0 1 .707 0L6.232 10.4l6.364-6.363a.5.5 0 0 1 .707 0" />
+            <rect width="10" height="1.5" x="3" y="13.5" rx=".5" />
+          </g>
         </g>
       </symbol>
       <symbol id="search-24" viewBox="0 0 24 24">
@@ -840,6 +993,24 @@ const Sprite24 = (props) => (
               className="fill-(--icon-fill)"
             />
           </g>
+        </g>
+      </symbol>
+      <symbol id="tab-24" viewBox="0 0 24 24">
+        <g className="tab" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M4 7.25a.5.5 0 0 0-.5.5v.5a.5.5 0 0 0 .5.5h5.63l-2.786 2.786a.5.5 0 0 0 0 .707l.354.353a.5.5 0 0 0 .707 0l4.242-4.242a.5.5 0 0 0 0-.708L7.904 3.404h-.707l-.354.353a.5.5 0 0 0 0 .707L9.629 7.25zm10.75-4a.5.5 0 0 0-.5-.5h-.5a.5.5 0 0 0-.5.5v9.5a.5.5 0 0 0 .5.5h.5a.5.5 0 0 0 .5-.5z"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
+      <symbol id="time-24" viewBox="0 0 24 24">
+        <g className="time" transform="scale(1.5)">
+          <path
+            fillRule="evenodd"
+            d="M8 15A6.25 6.25 0 1 0 8 2.5 6.25 6.25 0 0 0 8 15M7.5 5H8a.5.5 0 0 1 .5.5v2.75h1.75a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5H7.5a.5.5 0 0 1-.5-.5V5.5a.5.5 0 0 1 .5-.5M1.448 2.991l1.543-1.543a.5.5 0 0 1 .707 0l.354.354a.5.5 0 0 1 0 .707L2.509 4.052a.5.5 0 0 1-.707 0l-.354-.354a.5.5 0 0 1 0-.707m12.043 1.06L11.948 2.51a.5.5 0 0 1 0-.707l.354-.354a.5.5 0 0 1 .707 0l1.543 1.543a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0"
+            className="fill-current"
+          />
         </g>
       </symbol>
       <symbol id="timer-24" viewBox="0 0 24 24">
