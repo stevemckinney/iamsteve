@@ -3,6 +3,7 @@ import Script from 'next/script'
 import { Suspense } from 'react'
 import { preload } from 'react-dom'
 import siteMetadata from '@/content/metadata'
+import { getCategories } from '@/lib/utils/content'
 
 import Header from '@/components/header'
 import Sprite16 from '@/components/icon/sprite-16'
@@ -128,6 +129,12 @@ export const viewport = {
 
 const typekit = 'https://use.typekit.net/bvl2qse.css'
 
+// The blog menu lists the categories under design and code, leaving out any
+// with no posts yet. Only the server has the posts, so the list is made here.
+const categories = getCategories()
+  .filter((category) => category.parent)
+  .map(({ title, slug, icon, parent }) => ({ title, slug, icon, parent }))
+
 export default function RootLayout({ children }) {
   preload(typekit, { as: 'style' })
 
@@ -174,7 +181,7 @@ export default function RootLayout({ children }) {
         <Sprite24 />
         <Logo />
         <div className="grid layout relative gap-x-4 xl:gap-x-6 2xl:gap-x-8 max-w-[1728px] mx-auto items-baseline">
-          <Header />
+          <Header categories={categories} />
           {children}
           <Suspense
             fallback={

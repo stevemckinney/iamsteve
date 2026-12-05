@@ -1,10 +1,5 @@
 <svg viewBox="0 0 24 24">
-  <g class="views">
-    <g class="fill-(--icon-fill) stroke-current stroke-2 sl-r">
-      <path d="M4 9h4v12H4z" class="fill-white stroke-current stroke-2 sl-r"/>
-      <path d="M8 5h4v16H8z" class="fill-white stroke-current stroke-2 sl-r"/>
-      <path d="M12 9h4v12h-4z" class="fill-white stroke-current stroke-2 sl-r"/>
-      <path d="M16 3h4v18h-4z" class="fill-white stroke-current stroke-2 sl-r"/>
-    </g>
+  <g class="views" transform="scale(1.5)">
+    <path fill-rule="evenodd" d="M5 4.5v10a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5m5 3v7a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5m5-6v13a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5" class="fill-current"/>
   </g>
 </svg>

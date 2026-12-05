@@ -1,7 +1,5 @@
 <svg viewBox="0 0 24 24">
-  <g class="font">
-    <path d="M12 5v15" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M9 21h6Z" class="fill-none stroke-current stroke-2 sl-s"/>
-    <path d="m4 7 1-4 1.155.578A4 4 0 0 0 7.945 4h8.11a4 4 0 0 0 1.79-.422L19 3l1 4-.088-.265A4 4 0 0 0 16.116 4H15c-1 0-2 1-2 3h-2c0-2-1-3-2-3H7.884a4 4 0 0 0-3.796 2.735L4 7Z" class="Vector 35"/>
+  <g class="font" transform="scale(1.5)">
+    <path fill-rule="evenodd" d="M3.5 1.5h9a.5.5 0 0 1 .5.5v1.674c0 .247-.321.345-.458.139l-.394-.59A.5.5 0 0 0 11.732 3H9.75a.75.75 0 0 0-.75.75v8c0 .414.336.75.75.75h1a.25.25 0 0 1 .25.25v1a.25.25 0 0 1-.25.25h-5.5a.25.25 0 0 1-.25-.25v-1a.25.25 0 0 1 .25-.25h1a.75.75 0 0 0 .75-.75v-8A.75.75 0 0 0 6.25 3H4.268a.5.5 0 0 0-.416.223l-.394.59C3.321 4.019 3 3.921 3 3.674V2a.5.5 0 0 1 .5-.5" class="fill-current"/>
   </g>
 </svg>

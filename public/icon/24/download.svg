@@ -1,3 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
-  <path stroke="color(display-p3 .0353 .1804 .1412)" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M3 22.5h18m-13.5-9L12 18l4.5-4.5M12 3v13.5"/>
+<svg viewBox="0 0 24 24">
+  <g class="download" transform="scale(1.5)">
+    <g fill-rule="evenodd" class="fill-current">
+      <rect width="1.5" height="8" x="7.25" y="3.5" rx=".5"/>
+      <path d="m3.404 7.197.353-.354a.5.5 0 0 1 .707 0L8 10.38l3.536-3.536a.5.5 0 0 1 .707 0l.353.354a.5.5 0 0 1 0 .707l-4.242 4.242a.5.5 0 0 1-.708 0L3.404 7.904a.5.5 0 0 1 0-.707"/>
+      <rect width="10.5" height="1.5" x="2.75" y="13.25" rx=".5"/>
+    </g>
+  </g>
 </svg>

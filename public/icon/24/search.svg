@@ -1,7 +1,8 @@
 <svg viewBox="0 0 24 24">
-  <g class="search">
-    <path d="m19 19 1 1" class="stroke-current stroke-4 sl-r"/>
-    <path d="m17 17 1 1" class="stroke-current stroke-4 sl-s"/>
-    <path d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
+  <g class="search" transform="scale(1.5)">
+    <g fill-rule="evenodd" class="fill-current">
+      <path d="M7 1a6 6 0 1 1 0 12A6 6 0 0 1 7 1m0 1.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9"/>
+      <rect width="5" height="3" x="9.786" y="10.786" rx=".5" transform="rotate(45 12.286 12.285)"/>
+    </g>
   </g>
 </svg>
