@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+/* Loupe without Parchment’s brand, then iamsteve.me’s, which the site keeps */
+@import '@parchment/loupe/base.css';
+@import '../../css/brand.css';
+
+/* The icon picker draws the site’s own icons, with the site’s classes */
+@source '../../public/icon/16';
+@source '../../public/icon/24';
+
+@utility sl-r {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@utility sl-s {
+  stroke-linecap: round;
+  stroke-linejoin: miter;
+}
+
+@layer base {
+  :root {
+    /* iamsteve.me’s typefaces, from its Typekit kit, and the system’s, which
+       iOS draws its own apps in, until they load or if the kit won’t serve
+       this address */
+    --typeface-body: elza, system-ui, -apple-system, sans-serif;
+    --typeface-mono: covik-sans-mono, ui-monospace, 'SF Mono', Menlo, monospace;
+    --typeface-display: roc-grotesk-variable, system-ui, -apple-system,
+      sans-serif;
+    /* Sheets sit over the note without dimming it, as iOS’s do */
+    --drawer-backdrop: transparent;
+    --icon-fill: light-dark(
+      var(--color-white),
+      color-mix(in oklab, white 90%, currentcolor)
+    );
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--typeface-body);
+  }
+
+  /* Screens slide as iOS’s do: forward in from the right, back out to it, on
+     a fast start as each is something arriving */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-slow);
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  [data-direction='forward']::view-transition-old(root) {
+    animation-name: slide-out-left;
+  }
+  [data-direction='forward']::view-transition-new(root) {
+    animation-name: slide-in-right;
+  }
+  [data-direction='back']::view-transition-old(root) {
+    animation-name: slide-out-right;
+    z-index: 1;
+  }
+  [data-direction='back']::view-transition-new(root) {
+    animation-name: slide-in-left;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes slide-out-left {
+  to {
+    translate: -30% 0;
+    opacity: 0.6;
+  }
+}
+@keyframes slide-out-right {
+  to {
+    translate: 100% 0;
+  }
+}
+@keyframes slide-in-left {
+  from {
+    translate: -30% 0;
+    opacity: 0.6;
+  }
+}

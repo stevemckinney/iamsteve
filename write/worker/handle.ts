@@ -1,0 +1,152 @@
+import { z } from 'zod'
+import type { GitHub } from './github'
+import { failure, HttpError, json } from './http'
+import {
+  deleteDraft,
+  findDeploy,
+  listNotes,
+  publishDraft,
+  saveDraft,
+  unpublishNote,
+  updateNote,
+} from './notes'
+import type { Proofreader } from './proofread'
+import { findTweet } from './tweet'
+
+// Only these files, so nothing the app sends can reach the rest of the repo
+const draftPath = z.string().regex(/^notes\/[^/\\]+\.md$/)
+const livePath = z.string().regex(/^content\/notes\/[^/\\]+\.md$/)
+const sha = z.string().regex(/^[0-9a-f]{40}$/)
+
+const data = z.looseObject({
+  title: z.string(),
+  date: z.string().optional().default(''),
+  status: z.enum(['draft', 'published']).optional().default('draft'),
+  summary: z.string().nullable().optional(),
+})
+const draftInput = z.object({
+  path: draftPath.optional(),
+  sha: sha.optional(),
+  data,
+  body: z.string(),
+  sent: z
+    .array(z.object({ title: z.string(), body: z.string() }))
+    .max(5)
+    .optional(),
+  message: z.string().max(200).optional(),
+})
+const liveInput = z.object({
+  path: livePath,
+  sha,
+  data,
+  body: z.string(),
+  message: z.string().max(200).optional(),
+})
+
+// What Claude proofreads: the note as it stands
+const note = z.object({
+  title: z.string().max(300),
+  summary: z.string().max(1000).nullable().optional(),
+  body: z.string().max(100_000),
+})
+
+export async function handle(
+  request: Request,
+  gh: GitHub,
+  proofreader: Proofreader | null = null
+) {
+  const url = new URL(request.url)
+  try {
+    if (request.method !== 'GET') checkRequest(request, url)
+    switch (`${request.method} ${url.pathname}`) {
+      case 'GET /api/notes':
+        return json(await listNotes(gh))
+      case 'GET /api/tweet':
+        return json(await findTweet(url.searchParams.get('url') ?? ''))
+      case 'PUT /api/drafts':
+        return json(await saveDraft(gh, await read(request, draftInput)))
+      case 'DELETE /api/drafts':
+        await deleteDraft(
+          gh,
+          await read(
+            request,
+            z.object({ path: draftPath, sha, title: z.string().optional() })
+          )
+        )
+        return json({ deleted: true })
+      case 'POST /api/publish':
+        return json(await publishDraft(gh, await read(request, draftInput)))
+      case 'POST /api/unpublish':
+        return json(
+          await unpublishNote(
+            gh,
+            await read(request, z.object({ path: livePath, sha }))
+          )
+        )
+      case 'PUT /api/live':
+        return json(await updateNote(gh, await read(request, liveInput)))
+      case 'POST /api/proofread':
+      case 'POST /api/proofread/ask': {
+        if (!proofreader) {
+          throw new HttpError(503, 'The ANTHROPIC_API_KEY secret isn’t set')
+        }
+        if (url.pathname === '/api/proofread') {
+          const input = await read(request, note)
+          return json({ suggestions: await proofreader.read(input) })
+        }
+        const input = await read(
+          request,
+          note.extend({
+            suggestion: z.object({
+              field: z.enum(['title', 'summary', 'body']),
+              kind: z.enum(['spelling', 'grammar', 'punctuation', 'style']),
+              original: z.string().max(5000),
+              replacement: z.string().max(5000),
+              reason: z.string().max(300),
+            }),
+            thread: z
+              .array(
+                z.object({
+                  question: z.string().max(1000),
+                  answer: z.string().max(4000),
+                })
+              )
+              .max(10),
+            question: z.string().trim().min(1).max(1000),
+          })
+        )
+        return json(await proofreader.ask(input))
+      }
+    }
+    const deploy = url.pathname.match(/^\/api\/deploys\/([0-9a-f]{40})$/)
+    if (request.method === 'GET' && deploy) {
+      return json(await findDeploy(gh, deploy[1]))
+    }
+    return json({ error: 'Not found' }, 404)
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+// A change has to come from the app’s own page as JSON. A form on another
+// site can’t send that, so it can’t act with the signed-in session
+function checkRequest(request: Request, url: URL) {
+  const origin = request.headers.get('Origin')
+  if (origin && origin !== url.origin) {
+    throw new HttpError(403, 'Changes only come from the app itself')
+  }
+  if (!request.headers.get('Content-Type')?.startsWith('application/json')) {
+    throw new HttpError(415, 'Changes are sent as JSON')
+  }
+}
+
+async function read<T>(request: Request, schema: z.ZodType<T>) {
+  const result = schema.safeParse(await request.json().catch(() => null))
+  if (!result.success) {
+    throw new HttpError(
+      400,
+      `The app sent something odd: ${result.error.message}`
+    )
+  }
+  return result.data
+}

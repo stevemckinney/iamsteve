@@ -1,0 +1,24 @@
+// The writing app for iamsteve.me’s notes, at write.iamsteve.me behind
+// Cloudflare Access. The page is static files; the Worker answers /api only
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "iamsteve-write",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Only its own address, which Access guards. A workers.dev or preview
+  // address would sit outside Access
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "write.iamsteve.me", "custom_domain": true }],
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "REPO": "stevemckinney/iamsteve",
+    // From Zero Trust, and neither is secret: the team’s address and the
+    // Access application’s audience tag
+    "ACCESS_TEAM": "https://parchment.cloudflareaccess.com",
+    "ACCESS_AUD": "fba3f82b11fe730eb74407988f3aff98403fb9b6576fd6a9bfb4a5c1c41b7160"
+  }
+}

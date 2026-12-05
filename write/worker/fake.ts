@@ -1,0 +1,338 @@
+// A stand-in for the parts of GitHub’s API the app uses, holding a repository
+// in memory. The dev server and the tests talk to it, so nothing they do
+// reaches the real repository
+import { createClient, decode, encode, type GitHub } from './github'
+
+type Files = Map<string, string>
+
+interface Options {
+  // How long a deploy takes to go live, in milliseconds
+  deployTime?: number
+  // How many merges answer 405 first, as GitHub does while it checks a new
+  // pull request
+  busyMerges?: number
+}
+
+interface Pull {
+  title: string
+  head: string
+  base: string
+  from: string
+  merged?: string
+}
+
+export class FakeRepo {
+  commits = new Map<string, Files>()
+  branches = new Map<string, string>()
+  pulls = new Map<number, Pull>()
+  deployments: { id: number; sha: string; created: number }[] = []
+  busyMerges: number
+  deployTime: number
+
+  constructor(
+    seed: Record<string, Record<string, string>>,
+    options: Options = {}
+  ) {
+    for (const [branch, files] of Object.entries(seed)) {
+      this.branches.set(branch, this.commit(new Map(Object.entries(files))))
+    }
+    this.busyMerges = options.busyMerges ?? 0
+    this.deployTime = options.deployTime ?? 0
+  }
+
+  files(branch: string) {
+    const sha = this.branches.get(branch)
+    return sha ? this.commits.get(sha)! : undefined
+  }
+
+  commit(files: Files) {
+    const sha = randomSha()
+    this.commits.set(sha, files)
+    return sha
+  }
+
+  change(branch: string, update: (files: Files) => void) {
+    const files = new Map(this.files(branch))
+    update(files)
+    const sha = this.commit(files)
+    this.branches.set(branch, sha)
+    return sha
+  }
+}
+
+export function fakeFetch(repo: FakeRepo): typeof fetch {
+  return async (input, init) => {
+    const request = new Request(input, init)
+    const url = new URL(request.url)
+    const text = await request.text()
+    const body = text ? JSON.parse(text) : undefined
+
+    if (url.pathname === '/graphql') return listFiles(repo, body.query)
+
+    const route = url.pathname.replace(/^\/repos\/[^/]+\/[^/]+/, '')
+    const method = request.method
+
+    const content = route.match(/^\/contents\/(.+)$/)
+    if (content) {
+      const path = decodeURIComponent(content[1])
+      if (method === 'GET')
+        return getFile(repo, path, url.searchParams.get('ref') ?? 'main')
+      if (method === 'PUT') return putFile(repo, path, body)
+      if (method === 'DELETE') return deleteFile(repo, path, body)
+    }
+
+    const ref = route.match(/^\/git\/ref\/heads\/(.+)$/)
+    if (ref && method === 'GET') {
+      const sha = repo.branches.get(decodeURIComponent(ref[1]))
+      return sha ? respond(200, { object: { sha } }) : notFound()
+    }
+    if (route === '/git/refs' && method === 'POST') {
+      const name = body.ref.replace(/^refs\/heads\//, '')
+      if (repo.branches.has(name)) {
+        return respond(422, { message: 'Reference already exists' })
+      }
+      repo.branches.set(name, body.sha)
+      return respond(201, { ref: body.ref, object: { sha: body.sha } })
+    }
+    const head = route.match(/^\/git\/refs\/heads\/(.+)$/)
+    if (head && method === 'DELETE') {
+      return repo.branches.delete(decodeURIComponent(head[1]))
+        ? new Response(null, { status: 204 })
+        : respond(422, { message: 'Reference does not exist' })
+    }
+
+    if (route === '/pulls' && method === 'POST') {
+      const number = repo.pulls.size + 400
+      repo.pulls.set(number, {
+        title: body.title,
+        head: body.head,
+        base: body.base,
+        from: repo.branches.get(body.base)!,
+      })
+      return respond(201, {
+        number,
+        html_url: `https://github.com/stevemckinney/iamsteve/pull/${number}`,
+      })
+    }
+    const merge = route.match(/^\/pulls\/(\d+)\/merge$/)
+    if (merge && method === 'PUT') return mergePull(repo, Number(merge[1]))
+
+    if (route === '/deployments' && method === 'GET') {
+      const sha = url.searchParams.get('sha')
+      return respond(
+        200,
+        repo.deployments
+          .filter((deployment) => deployment.sha === sha)
+          .filter(
+            (deployment) =>
+              Date.now() - deployment.created >= repo.deployTime * 0.2
+          )
+          .map(({ id, sha }) => ({ id, sha, environment: 'Production' }))
+      )
+    }
+    const statuses = route.match(/^\/deployments\/(\d+)\/statuses$/)
+    if (statuses && method === 'GET') {
+      const deployment = repo.deployments.find(
+        ({ id }) => id === Number(statuses[1])
+      )
+      if (!deployment) return notFound()
+      const done = Date.now() - deployment.created >= repo.deployTime
+      return respond(200, [{ state: done ? 'success' : 'in_progress' }])
+    }
+
+    return notFound()
+  }
+}
+
+// One shared repository for the dev server, with the site’s live notes on
+// main and a couple of drafts
+let shared: Promise<GitHub> | undefined
+
+export function fakeGitHub() {
+  shared ??= (async () => {
+    const live = import.meta.glob('../../content/notes/*.md', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>
+    const repo = new FakeRepo(
+      {
+        main: Object.fromEntries(
+          Object.entries(live).map(([file, text]) => [
+            `content/notes/${file.split('/').pop()}`,
+            text,
+          ])
+        ),
+        drafts: samples,
+      },
+      { deployTime: 9000, busyMerges: 1 }
+    )
+    return createClient('fake', 'stevemckinney/iamsteve', fakeFetch(repo))
+  })()
+  return shared
+}
+
+const samples = {
+  'notes/hanging-punctuation-in-a-text-field.md': `---
+title: 'Hanging punctuation in a text field'
+date: '2026-11-29T20:14:00.000Z'
+status: draft
+---
+
+Writing apps that hang their markup, so a heading’s marks sit out in the margin, keep the text’s edge clean while you write.
+
+## Why it matters
+
+- The edge of the text stays put
+- Lists line up with paragraphs
+- Quotes read as quotes
+
+> The best tools disappear while you use them.
+`,
+  'notes/notes-from-the-phone.md': `---
+title: 'Notes from the phone'
+date: '2026-11-30T08:02:00.000Z'
+status: draft
+---
+
+A quick test of writing on the go, with an <Icon icon="pen" size={16} variant="none" /> inline.
+`,
+}
+
+async function listFiles(repo: FakeRepo, query: string) {
+  const tree = async (expression: string) => {
+    const [branch, folder] = expression.split(':')
+    const files = repo.files(branch)
+    if (!files) return null
+    const entries = []
+    for (const [path, text] of files) {
+      if (path.slice(0, path.lastIndexOf('/')) !== folder) continue
+      entries.push({
+        name: path.slice(folder.length + 1),
+        type: 'blob',
+        object: { oid: await blobSha(text), text },
+      })
+    }
+    return { entries }
+  }
+  const expressions = [
+    ...query.matchAll(/(\w+): object\(expression: "([^"]+)"\)/g),
+  ]
+  const repository: Record<string, unknown> = {}
+  for (const [, alias, expression] of expressions) {
+    repository[alias] = await tree(expression)
+  }
+  return respond(200, { data: { repository } })
+}
+
+async function getFile(repo: FakeRepo, path: string, branch: string) {
+  const text = repo.files(branch)?.get(path)
+  if (text === undefined) return notFound()
+  return respond(200, { path, sha: await blobSha(text), content: encode(text) })
+}
+
+async function putFile(
+  repo: FakeRepo,
+  path: string,
+  body: { content: string; sha?: string; branch: string }
+) {
+  const files = repo.files(body.branch)
+  if (!files) return notFound()
+  const current = files.get(path)
+  if (current !== undefined && !body.sha) {
+    return respond(422, {
+      message: 'Invalid request.\n\n"sha" wasn’t supplied.',
+    })
+  }
+  if (
+    body.sha &&
+    (current === undefined || (await blobSha(current)) !== body.sha)
+  ) {
+    return respond(409, { message: `${path} does not match ${body.sha}` })
+  }
+  const text = decode(body.content)
+  const commit = repo.change(body.branch, (next) => next.set(path, text))
+  return respond(current === undefined ? 201 : 200, {
+    content: { path, sha: await blobSha(text) },
+    commit: { sha: commit },
+  })
+}
+
+async function deleteFile(
+  repo: FakeRepo,
+  path: string,
+  body: { sha: string; branch: string }
+) {
+  const current = repo.files(body.branch)?.get(path)
+  if (current === undefined) return notFound()
+  if ((await blobSha(current)) !== body.sha) {
+    return respond(409, { message: `${path} does not match ${body.sha}` })
+  }
+  const commit = repo.change(body.branch, (next) => next.delete(path))
+  return respond(200, { commit: { sha: commit } })
+}
+
+// A squash merge: what changed on the branch since it left its base, applied
+// to the base as one commit
+function mergePull(repo: FakeRepo, number: number) {
+  const pull = repo.pulls.get(number)
+  if (!pull) return notFound()
+  if (pull.merged)
+    return respond(405, { message: 'Pull Request is not mergeable' })
+  if (repo.busyMerges > 0) {
+    repo.busyMerges--
+    return respond(405, {
+      message: 'Base branch was modified. Review and try the merge again.',
+    })
+  }
+  const before = repo.commits.get(pull.from)!
+  const after = repo.files(pull.head)
+  if (!after) return respond(422, { message: 'Head branch does not exist' })
+  const sha = repo.change(pull.base, (files) => {
+    for (const path of new Set([...before.keys(), ...after.keys()])) {
+      if (before.get(path) === after.get(path)) continue
+      if (after.has(path)) files.set(path, after.get(path)!)
+      else files.delete(path)
+    }
+  })
+  pull.merged = sha
+  if (pull.base === 'main') {
+    repo.deployments.push({
+      id: repo.deployments.length + 1,
+      sha,
+      created: Date.now(),
+    })
+  }
+  return respond(200, { sha, merged: true })
+}
+
+function respond(status: number, data: unknown) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+function notFound() {
+  return respond(404, { message: 'Not Found' })
+}
+
+function randomSha() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(20)), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('')
+}
+
+// Git’s own blob sha, so a file’s sha is the same on every branch, as it is
+// on GitHub
+async function blobSha(text: string) {
+  const bytes = new TextEncoder().encode(text)
+  const header = new TextEncoder().encode(`blob ${bytes.length}\0`)
+  const data = new Uint8Array(header.length + bytes.length)
+  data.set(header)
+  data.set(bytes, header.length)
+  const digest = await crypto.subtle.digest('SHA-1', data)
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('')
+}

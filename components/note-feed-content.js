@@ -7,10 +7,7 @@ import styles from '@/components/mdx-note.module.css'
 const mdxComponents = {
   ...noteComponents,
   p: (props) => (
-    <p
-      className="not-first:indent-8 [&>a]:indent-0 [.not-prose_&]:indent-0 [.not-prose_&]:text-base text-ui-body mb-2"
-      {...props}
-    />
+    <p className="[.not-prose_&]:text-base text-ui-body mb-2" {...props} />
   ),
 }
 

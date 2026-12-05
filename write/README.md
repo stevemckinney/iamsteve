@@ -1,0 +1,66 @@
+# Write
+
+The writing app for iamsteve.me’s notes, at `write.iamsteve.me`. It runs on Cloudflare as a Worker behind Cloudflare Access, apart from the site, which stays on Vercel. The page is React with Loupe’s components, and the Worker is the only part that talks to GitHub.
+
+## How it works
+
+- A draft is `notes/<name>.md` on the `drafts` branch, the same file iA Writer opens, so a note can start in either and finish in the other. The app saves it a few seconds after typing stops, and when it goes to the background.
+- What’s typed is kept on the device as well, so a lapsed sign-in or a dropped signal never loses any of it.
+- It works without a signal once it’s been opened with one, with the notes it last loaded. What you write offline, new notes included, goes to GitHub when the connection comes back, and a note that changed on another device meanwhile asks which version to keep. Publishing waits for a connection. The service worker takes pages from the network first, so Access can still ask you to sign in.
+- Before publishing, Claude can proofread the note in British English. Each suggestion can be fixed, ignored, or asked about in your own words, and Claude answers under it and redraws the change, which Fix then takes.
+- Publish, at the top of a draft, does what `/publish` does once you’ve confirmed: a branch off main with `content/notes/<slug>.md`, a pull request, a squash merge, and the draft off the drafts branch. Then it watches Vercel’s deploy until the note is live, and the button becomes a Live badge that opens it on the site.
+- If the connection drops part way through publishing, the Worker carries on to the end, and publishing again finds it done rather than refusing. Its branches are under `write/`, so one left by a try that stopped is cleared on the next.
+- Unpublish, in the ⋯ menu of a live note, takes it back to the drafts branch through a pull request the same way.
+- An edit to a live note waits for Publish changes, which goes through a pull request too. A new title moves the note to its new address.
+- A save that started from an older version of the file, because it changed on another device, asks which version to keep rather than overwriting it. A save that landed but whose answer was lost on a weak signal counts as this device’s own, so it neither asks nor starts the note twice.
+
+The address comes from the title, by the rule `scripts/process-notes.js` uses, as the Process notes action renames any note whose filename doesn’t match. Publishing stops at a line starting with `# ` outside fenced code, which the action strips, and at markup MDX can’t compile, such as a tag left open, which would stop the site’s build. Either way it says which line.
+
+## Writing
+
+- Markdown shows as you type, with its marks quieter than the words.
+- Quotes curl as you type, except in code and in a component’s props.
+- Return carries on a list or quote, and on an empty item ends it with the blank line Markdown needs.
+- A quote whose last line starts with an em dash takes that line as its citation, which the site shows under it as a caption. Citation, in the command menu, adds one.
+- A link pasted over words links them. ⌘B, ⌘I and ⌘K on a keyboard.
+- The bar sits on the keyboard on a phone and floats at the foot of the window on a computer.
+- The + in the bar inserts one of the site’s components, with a form for its props. With the cursor in one, the bar offers to edit it in the same form. The components and their props are listed in `components/mdx-props.js`, beside the site’s own MDX components, so a new one goes in both.
+- A tweet goes in from its address. The Worker asks X for its words, author and date once, as it goes in, and the site shows it as a card with nothing loaded from X when the note’s read. The words can be changed, or written in by hand if X won’t say.
+
+## Running it
+
+```sh
+pnpm install
+pnpm dev
+```
+
+The dev server talks to a stand-in for GitHub, `worker/fake.ts`, which holds the site’s live notes and two sample drafts in memory. Nothing reaches the real repository, and restarting the server starts it afresh. A merge there goes live after nine seconds, to show the deploy.
+
+`pnpm test` runs the tests and `pnpm typecheck` checks the types.
+
+This folder is its own pnpm project, so the site’s install, lockfile and Vercel build never include it. The site’s ESLint skips it, and its Tailwind doesn’t scan it.
+
+## Setting it up
+
+Once, in this order, so the address is never open:
+
+1. In Cloudflare, turn on Zero Trust on the free plan and pick a team name.
+2. On GitHub, create an OAuth app with `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback` as its callback URL. Add it in Zero Trust as a GitHub login method.
+3. In Zero Trust, add a self-hosted Access application for `write.iamsteve.me`, with a policy that allows only your GitHub account. A month’s session means signing in about once a month.
+4. Put the team’s address and the application’s audience tag in `ACCESS_TEAM` and `ACCESS_AUD` in `wrangler.jsonc`. Neither is secret.
+5. Create a fine-grained GitHub token for `stevemckinney/iamsteve` only: Contents and Pull requests to read and write, and Deployments to read.
+6. Deploy with `pnpm run deploy`, after `pnpm exec wrangler login` the first time. Then store the token with `pnpm exec wrangler secret put GITHUB_TOKEN`, and the email address on your GitHub account with `pnpm exec wrangler secret put ACCESS_EMAIL`. The Worker answers that address alone, and as a secret it stays out of this public repository. Proofreading needs an Anthropic API key, stored with `pnpm exec wrangler secret put ANTHROPIC_API_KEY`.
+
+On the iPhone, open the address in Safari and add it to the Home Screen. The site’s typefaces come from its Adobe Fonts kit, which needs `write.iamsteve.me` in its web project’s domains; until then the app uses the system’s.
+
+## Icons
+
+The icon is the pencil from the site’s icon set, green `#092E24` on `#FCF9F8` to match iamsteve.me’s own. Its source is `icon-write.icon` in Icon Composer. The PNG icons come from its iOS Default export, set on `#FCF9F8` so iOS can round the corners itself. The SVG artwork is `icon/write-icon.svg`, with `icon/write-icon-16.svg` drawn for the 16px favicon; `icon.svg`, the maskable icon and the 32 and 48px favicons are rendered from those. All six live in `public/`: `favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`.
+
+## Security
+
+- Access stops anyone else before a request reaches the Worker. The Worker checks the token Access adds as well, and that it’s yours, so a policy set too wide still lets no one else in.
+- The Worker answers only at `write.iamsteve.me`. Its workers.dev and preview addresses are off, as they’d sit outside Access.
+- The GitHub token is a Worker secret, never in the repo or the browser.
+- The Worker writes only `notes/*.md` on the drafts branch and `content/notes/*.md` on main, and takes changes only as JSON from its own page.
+- It deploys from your machine, so nothing in the repo’s CI holds a Cloudflare token.

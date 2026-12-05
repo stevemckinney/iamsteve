@@ -6,6 +6,9 @@ const { execSync } = require('child_process')
 const NOTES_DIR = path.join(process.cwd(), 'content/notes')
 const RESULTS_FILE = path.join(process.cwd(), '.notes-processing-results.json')
 
+// From lib/note-heading.mjs, which the writing app shares, loaded before main
+let findHeading
+
 function slugify(text) {
   return text
     .toLowerCase()
@@ -31,9 +34,9 @@ function getUniqueFilename(dir, baseName) {
 
 function extractTitleFromContent(body) {
   // Try to find first H1 heading
-  const h1Match = body.match(/^#\s+(.+)$/m)
-  if (h1Match) {
-    return h1Match[1].trim()
+  const heading = findHeading(body)
+  if (heading) {
+    return heading.title
   }
 
   // Try first non-empty line as fallback
@@ -70,15 +73,19 @@ function processNote(filePath, existingFiles) {
   let modified = false
   const changes = []
 
-  // Extract H1 title before stripping, then remove from body
-  const h1Match = body.match(/^#\s+(.+)$/m)
-  if (h1Match) {
+  // Extract H1 title before stripping, then remove from body. A # line in
+  // fenced code is a comment or an example, so it stays
+  const heading = findHeading(body)
+  if (heading) {
     if (!frontmatter.title) {
-      frontmatter.title = h1Match[1].trim()
+      frontmatter.title = heading.title
       changes.push(`Added title from content: "${frontmatter.title}"`)
       modified = true
     }
-    body = body.replace(/^#\s+.+$\n?/m, '').replace(/^\n+/, '')
+    body = (body.slice(0, heading.start) + body.slice(heading.end)).replace(
+      /^\n+/,
+      ''
+    )
     modified = true
     changes.push('Stripped H1 from body')
   }
@@ -279,4 +286,7 @@ function main() {
   console.log(`\nDone. ${hasChanges ? 'Changes made.' : 'No changes needed.'}`)
 }
 
-main()
+import('../lib/note-heading.mjs').then((module) => {
+  findHeading = module.findHeading
+  main()
+})
