@@ -52,8 +52,18 @@ export const metadata = {
       {
         url: '/images/twitter-card.png',
         width: 1200,
-        height: 600,
+        height: 630,
         alt: 'iamsteve — design and code blog',
+      },
+    ],
+    // Plays in iMessage and Telegram, everywhere else shows the image
+    videos: [
+      {
+        url: `${siteMetadata.siteUrl}/video/og-v1.mp4`,
+        secureUrl: `${siteMetadata.siteUrl}/video/og-v1.mp4`,
+        type: 'video/mp4',
+        width: 1200,
+        height: 630,
       },
     ],
   },
