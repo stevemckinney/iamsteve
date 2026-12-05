@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" class="stroke-currentcolor fill-s1 sw-2 sl-r" focusable="false" aria-hidden="true"><rect class="b" x="1" y="6" width="14" height="8"/><polygon class="b" points="15 6 1 6 1 2 7 2 7.667 3 15 3 15 6"/></svg>
+<svg viewBox="0 0 16 16">
+  <g class="category">
+    <path d="M2 3.75V2.5a.5.5 0 0 1 .5-.5h2.293a.5.5 0 0 1 .353.146l.708.708A.5.5 0 0 0 6.207 3h7.543a.25.25 0 0 1 .25.25V4a.25.25 0 0 1-.25.25H2.5a.5.5 0 0 1-.5-.5M1.559 5H14.44a.5.5 0 0 1 .497.555l-.889 8a.5.5 0 0 1-.497.445H2.448a.5.5 0 0 1-.497-.445l-.89-8A.5.5 0 0 1 1.56 5" class="fill-current"/>
+  </g>
+</svg>

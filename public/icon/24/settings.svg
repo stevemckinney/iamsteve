@@ -1,8 +1,5 @@
 <svg viewBox="0 0 24 24">
-  <g class="settings">
-    <path d="M8 9v12" class="stroke-current stroke-2 sl-r"/>
-    <circle cx="8" cy="6" r="3" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="M16 3v12" class="stroke-current stroke-2 sl-r"/>
-    <circle cx="16" cy="18" r="3" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
+  <g class="settings" transform="scale(1.5)">
+    <path fill-rule="evenodd" d="M4.25 2.5v1.379a2.25 2.25 0 0 1 0 4.242V13.5a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V8.121a2.25 2.25 0 0 1 0-4.242V2.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5m4.5 0v5.879a2.25 2.25 0 0 1 0 4.242v.879a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5v-.879a2.25 2.25 0 0 1 0-4.242V2.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5m4.5 0v2.879a2.25 2.25 0 0 1 0 4.242V13.5a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V9.621a2.25 2.25 0 0 1 0-4.242V2.5a.5.5 0 0 1 .5-.5h.5a.5.5 0 0 1 .5.5M3.5 6.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5m4.5 4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5m4.5-3a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5" class="fill-current"/>
   </g>
 </svg>

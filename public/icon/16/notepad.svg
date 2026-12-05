@@ -1,9 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="notepad">
-    <path d="M4 14a1 1 0 0 1-1-1V2.667C3 2.298 3.298 2 3.667 2h8.666c.368 0 .667.298.667.667V13c0 .552-.444 1-.996 1H4Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="M6 2v2" class="stroke-current stroke-2 sl-r"/>
-    <path d="M10 2v2" class="stroke-current stroke-2 sl-r"/>
-    <path d="M6 7h2" class="stroke-current stroke-2 sl-r"/>
-    <path d="M6 10h4" class="stroke-current stroke-2 sl-r"/>
+    <path fill-rule="evenodd" d="M3 2a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v1.5H3zm0 2.25h10V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm2 3.5c0 .138.111.25.25.25h5.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25h-5.5a.25.25 0 0 0-.25.25zm0 2c0 .138.111.25.25.25h5.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25h-5.5a.25.25 0 0 0-.25.25zm0 2c0 .138.111.25.25.25h3a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25h-3a.25.25 0 0 0-.25.25z" class="fill-current"/>
   </g>
 </svg>

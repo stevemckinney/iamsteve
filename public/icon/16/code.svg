@@ -1,7 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="code">
-    <rect width="14" height="12" x="1" y="2" class="fill-(--icon-fill) stroke-current stroke-2 sl-r" rx="1"/>
-    <path d="m5 6 2 2-2 2" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M9 10h2" class="fill-none stroke-current stroke-2 sl-r"/>
+    <path fill-rule="evenodd" d="M2.5 2h11A1.5 1.5 0 0 1 15 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5v-9A1.5 1.5 0 0 1 2.5 2m.837 9.858-.176-.177a.5.5 0 0 1 0-.707l1.205-1.206-1.205-1.205a.5.5 0 0 1 0-.708l.176-.176a.5.5 0 0 1 .707 0L5.78 9.414a.5.5 0 0 1 0 .706l-1.736 1.736a.5.5 0 0 1-.708 0M7 10.75h1.75a.5.5 0 0 1 .5.5v.25a.5.5 0 0 1-.5.5H7a.5.5 0 0 1-.5-.5v-.25a.5.5 0 0 1 .5-.5" class="fill-current"/>
   </g>
 </svg>

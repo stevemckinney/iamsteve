@@ -1,0 +1,9 @@
+<svg viewBox="0 0 24 24">
+  <g class="save" transform="scale(1.5)">
+    <g fill-rule="evenodd" class="fill-current">
+      <rect width="1.5" height="8" x="7.25" y="3.5" rx=".5"/>
+      <path d="m3.404 7.197.353-.354a.5.5 0 0 1 .707 0L8 10.38l3.536-3.536a.5.5 0 0 1 .707 0l.353.354a.5.5 0 0 1 0 .707l-4.242 4.242a.5.5 0 0 1-.708 0L3.404 7.904a.5.5 0 0 1 0-.707"/>
+      <rect width="10.5" height="1.5" x="2.75" y="13.25" rx=".5"/>
+    </g>
+  </g>
+</svg>

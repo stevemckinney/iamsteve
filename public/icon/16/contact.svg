@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" class="fill-none stroke-currentcolor sl-r" focusable="false" aria-hidden="true"><polyline class="fill-s1 sw-2" points="2 5.286 1 6 1 15 15 15 15 6 13.999 5.285"/><polygon class="fill-white" points="14 7 14 3 2 3 2 7 1 7 8 11 15 7 14 7"/><polyline class="sw-2" points="1 7 8 11 15 7"/><line class="sw-2" x1="10.79676" y1="2.99769" x2="8" y2="1"/><line class="sw-2" x1="8" y1="1" x2="5.20058" y2="2.99958"/><polyline class="sw-2" points="2 7 2 3 14 3 14 7"/></svg>
+<svg viewBox="0 0 16 16">
+  <g class="contact">
+    <g fill-rule="evenodd" class="fill-current">
+      <path d="m8.872 1.623 5.558 3.97a.5.5 0 0 1 0 .814L12.395 7.86A.25.25 0 0 1 12 7.656V5.5a.5.5 0 0 0-.41-.492L11.5 5h-7a.5.5 0 0 0-.5.5v2.156a.25.25 0 0 1-.395.204L1.57 6.407a.5.5 0 0 1 0-.814l5.558-3.97a1.5 1.5 0 0 1 1.744 0"/>
+      <path d="m1.649 7.545 5.48 4.06a1.5 1.5 0 0 0 1.757.022l5.47-3.85a.25.25 0 0 1 .394.205V14.5a.5.5 0 0 1-.5.5H1.75a.5.5 0 0 1-.5-.5V7.746a.25.25 0 0 1 .399-.2"/>
+    </g>
+  </g>
+</svg>

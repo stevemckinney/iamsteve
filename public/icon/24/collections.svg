@@ -1,7 +1,8 @@
 <svg viewBox="0 0 24 24">
-  <g class="collections">
-    <path d="M8 6H3v15h5V6Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="m17.812 4.005-4.83 1.294 4.209 15.706 4.83-1.294-4.21-15.706Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="M13 3H8v18h5V3Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
+  <g class="collections" transform="scale(1.5)">
+    <g fill-rule="evenodd" class="fill-current">
+      <path d="M5 13.5v-11a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5m4 0v-11a.5.5 0 0 0-.5-.5h-2a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5h2a.5.5 0 0 0 .5-.5"/>
+      <path d="M14.762 12.924 11.915 2.3a.5.5 0 0 0-.613-.353l-1.932.517a.5.5 0 0 0-.353.613L11.864 13.7a.5.5 0 0 0 .612.353l1.932-.517a.5.5 0 0 0 .354-.613"/>
+    </g>
   </g>
 </svg>

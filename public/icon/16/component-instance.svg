@@ -1,5 +1,5 @@
 <svg viewBox="0 0 16 16">
-  <g class="component / instance">
-    <path d="M7.293 1.636a1 1 0 0 1 1.414 0l5.657 5.657a1 1 0 0 1 0 1.414l-5.657 5.657a1 1 0 0 1-1.414 0L1.636 8.707a1 1 0 0 1 0-1.414l5.657-5.657Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
+  <g class="component-instance">
+    <path fill-rule="evenodd" d="m8.708 1.418 5.874 5.876a1 1 0 0 1 0 1.414l-5.874 5.874a1 1 0 0 1-1.414 0L1.418 8.708a1 1 0 0 1 0-1.414l5.876-5.876a1 1 0 0 1 1.414 0" class="fill-current"/>
   </g>
 </svg>

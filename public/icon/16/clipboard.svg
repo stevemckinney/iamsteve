@@ -1,6 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="clipboard">
-    <path d="M3 2h10v12H3z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="M7 2h2v1H7z" class="fill-none stroke-current stroke-2 sl-s"/>
+    <path fill-rule="evenodd" d="M3.75 15a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 3.75 2h1v1a1.5 1.5 0 0 0 1.5 1.5h3.5a1.5 1.5 0 0 0 1.5-1.5V2h1a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5zm2.5-11.25A.75.75 0 0 1 5.5 3V1.75A.75.75 0 0 1 6.25 1h3.5a.75.75 0 0 1 .75.75V3a.75.75 0 0 1-.75.75z" class="fill-current"/>
   </g>
 </svg>
