@@ -85,9 +85,9 @@ function Desktop({ pathname, categories }) {
     >
       <ul className="flex justify-between md:gap-6 lg:gap-8 2xl:py-0.5 items-center">
         {navigation.map((link) => {
-          const isLibrary = link.title === 'Blog'
+          const isBlog = link.title === 'Blog'
 
-          if (isLibrary) {
+          if (isBlog) {
             return (
               <li key={link.href} className="relative -mr-1 group/library">
                 <MenuTrigger>
