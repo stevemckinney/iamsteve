@@ -35,7 +35,7 @@ export const metadata = {
       {
         url: siteMetadata.socialBanner,
         width: 1200,
-        height: 600,
+        height: 630,
         alt: 'iamsteve — notes',
       },
     ],
