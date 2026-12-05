@@ -1,7 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="calendar">
-    <rect width="12" height="10" x="2" y="3" class="fill-current stroke-current stroke-2 sl-r" rx="1"/>
-    <path d="M3 5h10" class="fill-none stroke-current stroke-2 sl-r"/>
-    <rect width="10" height="6" x="3" y="6" class="fill-(--icon-fill)" rx=".5"/>
+    <path fill-rule="evenodd" d="M2.5 15A1.5 1.5 0 0 1 1 13.5v-11A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5zm0-10v8.5h11V5z" class="fill-current"/>
   </g>
 </svg>

@@ -1,5 +1,5 @@
 <svg viewBox="0 0 24 24">
-  <g class="caret-up">
-    <path d="m17 15-5-8-5 8h10Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
+  <g class="caret-up" transform="scale(1.5)">
+    <path fill-rule="evenodd" d="M4.934 10h6.132a.5.5 0 0 0 .416-.777L8.417 4.624a.5.5 0 0 0-.832 0L4.518 9.223a.5.5 0 0 0 .416.777" class="fill-current"/>
   </g>
 </svg>

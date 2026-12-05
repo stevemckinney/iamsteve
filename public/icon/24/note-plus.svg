@@ -1,10 +1,9 @@
 <svg viewBox="0 0 24 24">
-  <g class="note-plus">
-    <rect width="16" height="18" x="4" y="3" class="fill-(--icon-fill)" rx="1"/>
-    <path d="M13 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v10" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M8 7h3" class="stroke-current stroke-2 sl-r"/>
-    <path d="M8 11h8" class="stroke-current stroke-2 sl-r"/>
-    <path d="M15 18h4" class="stroke-current stroke-2 sl-r"/>
-    <path d="M17 16v4" class="stroke-current stroke-2 sl-r"/>
+  <g class="note-plus" transform="scale(1.5)">
+    <g fill-rule="evenodd" class="fill-current">
+      <path d="M12.5 12.75v-.5a.25.25 0 0 0-.25-.25h-3.5a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h3.5a.25.25 0 0 0 .25-.25"/>
+      <path d="M11 14.25v-3.5a.25.25 0 0 0-.25-.25h-.5a.25.25 0 0 0-.25.25v3.5c0 .138.112.25.25.25h.5a.25.25 0 0 0 .25-.25"/>
+      <path d="M12 1a1 1 0 0 1 1 1v6.25a1 1 0 0 1-1 1H8.75a1.5 1.5 0 0 0-1.5 1.5v3.75a.5.5 0 0 1-.5.5H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4.75 5a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h4.5a.25.25 0 0 0 .25-.25v-.5A.25.25 0 0 0 9.25 5zm0-2.5a.25.25 0 0 0-.25.25v.5c0 .138.112.25.25.25h6.5a.25.25 0 0 0 .25-.25v-.5a.25.25 0 0 0-.25-.25z" class="fill-current"/>
+    </g>
   </g>
 </svg>
