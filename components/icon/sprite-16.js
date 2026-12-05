@@ -165,6 +165,14 @@ const Sprite16 = (props) => (
           </g>
         </g>
       </symbol>
+      <symbol id="bee-16" viewBox="0 0 16 16">
+        <g className="bee">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M5.25 4.75c0-.536.154-1.037.419-1.46a.245.245 0 0 0-.028-.295 1.87 1.87 0 0 0-1.391-.619.625.625 0 1 1 0-1.25c.93 0 1.764.405 2.336 1.05.073.082.186.11.285.066A2.7 2.7 0 0 1 7.999 2c.401 0 .783.086 1.128.24.1.046.212.017.285-.065a3.12 3.12 0 0 1 2.336-1.05.625.625 0 1 1 0 1.25c-.552 0-1.048.238-1.391.619a.245.245 0 0 0-.028.295 2.74 2.74 0 0 1 .255 2.398c-.036.1-.13.17-.238.167-.884-.022-1.665.171-2.21.559a.24.24 0 0 1-.282-.006c-.543-.383-1.319-.575-2.198-.553a.25.25 0 0 1-.242-.167 2.8 2.8 0 0 1-.164-.938M8 11.925a8.7 8.7 0 0 1-2.405-.34c-.098-.028-.106-.163-.013-.205.93-.424 1.719-.981 2.245-1.582.09-.103.248-.112.338-.009.527.604 1.318 1.165 2.253 1.591.093.042.085.177-.013.206-.764.22-1.57.339-2.405.339M8 14.7a4.1 4.1 0 0 1-3.803-2.565.131.131 0 0 1 .171-.171A9.5 9.5 0 0 0 8 12.675a9.3 9.3 0 0 0 3.602-.717.131.131 0 0 1 .172.171C11.17 13.633 9.722 14.7 8 14.7m.169-7.187c.413-1.024 2.285-1.233 4.179-.468s3.095 2.216 2.681 3.24c-.413 1.024-2.285 1.233-4.179.468s-3.095-2.216-2.681-3.24" />
+            <path d="M.969 10.286c-.413-1.024.786-2.474 2.681-3.24 1.894-.765 3.766-.555 4.179.468s-.786 2.474-2.681 3.24c-1.894.765-3.766.555-4.179-.468" />
+          </g>
+        </g>
+      </symbol>
       <symbol id="blog-16" viewBox="0 0 16 16">
         <g className="blog">
           <path
@@ -290,6 +298,14 @@ const Sprite16 = (props) => (
           />
         </g>
       </symbol>
+      <symbol id="checkmark-underline-16" viewBox="0 0 16 16">
+        <g className="checkmark-underline">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="m13.303 4.036.354.353a.5.5 0 0 1 0 .707l-7.071 7.071a.5.5 0 0 1-.707 0L2.343 8.632a.5.5 0 0 1 0-.707l.354-.354a.5.5 0 0 1 .707 0L6.232 10.4l6.364-6.363a.5.5 0 0 1 .707 0" />
+            <rect width="10" height="1.5" x="3" y="13.5" rx=".5" />
+          </g>
+        </g>
+      </symbol>
       <symbol id="clipboard-16" viewBox="0 0 16 16">
         <g className="clipboard">
           <path
@@ -306,6 +322,14 @@ const Sprite16 = (props) => (
             d="M2.25 13.5v-10A1.5 1.5 0 0 1 3.75 2h1v1a1.5 1.5 0 0 0 1.5 1.5h3.5a1.5 1.5 0 0 0 1.5-1.5V2h1a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-8.5a1.5 1.5 0 0 1-1.5-1.5m4.495-1.902L5.012 9.866a.375.375 0 0 1 0-.53l.354-.354a.375.375 0 0 1 .53 0l1.114 1.114 3.094-3.094a.375.375 0 0 1 .53 0l.354.353a.375.375 0 0 1 0 .53l-3.713 3.713a.375.375 0 0 1-.53 0M5.5 3V1.75A.75.75 0 0 1 6.25 1h3.5a.75.75 0 0 1 .75.75V3a.75.75 0 0 1-.75.75h-3.5A.75.75 0 0 1 5.5 3"
             className="fill-current"
           />
+        </g>
+      </symbol>
+      <symbol id="clock-reverse-16" viewBox="0 0 16 16">
+        <g className="clock-reverse">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M2.02 7.5a6.5 6.5 0 1 1 1.884 5.096l1.06-1.06A5 5 0 1 0 3.526 7.5h.705a.25.25 0 0 1 .195.406L3.14 9.512a.5.5 0 0 1-.78 0L1.075 7.906A.25.25 0 0 1 1.27 7.5z" />
+            <path d="M8.25 4h.5a.5.5 0 0 1 .5.5v3.19l1.677 1.676a.5.5 0 0 1 0 .707l-.354.354a.5.5 0 0 1-.707 0l-1.97-1.97a.5.5 0 0 1-.146-.353V4.5a.5.5 0 0 1 .5-.5" />
+          </g>
         </g>
       </symbol>
       <symbol id="close-16" viewBox="0 0 16 16">
@@ -835,6 +859,24 @@ const Sprite16 = (props) => (
           />
         </g>
       </symbol>
+      <symbol id="sidebar-bottom-16" viewBox="0 0 16 16">
+        <g className="sidebar-bottom">
+          <path
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m.5 6.5v4h9v-4z"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
+      <symbol id="sidebar-bottom-closed-16" viewBox="0 0 16 16">
+        <g className="sidebar-bottom-closed">
+          <path
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m.5 9v1.5h9V11z"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
       <symbol id="sidebar-left-16" viewBox="0 0 16 16">
         <g className="sidebar-left">
           <path
@@ -844,11 +886,38 @@ const Sprite16 = (props) => (
           />
         </g>
       </symbol>
+      <symbol id="sidebar-left-closed-16" viewBox="0 0 16 16">
+        <g className="sidebar-left-closed">
+          <path
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m.5 1.5v9H5v-9z"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
       <symbol id="sidebar-right-16" viewBox="0 0 16 16">
         <g className="sidebar-right">
           <path
             fillRule="evenodd"
             d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m5.5 1.5v9h4v-9z"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
+      <symbol id="sidebar-right-closed-16" viewBox="0 0 16 16">
+        <g className="sidebar-right-closed">
+          <path
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m8 1.5v9h1.5v-9z"
+            className="fill-current"
+          />
+        </g>
+      </symbol>
+      <symbol id="square-info-16" viewBox="0 0 16 16">
+        <g className="square-info">
+          <path
+            fillRule="evenodd"
+            d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m5 3.75a1 1 0 1 0 0-2 1 1 0 0 0 0 2M7.75 7h.5a.5.5 0 0 1 .5.5v4.25a.5.5 0 0 1-.5.5h-.5a.5.5 0 0 1-.5-.5V7.5a.5.5 0 0 1 .5-.5"
             className="fill-current"
           />
         </g>
@@ -916,6 +985,18 @@ const Sprite16 = (props) => (
             d="M5 4.5v10a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5m5 3v7a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5m5-6v13a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5"
             className="fill-current"
           />
+        </g>
+      </symbol>
+      <symbol id="website-16" viewBox="0 0 16 16">
+        <g className="website">
+          <g fillRule="evenodd" className="fill-current">
+            <path d="M2.5 2h11A1.5 1.5 0 0 1 15 3.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5v-9A1.5 1.5 0 0 1 2.5 2m11 3.5V12a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V5.5A.5.5 0 0 1 3 5h10a.5.5 0 0 1 .5.5" />
+            <path d="M5.25 5h1.5v7.5h-1.5z" />
+            <path
+              d="M6.75 5H13a.5.5 0 0 1 .5.5V12a.5.5 0 0 1-.5.5H6.75zm-1.5 0v7.5H3a.5.5 0 0 1-.5-.5V5.5A.5.5 0 0 1 3 5z"
+              opacity=".2"
+            />
+          </g>
         </g>
       </symbol>
     </defs>
