@@ -1,13 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="envelope">
-    <g class="fill-(--icon-fill) stroke-current stroke-2 sl-r">
-      <path d="M2 5.29 1 6v9h14V6l-1-.72"/>
-      <path d="M2 5.29 1 6v9h14V6l-1-.72"/>
-    </g>
-    <path d="M14 7V3H2v4H1l7 4 7-4h-1Z" class="fill-(--icon-fill-bg)"/>
-    <path d="m1 7 7 4 7-4" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M10.8 3 8 1" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M8 1 5.2 3" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M2 7V3h12v4" class="fill-none stroke-current stroke-2 sl-r"/>
+    <g class="fill-current" fill-rule="evenodd"><path d="m1.365 7.18 4.279 2.14a.25.25 0 0 1 .031.428l-2.498 1.738a.4.4 0 0 0-.179.321.374.374 0 0 0 .592.305l3.072-2.138a.25.25 0 0 1 .254-.018l.41.205c.425.213.923.216 1.348.002l.415-.207a.25.25 0 0 1 .254.018l3.061 2.132c.07.049.15.077.227.077a.374.374 0 0 0 .209-.684l-2.511-1.75a.25.25 0 0 1 .031-.428l4.279-2.14a.26.26 0 0 1 .243.01.25.25 0 0 1 .118.212v4.585a1.03 1.03 0 0 1-.292.72A1 1 0 0 1 14 13H2.01a1.03 1.03 0 0 1-.719-.292A1 1 0 0 1 1 12V7.403a.248.248 0 0 1 .361-.222z"/><path d="M1 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v1.69a.5.5 0 0 1-.276.447l-6.5 3.25a.5.5 0 0 1-.447 0l-6.5-3.25a.5.5 0 0 1-.276-.447z"/></g>
   </g>
 </svg>

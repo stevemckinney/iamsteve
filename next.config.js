@@ -322,12 +322,12 @@ const nextConfig = {
       },
       {
         source: '/apple-touch-icon-precomposed.png',
-        destination: '/static/apple-touch-icon.png',
+        destination: '/apple-icon.png',
         permanent: true,
       },
       {
         source: '/android.png',
-        destination: '/static/favicon.png',
+        destination: '/icon-192.png',
         permanent: true,
       },
       // Legacy URL redirects

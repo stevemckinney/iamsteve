@@ -162,7 +162,7 @@ export function BadgeText({ children, size, className }) {
         'pt-[2px] text-base font-medium flex-[0_0_auto]',
         'transition-all duration-100 ease-linear',
         'font-body leading-none rounded',
-        'flex items-center text-current relative top-px',
+        'flex items-center text-current',
         size === 16 ? 'h-6' : 'h-8',
         className
       )}

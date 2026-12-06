@@ -1,4 +1,8 @@
-<svg width="16" height="16" viewBox="0 0 16 16" class="fill-none stroke-currentcolor" xmlns="http://www.w3.org/2000/svg">
-  <path d="M11 11L14 14" class="sw-4"/>
-  <circle cx="7" cy="7" r="5" class="fill-white sw-2"/>
+<svg viewBox="0 0 16 16">
+  <g class="search-small">
+    <g fill-rule="evenodd" class="fill-current">
+      <path d="M7 1a6 6 0 1 1 0 12A6 6 0 0 1 7 1m0 1.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9"/>
+      <rect width="5" height="3" x="9.786" y="10.786" rx=".5" transform="rotate(45 12.286 12.285)"/>
+    </g>
+  </g>
 </svg>
