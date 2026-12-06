@@ -179,7 +179,7 @@ function Desktop({ pathname, categories }) {
                                   id={category.slug}
                                   href={category.slug}
                                   textValue={category.title}
-                                  className="flex items-center gap-2 px-4 py-2 rounded-sm font-ui lowercase text-base leading-none text-ui-body data-[focused]:text-heading data-[focused]:bg-neutral-01-50 dark:data-[focused]:bg-fern-1100 transition duration-200 ease-out outline-none cursor-pointer"
+                                  className="flex items-center gap-2 px-4 py-2 rounded-sm font-ui lowercase text-base leading-none text-heading data-[focused]:bg-neutral-01-50 dark:data-[focused]:bg-fern-1100 transition duration-200 ease-out outline-none cursor-pointer"
                                 >
                                   <Icon
                                     icon={category.icon}
