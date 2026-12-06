@@ -143,9 +143,9 @@ export default async function NotesIndex() {
               {/* Dot */}
               <div
                 className={cn(
-                  'sticky top-8.25 self-start mb-10 size-2.5 rounded-full bg-border-medium ring-4 ring-canvas shrink-0',
-                  index > 0 && 'mt-[13px]',
-                  index === 0 && 'mt-0.5'
+                  'sticky top-[34.5px] self-start mb-10 size-2.5 rounded-full bg-border-medium ring-4 ring-canvas shrink-0',
+                  index > 0 && 'mt-[14.5px]',
+                  index === 0 && 'mt-[3.5px]'
                 )}
               />
             </div>
