@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16">
-  <path stroke="color(display-p3 .0353 .1804 .1412)" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M12 14V9H3v4a1 1 0 0 0 1 1h8Zm-1 0h2"/>
-  <path fill="#fff" stroke="color(display-p3 .0353 .1804 .1412)" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" stroke-width="2" d="M13 11V2H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h9Z"/>
+<svg viewBox="0 0 16 16">
+  <g class="book">
+    <path fill-rule="evenodd" d="M2.5 2.5A1.5 1.5 0 0 1 4 1h8.5a1 1 0 0 1 1 1v9.585a.5.5 0 0 1-.333.471 1 1 0 0 0 0 1.884.5.5 0 0 1 .333.471v.085a.5.5 0 0 1-.5.5H4.5a2 2 0 0 1-2-2zm9.499 9.5H4.5a1 1 0 1 0 0 2h7.499a1.25 1.25 0 0 1 0-2M5.5 4.5c0 .138.111.25.25.25h4.5a.25.25 0 0 0 .25-.25V4a.25.25 0 0 0-.25-.25h-4.5A.25.25 0 0 0 5.5 4z" class="fill-current"/>
+  </g>
 </svg>

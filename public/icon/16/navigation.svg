@@ -1,6 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="navigation">
-    <path d="M13 4H3" class="stroke-current stroke-2 sl-r"/>
-    <path d="M13 12H3" class="stroke-current stroke-2 sl-r"/>
+    <path fill-rule="evenodd" d="M2.5 6.75a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5zm0 4a.5.5 0 0 1-.5-.5v-.5a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-.5.5z" class="fill-current"/>
   </g>
 </svg>

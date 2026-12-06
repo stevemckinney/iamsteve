@@ -1,9 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="airplane">
-    <path d="M15 8 5 14v-4l3-2-3-2V2l10 6Z" class="fill-(--icon-fill) stroke-current stroke-2 sl-r"/>
-    <path d="M2 8H1" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="M13 8H8" class="fill-none stroke-current stroke-2 sl-r"/>
-    <circle cx="2" cy="4" r="1" class="fill-current"/>
-    <circle cx="2" cy="12" r="1" class="fill-current"/>
+    <path fill-rule="evenodd" d="m1.382 2.145 1.416 4.248a1 1 0 0 0 .838.678L12 8l-8.364.93a1 1 0 0 0-.838.677l-1.416 4.248a.5.5 0 0 0 .698.605l12.473-6.236a.25.25 0 0 0 0-.448L2.08 1.54a.5.5 0 0 0-.698.605" class="fill-current"/>
   </g>
 </svg>

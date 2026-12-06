@@ -1,6 +1,8 @@
 <svg viewBox="0 0 16 16">
   <g class="arrow-right">
-    <path d="M14 8H2" class="fill-none stroke-current stroke-2 sl-r"/>
-    <path d="m10 12 4-4-4-4" class="fill-none stroke-current stroke-2 sl-r"/>
+    <g fill-rule="evenodd" class="fill-current">
+      <path d="m8.84 12.25 4.242-4.243L8.84 3.764a.5.5 0 0 1 0-.707l.353-.353a.5.5 0 0 1 .707 0l4.95 4.95a.5.5 0 0 1 0 .707L9.9 13.31a.5.5 0 0 1-.707 0l-.353-.354a.5.5 0 0 1 0-.707"/>
+      <rect width="13" height="1.5" x="1" y="7.25" rx=".5"/>
+    </g>
   </g>
 </svg>

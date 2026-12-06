@@ -62,7 +62,10 @@ export default function Search({ className, variant = 'desktop' }) {
         <Icon
           icon="search"
           size={24}
-          className="text-current"
+          className={cn(
+            'text-current',
+            variant === 'desktop' && 'max-lg:size-4'
+          )}
           variant="header"
           aria-hidden="true"
         />
@@ -79,7 +82,6 @@ export default function Search({ className, variant = 'desktop' }) {
             <span className="uppercase">K</span>
           </Kbd>
         )}
-        {variant === 'tabbar' && 'Search'}
       </Button>
       <SearchModal isOpen={isOpen} onOpenChange={setIsOpen} />
     </>
