@@ -11,10 +11,12 @@ import {
   EditorView,
   ViewPlugin,
   keymap,
+  tooltips,
   type DecorationSet,
   type ViewUpdate,
 } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
+import type { Link } from '../../shared/types'
 import {
   endBlock,
   indent,
@@ -24,6 +26,7 @@ import {
   toggleBold,
   toggleItalic,
 } from './format'
+import { linkCompletion } from './links'
 import { smartQuotes } from './quotes'
 import { spacing } from './spacing'
 
@@ -202,12 +205,31 @@ export interface Handlers {
   // Space the bar takes over the foot of the note, so the line being written
   // stays above it
   bottomMargin: () => number
+  // The site’s posts and notes, for a link to one
+  findLinks: () => Promise<Link[]>
 }
 
 export function createExtensions(handlers: Handlers): Extension[] {
   return [
     history(),
     markdown({ base: markdownLanguage }),
+    // Ahead of Return’s own keymap, so Return takes the chosen link
+    linkCompletion(handlers.findLinks),
+    // A list of links keeps clear of the bar, the header and the keyboard
+    tooltips({
+      tooltipSpace: () => {
+        const viewport = window.visualViewport
+        const top = viewport?.offsetTop ?? 0
+        const width = viewport?.width ?? innerWidth
+        const height = viewport?.height ?? innerHeight
+        return {
+          top: top + 72,
+          left: 12,
+          right: width - 12,
+          bottom: top + height - handlers.bottomMargin(),
+        }
+      },
+    }),
     Prec.highest(
       keymap.of([
         { key: 'Enter', run: endBlock },

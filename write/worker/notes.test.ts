@@ -8,6 +8,7 @@ import { createClient } from './github'
 import { FakeRepo, fakeFetch } from './fake'
 import { handle } from './handle'
 import { HttpError } from './http'
+import { listLinks } from './links'
 import type { Proofreader } from './proofread'
 import type { Question } from '../shared/types'
 import {
@@ -487,4 +488,44 @@ describe('frontmatter', () => {
       expect(again.body).toBe(body)
     })
   }
+})
+
+describe('links', () => {
+  it('lists open posts and published notes by their addresses', async () => {
+    const repo = new FakeRepo({
+      main: {
+        'content/notes/a-live-note.md': live,
+        'content/notes/a-stray-draft.md': draft,
+        'content/blog/0176-rules-i-follow.md': `---
+title: 'Rules I follow'
+date: '2025-01-01T00:00:00.000Z'
+status: 'open'
+---
+
+Words.
+`,
+        'content/blog/0177-not-yet.md': `---
+title: 'Not yet'
+date: '2025-02-01T00:00:00.000Z'
+status: 'draft'
+---
+`,
+      },
+    })
+    const gh = createClient('token', 'stevemckinney/iamsteve', fakeFetch(repo))
+    expect(await listLinks(gh)).toEqual([
+      {
+        kind: 'note',
+        title: 'A live note',
+        url: '/notes/a-live-note',
+        date: '2026-03-12T21:01:55.020Z',
+      },
+      {
+        kind: 'post',
+        title: 'Rules I follow',
+        url: '/blog/rules-i-follow',
+        date: '2025-01-01T00:00:00.000Z',
+      },
+    ])
+  })
 })

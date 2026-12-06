@@ -15,6 +15,7 @@ import {
   indent,
   insertLink,
   insertParagraph,
+  linkTo,
   outdent,
   setHeading,
   toggleBold,
@@ -111,6 +112,18 @@ describe('format', () => {
     const { view, show } = editor('See |the site|')
     insertLink(view)
     expect(show()).toBe('See [the site](|)')
+  })
+
+  it('starts a link to a post or note with [[', () => {
+    const { view, show } = editor('See |')
+    linkTo(view)
+    expect(show()).toBe('See [[|')
+  })
+
+  it('keeps chosen words as the text of a link to a post or note', () => {
+    const { view, show } = editor('See |the post|')
+    linkTo(view)
+    expect(show()).toBe('See [the post](|)')
   })
 
   it('ends a list on an empty item, with a blank line', () => {

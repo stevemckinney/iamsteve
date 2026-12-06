@@ -31,6 +31,7 @@ import {
   codeBlock,
   indent,
   insertLink,
+  linkTo,
   outdent,
   setHeading,
   toggleBold,
@@ -78,6 +79,7 @@ export function CommandMenu({
     italic: run(toggleItalic),
     code: run(toggleCode),
     link: run(insertLink),
+    'link-to': run(linkTo),
     list: run(toggleList),
     quote: run(toggleQuote),
     citation: run(addCitation),
@@ -136,6 +138,9 @@ export function CommandMenu({
         </Item>
         <Item id="link" keys="⌘K">
           Link
+        </Item>
+        <Item id="link-to" keys="[[" textValue="Internal link post note">
+          Internal link
         </Item>
       </Section>
       <Section title="Lines">
