@@ -10,6 +10,7 @@ import {
   unpublishNote,
   updateNote,
 } from './notes'
+import { listLinks } from './links'
 import type { Proofreader } from './proofread'
 import { findTweet } from './tweet'
 
@@ -61,6 +62,8 @@ export async function handle(
     switch (`${request.method} ${url.pathname}`) {
       case 'GET /api/notes':
         return json(await listNotes(gh))
+      case 'GET /api/links':
+        return json(await listLinks(gh))
       case 'GET /api/tweet':
         return json(await findTweet(url.searchParams.get('url') ?? ''))
       case 'PUT /api/drafts':

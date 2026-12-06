@@ -20,6 +20,14 @@ export interface Note {
   body: string
 }
 
+// A post or note on the site, by the address a note links to it with
+export interface Link {
+  kind: 'post' | 'note'
+  title: string
+  url: string
+  date: string
+}
+
 export interface NoteList {
   drafts: Note[]
   live: Note[]

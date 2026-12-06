@@ -1,6 +1,7 @@
 import { EditorState } from '@codemirror/state'
 import { EditorView, type ViewUpdate } from '@codemirror/view'
 import { useEffect, useRef, type RefObject } from 'react'
+import { findLinks } from '../links'
 import { createExtensions } from './extensions'
 
 interface Props {
@@ -27,6 +28,7 @@ export function Editor({ initial, viewRef, ...handlers }: Props) {
           onChange: (text) => latest.current.onChange(text),
           onUpdate: (update) => latest.current.onUpdate(update),
           bottomMargin: () => latest.current.bottomMargin(),
+          findLinks,
         }),
       }),
     })

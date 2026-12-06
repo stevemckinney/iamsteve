@@ -1,3 +1,4 @@
+import { startCompletion } from '@codemirror/autocomplete'
 import { syntaxTree } from '@codemirror/language'
 import { EditorSelection, type EditorState } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
@@ -306,6 +307,23 @@ export const insertLink: Command = (view) => {
     scrollIntoView: true,
     userEvent: 'input.format',
   })
+  // With the cursor in the address, the site’s posts and notes are offered
+  if (text && !isUrl) startCompletion(view)
+  return true
+}
+
+// A link to one of the site’s posts or notes, found by its title. Words
+// chosen first are kept as the link’s text
+export const linkTo: Command = (view) => {
+  if (!view.state.selection.main.empty) return insertLink(view)
+  const { from } = view.state.selection.main
+  view.dispatch({
+    changes: { from, insert: '[[' },
+    selection: { anchor: from + 2 },
+    scrollIntoView: true,
+    userEvent: 'input.format',
+  })
+  startCompletion(view)
   return true
 }
 

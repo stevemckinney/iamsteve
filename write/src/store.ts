@@ -58,6 +58,8 @@ export function replaceNote(old: { path: string } | null, note: Note | null) {
   set({ list: { drafts, live } })
 }
 
+export const currentList = () => state.list
+
 export function findNote(path: string) {
   return state.list
     ? [...state.list.drafts, ...state.list.live].find(

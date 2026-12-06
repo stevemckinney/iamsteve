@@ -144,8 +144,8 @@ export function fakeFetch(repo: FakeRepo): typeof fetch {
   }
 }
 
-// One shared repository for the dev server, with the site’s live notes on
-// main and a couple of drafts
+// One shared repository for the dev server, with the site’s posts and live
+// notes on main and a couple of drafts
 let shared: Promise<GitHub> | undefined
 
 export function fakeGitHub() {
@@ -155,14 +155,23 @@ export function fakeGitHub() {
       import: 'default',
       eager: true,
     }) as Record<string, string>
+    const posts = import.meta.glob('../../content/blog/*.md', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>
     const repo = new FakeRepo(
       {
-        main: Object.fromEntries(
-          Object.entries(live).map(([file, text]) => [
+        main: Object.fromEntries([
+          ...Object.entries(live).map(([file, text]) => [
             `content/notes/${file.split('/').pop()}`,
             text,
-          ])
-        ),
+          ]),
+          ...Object.entries(posts).map(([file, text]) => [
+            `content/blog/${file.split('/').pop()}`,
+            text,
+          ]),
+        ]),
         drafts: samples,
       },
       { deployTime: 9000, busyMerges: 1 }

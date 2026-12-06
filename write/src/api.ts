@@ -1,6 +1,7 @@
 import type {
   Answer,
   DeployState,
+  Link,
   Merge,
   Note,
   NoteInput,
@@ -76,6 +77,7 @@ function queue<T>(send: () => Promise<T>) {
 
 export const api = {
   list: () => call<NoteList>('GET', '/notes'),
+  links: () => call<Link[]>('GET', '/links'),
   save: (input: NoteInput) => queue(() => call<Note>('PUT', '/drafts', input)),
   remove: (note: { path: string; sha: string; title?: string }) =>
     queue(() => call<{ deleted: true }>('DELETE', '/drafts', note)),

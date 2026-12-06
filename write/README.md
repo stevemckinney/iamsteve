@@ -23,6 +23,7 @@ The address comes from the title, by the rule `scripts/process-notes.js` uses, a
 - Return carries on a list or quote, and on an empty item ends it with the blank line Markdown needs.
 - A quote whose last line starts with an em dash takes that line as its citation, which the site shows under it as a caption. Citation, in the command menu, adds one.
 - A link pasted over words links them. ⌘B, ⌘I and ⌘K on a keyboard.
+- Typing `[[` finds a post or note on the site by its title and links to it, as `[Title](/blog/…)`. ⌘K on words leaves the cursor in the address, which offers them too, and Internal link in the command menu does either. The list comes from main through the Worker, and is kept on the device for writing offline.
 - The bar sits on the keyboard on a phone and floats at the foot of the window on a computer.
 - The + in the bar inserts one of the site’s components, with a form for its props. With the cursor in one, the bar offers to edit it in the same form. The components and their props are listed in `components/mdx-props.js`, beside the site’s own MDX components, so a new one goes in both.
 - A tweet goes in from its address. The Worker asks X for its words, author and date once, as it goes in, and the site shows it as a card with nothing loaded from X when the note’s read. The words can be changed, or written in by hand if X won’t say.
