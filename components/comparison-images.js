@@ -1,7 +1,8 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 
 import Image from '@/components/image'
+import { cn } from '@/lib/utils'
 
 const ComparisonImages = ({
   children,
@@ -12,7 +13,11 @@ const ComparisonImages = ({
   ],
   contextLabel,
 }) => {
-  const defaultIndex = options.findIndex((opt) => opt.default) || 0
+  const id = useId()
+  const defaultIndex = Math.max(
+    options.findIndex((opt) => opt.default),
+    0
+  )
   const [activeIndex, setActiveIndex] = useState(defaultIndex)
 
   const handleKeyDown = (event) => {
@@ -46,9 +51,10 @@ const ComparisonImages = ({
           {validOptions.map((option, index) => (
             <React.Fragment key={index}>
               <button
+                id={`${id}-tab-${index}`}
                 role="tab"
                 aria-selected={activeIndex === index}
-                aria-controls={`view-${index}`}
+                aria-controls={`${id}-view-${index}`}
                 className={`
                   transition-all duration-200 rounded-[7px] shadow-[0_0_0_0_rgb(0_0_0/0)] hover:text-heading active:shadow-[0_0_0_0_rgb(0_0_0/0)] active:bg-[light-dark(var(--color-neutral-01-200),var(--color-fern-1300))] active:scale-[.99375] bg-clip-padding transition duration-200 ease-in
                   text-sm pt-2 pb-1.5 px-4 text-ui-body
@@ -87,27 +93,28 @@ const ComparisonImages = ({
       >
         {images.map((image, index) => {
           const imageProps = image?.props || {}
+          const active = activeIndex === index
           return (
             <div
               key={index}
-              id={`view-${index}`}
+              id={`${id}-view-${index}`}
               role="tabpanel"
-              aria-labelledby={`button-${index}`}
-              className={`col-start-1 row-start-1`}
+              aria-labelledby={`${id}-tab-${index}`}
+              aria-hidden={!active}
+              className={cn('col-start-1 row-start-1', active && 'z-1')}
             >
+              {/* The outgoing image holds until the incoming one is opaque, so nothing shows through mid-fade */}
               <Image
                 {...imageProps}
                 alt={
                   imageProps.alt ||
                   `${description} - ${validOptions[index]?.label || ''} state`
                 }
-                className={`transition-opacity duration-1000 linear data-[active=true]:delay-0
-                  data-[active=false]:delay-150 w-full`}
-                data-active={activeIndex === index}
-                style={{
-                  opacity: activeIndex === index ? 1 : 0,
-                  objectFit: 'contain',
-                }}
+                className={cn(
+                  'w-full object-contain transition-opacity duration-300 ease-out motion-reduce:transition-none',
+                  active ? 'opacity-100' : 'opacity-0 delay-300 duration-0',
+                  imageProps.className
+                )}
               />
             </div>
           )

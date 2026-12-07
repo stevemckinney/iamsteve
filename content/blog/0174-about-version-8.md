@@ -91,13 +91,18 @@ I have made some sensible decisions with the colour palette—but I know myself 
 I struggled with the amount of colour used throughout the website. It’s probably to do with how much I’ve looked at this design. But I’d like to show what the homepage hero would look like between the monochrome and colour variations.
 
 <figure>
-  <div className="sandbox">
-    <div className="bg-neutral-01-100  relative flex items-center justify-center group">
-      <Image src="/images/blog/about-version-8-hero-mono.svg" width={1216} height={774} className="transition duration-200 ease group-hover:opacity-0" alt="Monochrome version of the homepage hero with heading and illustrations" />
-      <Image src="/images/blog/about-version-8-hero-colour.svg" width={1216} height={774} className="transition duration-200 ease absolute inset-0 opacity-0 group-hover:opacity-100" alt="Colour version of the homepage hero with heading and illustrations" />
-    </div>
-  </div>
-  <figcaption>Starting with the monochrome version of a hero image that contains a heading and various illustrations positioned in such a way. Hovering over the image to see the difference between a colour and monochrome versions.</figcaption>
+  <Images
+    compare
+    description="Compare the monochrome and colour hero"
+    options={[
+      { label: 'Monochrome', value: 0, default: true },
+      { label: 'Colour', value: 1 }
+    ]}
+  >
+    <Image src="/images/blog/about-version-8-hero-mono.svg" width={1216} height={774} className="bg-neutral-01-100" alt="Monochrome version of the homepage hero with heading and illustrations" />
+    <Image src="/images/blog/about-version-8-hero-colour.svg" width={1216} height={774} className="bg-neutral-01-100" alt="Colour version of the homepage hero with heading and illustrations" />
+  </Images>
+  <figcaption>Starting with the monochrome version of a hero image that contains a heading and various illustrations positioned in such a way. Switch to colour to see the difference between the two.</figcaption>
 </figure>
 
 ### Slight structural changes
