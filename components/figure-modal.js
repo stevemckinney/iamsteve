@@ -568,7 +568,7 @@ function LightboxContent({ src, alt, close }) {
       <Button
         onPress={close}
         aria-label="Close"
-        className="fixed top-4 right-4 p-2 rounded-sm bg-[light-dark(theme(--color-neutral-01-50/.8),theme(--color-fern-1100/.8))] backdrop-blur-md shadow-reduced cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="fixed top-[calc(1rem_+_env(safe-area-inset-top))] right-4 p-2 rounded-sm bg-[light-dark(theme(--color-neutral-01-50/.8),theme(--color-fern-1100/.8))] backdrop-blur-md shadow-reduced cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <Icon icon="close" size={24} />
       </Button>

@@ -321,7 +321,7 @@ export default function Header({ categories }) {
     <>
       <AccessibilityLinks isArticlePage={isArticlePage} />
       <header
-        className="grid grid-cols-subgrid col-start-margin-start col-end-margin-end relative z-10"
+        className="grid grid-cols-subgrid col-start-margin-start col-end-margin-end relative z-10 pt-[env(safe-area-inset-top)]"
         id="top"
       >
         <div

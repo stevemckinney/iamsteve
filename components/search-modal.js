@@ -663,7 +663,7 @@ export default function SearchModal({ isOpen, onOpenChange, scope = null }) {
       <AriaModal
         className={cn(
           'group/modal fixed inset-0 z-50 outline-none',
-          'flex items-start justify-center px-4 py-4 sm:pt-[15vh] sm:pb-8',
+          'flex items-start justify-center px-4 pt-[calc(1rem_+_env(safe-area-inset-top))] pb-4 sm:pt-[15vh] sm:pb-8',
           'h-dvh',
           'transition-transform duration-200 ease-out',
           'data-[entering]:-translate-y-2',

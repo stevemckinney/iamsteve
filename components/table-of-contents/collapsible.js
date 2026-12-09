@@ -48,7 +48,7 @@ const collapsibleClasses = cn(
   'transition duration-200 ease',
   'max-lg:pt-4 max-lg:pb-3.5',
   'max-lg:overflow-x-clip max-lg:overflow-y-auto',
-  'max-lg:data-[sticky=true]:px-5',
+  'max-lg:data-[sticky=true]:px-5 max-lg:data-[sticky=true]:pt-[calc(1rem_+_env(safe-area-inset-top))]',
 
   'max-lg:data-[sticky=false]:relative',
   'max-lg:data-[sticky=true]:fixed',
