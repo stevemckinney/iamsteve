@@ -44,6 +44,7 @@ interface Props {
   formats: Formats
   component: Found | null
   onInsert: (spec: ComponentSpec) => void
+  onImage: () => void
   onEdit: (found: Found) => void
 }
 
@@ -56,6 +57,7 @@ export function KeyboardBar({
   formats,
   component,
   onInsert,
+  onImage,
   onEdit,
 }: Props) {
   const keyboard = useKeyboardUp()
@@ -110,6 +112,7 @@ export function KeyboardBar({
           formats={formats}
           run={run}
           onInsert={onInsert}
+          onImage={onImage}
           onChosen={() => (chosen.current = true)}
           onFocus={refocus}
           className={mark}
@@ -212,7 +215,7 @@ export function KeyboardBar({
         )}
       </Toolbar>
       <Toolbar aria-label="Insert" className={surface}>
-        <InsertMenu onInsert={onInsert} className={mark} />
+        <InsertMenu onInsert={onInsert} onImage={onImage} className={mark} />
         {isTouch && keyboard && (
           <Mark label="Hide the keyboard" onPress={hideKeyboard}>
             <KeyboardChevronCompactDown />

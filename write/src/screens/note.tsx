@@ -36,6 +36,7 @@ import {
 } from '../editor/components'
 import { Editor, replaceText } from '../editor/editor'
 import { activeFormats, type Formats } from '../editor/format'
+import { accepted, addImages } from '../editor/images'
 import { InsertSheet } from '../insert-sheet'
 import {
   afterKeyboard,
@@ -260,6 +261,8 @@ function Writer({
   } | null>(null)
   const [unpublishing, setUnpublishing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [imageProblem, setImageProblem] = useState<string | null>(null)
+  const picker = useRef<HTMLInputElement>(null)
   // For a change made from the publish screen, which reads the note’s refs
   const [, refresh] = useReducer((count: number) => count + 1, 0)
 
@@ -561,6 +564,19 @@ function Writer({
       insertBlock(editor, text)
     }
     editor.focus()
+  }
+
+  // Named for the note, as the site’s own images are
+  async function uploadImage(file: File) {
+    if (file.size > 10_000_000) {
+      throw new Error(`${file.name} is over 10MB`)
+    }
+    const { src } = await api.image({
+      name: slugify(titleRef.current).slice(0, 60) || 'image',
+      type: file.type,
+      data: await toBase64(file),
+    })
+    return src
   }
 
   // Sends the note as it is now, once what’s on its way has landed
@@ -944,6 +960,17 @@ function Writer({
               </Alert>
             )}
 
+            {imageProblem && (
+              <Alert
+                tone="danger"
+                title="Couldn’t add the image"
+                className="mb-6"
+                onDismiss={() => setImageProblem(null)}
+              >
+                {imageProblem}
+              </Alert>
+            )}
+
             {signedOut && (
               <Alert
                 tone="warning"
@@ -976,6 +1003,23 @@ function Writer({
               onUpdate={onUpdate}
               // Clear of the bar, and on a phone of the space under it
               bottomMargin={() => (isTouch ? 88 : 64)}
+              uploadImage={uploadImage}
+              onImageProblem={setImageProblem}
+            />
+            <input
+              ref={picker}
+              type="file"
+              accept={accepted.join(',')}
+              multiple
+              hidden
+              onChange={(event) => {
+                const files = [...(event.target.files ?? [])]
+                event.target.value = ''
+                if (view.current && files.length) {
+                  addImages(view.current, files)
+                  view.current.focus()
+                }
+              }}
             />
           </main>
         </div>
@@ -985,6 +1029,7 @@ function Writer({
           formats={formats}
           component={component}
           onInsert={openInsert}
+          onImage={() => picker.current?.click()}
           onEdit={(found) => openInsert(found.spec, found)}
         />
 
@@ -1072,6 +1117,15 @@ function fit(field: HTMLTextAreaElement | null) {
   if (!field || CSS.supports('field-sizing', 'content')) return
   field.style.height = 'auto'
   field.style.height = `${field.scrollHeight}px`
+}
+
+function toBase64(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(',')[1])
+    reader.onerror = () => reject(new Error(`Couldn’t read ${file.name}`))
+    reader.readAsDataURL(file)
+  })
 }
 
 // A component that stands on its own goes on lines of its own, with a blank

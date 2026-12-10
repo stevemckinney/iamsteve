@@ -3,7 +3,8 @@
 // reaches the real repository
 import { createClient, decode, encode, type GitHub } from './github'
 
-type Files = Map<string, string>
+// Text, or an image’s bytes
+type Files = Map<string, string | Uint8Array>
 
 interface Options {
   // How long a deploy takes to go live, in milliseconds
@@ -75,10 +76,29 @@ export function fakeFetch(repo: FakeRepo): typeof fetch {
     const content = route.match(/^\/contents\/(.+)$/)
     if (content) {
       const path = decodeURIComponent(content[1])
-      if (method === 'GET')
-        return getFile(repo, path, url.searchParams.get('ref') ?? 'main')
+      const ref = url.searchParams.get('ref') ?? 'main'
+      if (method === 'GET' && request.headers.get('Accept')?.includes('raw')) {
+        const file = repo.files(ref)?.get(path)
+        if (file === undefined) return notFound()
+        return new Response(
+          typeof file === 'string' ? file : new Uint8Array(file)
+        )
+      }
+      if (method === 'GET') return getFile(repo, path, ref)
       if (method === 'PUT') return putFile(repo, path, body)
       if (method === 'DELETE') return deleteFile(repo, path, body)
+    }
+
+    const blob = route.match(/^\/git\/blobs\/([0-9a-f]{40})$/)
+    if (blob && method === 'GET') {
+      for (const files of repo.commits.values()) {
+        for (const file of files.values()) {
+          if ((await blobSha(file)) === blob[1]) {
+            return respond(200, { content: toBase64(file), encoding: 'base64' })
+          }
+        }
+      }
+      return notFound()
     }
 
     const ref = route.match(/^\/git\/ref\/heads\/(.+)$/)
@@ -216,6 +236,7 @@ async function listFiles(repo: FakeRepo, query: string) {
     const entries = []
     for (const [path, text] of files) {
       if (path.slice(0, path.lastIndexOf('/')) !== folder) continue
+      if (typeof text !== 'string') continue
       entries.push({
         name: path.slice(folder.length + 1),
         type: 'blob',
@@ -235,9 +256,27 @@ async function listFiles(repo: FakeRepo, query: string) {
 }
 
 async function getFile(repo: FakeRepo, path: string, branch: string) {
-  const text = repo.files(branch)?.get(path)
-  if (text === undefined) return notFound()
-  return respond(200, { path, sha: await blobSha(text), content: encode(text) })
+  const files = repo.files(branch)
+  const text = files?.get(path)
+  if (text === undefined) {
+    // A folder lists what’s in it
+    const entries = []
+    for (const [name, file] of files ?? []) {
+      if (name.slice(0, name.lastIndexOf('/')) !== path) continue
+      entries.push({
+        name: name.slice(path.length + 1),
+        path: name,
+        sha: await blobSha(file),
+        type: 'file',
+      })
+    }
+    return entries.length ? respond(200, entries) : notFound()
+  }
+  return respond(200, {
+    path,
+    sha: await blobSha(text),
+    content: toBase64(text),
+  })
 }
 
 async function putFile(
@@ -259,7 +298,9 @@ async function putFile(
   ) {
     return respond(409, { message: `${path} does not match ${body.sha}` })
   }
-  const text = decode(body.content)
+  const text = isImage(path)
+    ? Uint8Array.from(atob(body.content), (c) => c.charCodeAt(0))
+    : decode(body.content)
   const commit = repo.change(body.branch, (next) => next.set(path, text))
   return respond(current === undefined ? 201 : 200, {
     content: { path, sha: await blobSha(text) },
@@ -332,10 +373,21 @@ function randomSha() {
   ).join('')
 }
 
+function isImage(path: string) {
+  return /\.(png|jpg|gif|webp|avif)$/.test(path)
+}
+
+function toBase64(file: string | Uint8Array) {
+  if (typeof file === 'string') return encode(file)
+  let binary = ''
+  for (const byte of file) binary += String.fromCharCode(byte)
+  return btoa(binary)
+}
+
 // Git’s own blob sha, so a file’s sha is the same on every branch, as it is
 // on GitHub
-async function blobSha(text: string) {
-  const bytes = new TextEncoder().encode(text)
+async function blobSha(file: string | Uint8Array) {
+  const bytes = typeof file === 'string' ? new TextEncoder().encode(file) : file
   const header = new TextEncoder().encode(`blob ${bytes.length}\0`)
   const data = new Uint8Array(header.length + bytes.length)
   data.set(header)

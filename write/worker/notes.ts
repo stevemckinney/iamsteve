@@ -13,6 +13,7 @@ import type {
 import { read, tidy, write } from './frontmatter'
 import { decode, encode, GitHubError, type GitHub } from './github'
 import { HttpError } from './http'
+import { carryImages, clearImages } from './images'
 
 const site = 'https://iamsteve.me'
 const folders: Record<Branch, string> = {
@@ -178,6 +179,7 @@ export async function publishDraft(
   if (live && !isOurs(live.text, input)) throw clash(slug)
 
   let merge: Omit<Merge, 'url'> & { sha: string; text: string }
+  let images: Awaited<ReturnType<typeof carryImages>> = []
   if (live) {
     merge = { commit: await mainHead(gh), sha: live.sha, text: live.text }
   } else {
@@ -185,11 +187,12 @@ export async function publishDraft(
       { ...input.data, status: 'published', date: new Date().toISOString() },
       input.body
     )
+    images = await carryImages(gh, input.body)
     const change = await mergeChange(gh, {
       branch: `write/publish-${slug}`,
       title: input.message?.trim() || `Add note: ${input.data.title}`,
       body: `Publishes ${site}/notes/${slug}.`,
-      files: [{ path, text }],
+      files: [{ path, text }, ...images.map(onMain)],
     })
     merge = { ...change, sha: change.shas[path], text }
   }
@@ -206,6 +209,7 @@ export async function publishDraft(
       warning = `It’s live, but ${input.path} is still on the drafts branch`
     }
   }
+  await clearImages(gh, images)
 
   return {
     commit: merge.commit,
@@ -294,6 +298,8 @@ export async function updateNote(
     { path, text, sha: path === input.path ? live.sha : undefined },
   ]
   if (path !== input.path) files.push({ path: input.path, sha: live.sha })
+  const images = await carryImages(gh, input.body)
+  files.push(...images.map(onMain))
 
   const merge = await mergeChange(gh, {
     branch: `write/update-${slug}`,
@@ -301,6 +307,7 @@ export async function updateNote(
     body: `Updates ${site}/notes/${slug}.`,
     files,
   })
+  await clearImages(gh, images)
   return {
     commit: merge.commit,
     pr: merge.pr,
@@ -332,8 +339,10 @@ export async function findDeploy(
 
 interface FileChange {
   path: string
-  // Without text, the file goes
+  // Without text or base64, the file goes
   text?: string
+  // An image’s bytes, as GitHub takes them
+  base64?: string
   sha?: string
 }
 
@@ -348,7 +357,7 @@ async function mergeChange(
   try {
     const shas: Record<string, string> = {}
     for (const file of change.files) {
-      if (file.text === undefined) {
+      if (file.text === undefined && file.base64 === undefined) {
         await gh.request('DELETE', `/contents/${filePath(file.path)}`, {
           message: change.title,
           sha: file.sha,
@@ -359,6 +368,7 @@ async function mergeChange(
           path: file.path,
           branch,
           text: file.text,
+          base64: file.base64,
           sha: file.sha,
           message: change.title,
         })
@@ -449,7 +459,8 @@ async function putFile(
   file: {
     path: string
     branch: string
-    text: string
+    text?: string
+    base64?: string
     sha?: string
     message: string
   }
@@ -459,7 +470,7 @@ async function putFile(
     `/contents/${filePath(file.path)}`,
     {
       message: file.message,
-      content: encode(file.text),
+      content: file.base64 ?? encode(file.text!),
       branch: file.branch,
       sha: file.sha,
     }
@@ -561,6 +572,11 @@ function format(data: NoteData, body: string) {
     )
   }
   return write(data, body)
+}
+
+// A new file on main, without the sha it has on the drafts branch
+function onMain({ path, base64 }: { path: string; base64: string }) {
+  return { path, base64 }
 }
 
 function filePath(path: string) {

@@ -4,6 +4,7 @@ import {
   ChevronLeftForwardslashChevronRight,
   Command,
   Component,
+  DocImage,
   Megaphone,
   Plus,
   Star,
@@ -52,6 +53,7 @@ interface Props {
   formats: Formats
   run: Run
   onInsert: (spec: ComponentSpec) => void
+  onImage: () => void
   // Set as a command runs, for the menu’s button to hand focus back to the
   // note when the menu returns it there
   onChosen: () => void
@@ -67,6 +69,7 @@ export function CommandMenu({
   formats,
   run,
   onInsert,
+  onImage,
   onChosen,
   className,
   onFocus,
@@ -100,6 +103,7 @@ export function CommandMenu({
         // A component’s sheet takes the focus, rather than the note
         const spec = specFor(key)
         if (spec) return onInsert(spec)
+        if (key === 'image') return onImage()
         onChosen()
         actions[key]?.()
       }}
@@ -183,9 +187,11 @@ export function CommandMenu({
 // does, each opening the sheet to set it up
 export function InsertMenu({
   onInsert,
+  onImage,
   className,
 }: {
   onInsert: (spec: ComponentSpec) => void
+  onImage: () => void
   className: string
 }) {
   return (
@@ -193,6 +199,7 @@ export function InsertMenu({
       label="Components"
       placement="top end"
       onAction={(key) => {
+        if (key === 'image') return onImage()
         const spec = specFor(key)
         if (spec) onInsert(spec)
       }}
@@ -331,16 +338,28 @@ const specFor = (key: string) =>
 // Each of the site’s components, with its glyph where a command has its
 // shortcut
 function InsertItems() {
-  return specs.map((spec) => (
-    <MenuItem
-      key={spec.name}
-      id={`insert-${spec.name}`}
-      textValue={`Insert ${spec.label.toLowerCase()}`}
-    >
+  return [
+    <MenuItem key="image" id="image" textValue="Insert image photo">
       <span className="flex flex-1 items-center justify-between gap-4">
-        {spec.label}…
-        <span className="text-muted">{glyphs[spec.name] ?? <Component />}</span>
+        Image…
+        <span className="text-muted">
+          <DocImage />
+        </span>
       </span>
-    </MenuItem>
-  ))
+    </MenuItem>,
+    ...specs.map((spec) => (
+      <MenuItem
+        key={spec.name}
+        id={`insert-${spec.name}`}
+        textValue={`Insert ${spec.label.toLowerCase()}`}
+      >
+        <span className="flex flex-1 items-center justify-between gap-4">
+          {spec.label}…
+          <span className="text-muted">
+            {glyphs[spec.name] ?? <Component />}
+          </span>
+        </span>
+      </MenuItem>
+    )),
+  ]
 }
