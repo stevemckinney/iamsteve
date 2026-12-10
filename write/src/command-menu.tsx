@@ -11,14 +11,26 @@ import {
 } from '@parchment/loupe/icons'
 import {
   Button,
+  listBoxItem,
   MenuItem,
   MenuSection,
   Popover,
+  popover,
   SearchField,
 } from '@parchment/loupe/ui'
-import type { ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { createPortal } from 'react-dom'
 import {
   Autocomplete,
+  Button as AriaButton,
+  ButtonContext,
   Dialog,
   DialogTrigger,
   Header,
@@ -43,7 +55,7 @@ import {
   type Formats,
 } from './editor/format'
 import { languages } from './editor/languages'
-import { isTouch, useKeyboardUp } from './keyboard'
+import { isTouch } from './keyboard'
 
 type Run = (command: (view: EditorView) => boolean) => () => void
 
@@ -59,6 +71,8 @@ interface Props {
   onChosen: () => void
   className: string
   onFocus: () => void
+  // Where a phone’s menu goes, above the bar
+  container: HTMLElement | null
 }
 
 // Everything the bar does and more, as iA Writer’s command menu has it.
@@ -73,6 +87,7 @@ export function CommandMenu({
   onChosen,
   className,
   onFocus,
+  container,
 }: Props) {
   const actions: Record<string, () => void> = {
     text: run(setHeading(0)),
@@ -94,9 +109,10 @@ export function CommandMenu({
   }
 
   return (
-    <SearchMenu
+    <Popup
       label="Commands"
       placement="top start"
+      container={container}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       onAction={(key) => {
@@ -179,7 +195,7 @@ export function CommandMenu({
       <Section title="Insert">
         <InsertItems />
       </Section>
-    </SearchMenu>
+    </Popup>
   )
 }
 
@@ -189,15 +205,18 @@ export function InsertMenu({
   onInsert,
   onImage,
   className,
+  container,
 }: {
   onInsert: (spec: ComponentSpec) => void
   onImage: () => void
   className: string
+  container: HTMLElement | null
 }) {
   return (
-    <SearchMenu
+    <Popup
       label="Components"
       placement="top end"
+      container={container}
       onAction={(key) => {
         if (key === 'image') return onImage()
         const spec = specFor(key)
@@ -215,15 +234,24 @@ export function InsertMenu({
       }
     >
       <InsertItems />
-    </SearchMenu>
+    </Popup>
   )
+}
+
+interface PopupProps {
+  label: string
+  placement: PopoverProps['placement']
+  container: HTMLElement | null
+  button: ReactNode
+  isOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  onAction: (key: string) => void
+  children: ReactNode
 }
 
 // A menu over the note, above its button in the bar, with its search field
 // at its foot by the bar. It keeps to 24rem, and to the room between the
-// bar and the status bar, so it scrolls rather than running under either.
-// On a phone the field takes the focus only while the keyboard’s up, which
-// keeps it up, rather than bringing it up over the menu
+// bar and the status bar, so it scrolls rather than running under either
 function SearchMenu({
   label,
   placement,
@@ -232,17 +260,8 @@ function SearchMenu({
   onOpenChange,
   onAction,
   children,
-}: {
-  label: string
-  placement: PopoverProps['placement']
-  button: ReactNode
-  isOpen?: boolean
-  onOpenChange?: (open: boolean) => void
-  onAction: (key: string) => void
-  children: ReactNode
-}) {
+}: PopupProps) {
   const { contains } = useFilter({ sensitivity: 'base' })
-  const keyboard = useKeyboardUp()
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
@@ -277,7 +296,7 @@ function SearchMenu({
                 <SearchField
                   aria-label={`Search ${label.toLowerCase()}`}
                   placeholder="Search"
-                  autoFocus={!isTouch || keyboard}
+                  autoFocus
                 />
               </div>
             </Autocomplete>
@@ -288,7 +307,108 @@ function SearchMenu({
   )
 }
 
+// What a phone’s command does when it’s tapped
+const Choose = createContext<(key: string) => void>(() => {})
+
+// On a phone the menu keeps to tapping, as iOS’s own do, and the focus stays
+// in the note. A search field takes the focus, and with it the keyboard,
+// which changes height as it goes from the note to the field and back, and
+// iOS scrolls the page under the bar to show the field. So the menu sits in
+// the note’s frame above the bar, and rides the keyboard as the bar does
+function TapMenu({
+  label,
+  placement,
+  container,
+  button,
+  isOpen,
+  onOpenChange,
+  onAction,
+  children,
+}: PopupProps) {
+  const [own, setOwn] = useState(false)
+  const open = isOpen ?? own
+  const setOpen = (next: boolean) => {
+    setOwn(next)
+    onOpenChange?.(next)
+  }
+  const trigger = useRef<HTMLSpanElement>(null)
+  const menu = useRef<HTMLElement>(null)
+
+  // A tap anywhere else closes it, and goes on to do what it does there
+  useEffect(() => {
+    if (!open) return
+    const away = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (menu.current?.contains(target) || trigger.current?.contains(target))
+        return
+      setOwn(false)
+      onOpenChange?.(false)
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOwn(false)
+      onOpenChange?.(false)
+    }
+    addEventListener('pointerdown', away, true)
+    addEventListener('keydown', escape, true)
+    return () => {
+      removeEventListener('pointerdown', away, true)
+      removeEventListener('keydown', escape, true)
+    }
+  }, [open, onOpenChange])
+
+  return (
+    <>
+      <ButtonContext
+        value={{ onPress: () => setOpen(!open), 'aria-expanded': open }}
+      >
+        <span ref={trigger} className="contents">
+          {button}
+        </span>
+      </ButtonContext>
+      {open &&
+        container &&
+        createPortal(
+          <section
+            ref={menu}
+            aria-label={label}
+            className={popover({
+              className: `pointer-events-auto max-h-[min(24rem,100%)] w-72 max-w-full touch-pan-y animate-enter overflow-y-auto overscroll-contain p-(--option-list-padding) motion-reduce:animate-fade-in ${
+                placement?.endsWith('end') ? 'self-end' : 'self-start'
+              }`,
+            })}
+          >
+            <Choose
+              value={(key) => {
+                setOpen(false)
+                onAction(key)
+              }}
+            >
+              {children}
+            </Choose>
+          </section>,
+          container
+        )}
+    </>
+  )
+}
+
+const Popup = isTouch ? TapMenu : SearchMenu
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  if (isTouch)
+    return (
+      <div
+        role="group"
+        aria-label={title}
+        className="not-first:mt-1.5 not-first:border-t not-first:border-bleed/8 not-first:pt-1.5"
+      >
+        <p aria-hidden className="px-3 pt-1 pb-0.5 text-label text-muted">
+          {title}
+        </p>
+        {children}
+      </div>
+    )
   return (
     <MenuSection>
       <Header className="px-3 pt-1 pb-0.5 text-label text-muted">
@@ -312,7 +432,7 @@ function Item({
   children: string
 }) {
   return (
-    <MenuItem id={id} textValue={textValue ?? children}>
+    <Option id={id} textValue={textValue ?? children}>
       <span className="flex flex-1 items-center justify-between gap-4">
         {children}
         {keys && (
@@ -321,7 +441,36 @@ function Item({
           </kbd>
         )}
       </span>
-    </MenuItem>
+    </Option>
+  )
+}
+
+// On a phone, a button that leaves the focus, and so the keyboard, in the
+// note
+function Option({
+  id,
+  textValue,
+  children,
+}: {
+  id: string
+  textValue: string
+  children: ReactNode
+}) {
+  const choose = useContext(Choose)
+  if (!isTouch)
+    return (
+      <MenuItem id={id} textValue={textValue}>
+        {children}
+      </MenuItem>
+    )
+  return (
+    <AriaButton
+      preventFocusOnPress
+      onPress={() => choose(id)}
+      className={listBoxItem({ className: 'w-full' })}
+    >
+      {children}
+    </AriaButton>
   )
 }
 
@@ -339,16 +488,16 @@ const specFor = (key: string) =>
 // shortcut
 function InsertItems() {
   return [
-    <MenuItem key="image" id="image" textValue="Insert image photo">
+    <Option key="image" id="image" textValue="Insert image photo">
       <span className="flex flex-1 items-center justify-between gap-4">
         Image…
         <span className="text-muted">
           <DocImage />
         </span>
       </span>
-    </MenuItem>,
+    </Option>,
     ...specs.map((spec) => (
-      <MenuItem
+      <Option
         key={spec.name}
         id={`insert-${spec.name}`}
         textValue={`Insert ${spec.label.toLowerCase()}`}
@@ -359,7 +508,7 @@ function InsertItems() {
             {glyphs[spec.name] ?? <Component />}
           </span>
         </span>
-      </MenuItem>
+      </Option>
     )),
   ]
 }
