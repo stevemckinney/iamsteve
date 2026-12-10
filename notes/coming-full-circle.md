@@ -8,4 +8,4 @@ I’ve not used a CMS on this website for years and I had published a note earli
 
 Largely that works, you can let an agent sort the whole article, images and pass it your writing. But I was thinking of the possibilities of how I could actually have a writing tool that is a complete publishing workflow. 
 
-I love iA Writer so wouldn’t want to give that up. I created skills and scripts to help with publishing anywhere. But as you can see between the previous two notes there were nearly 8 months. That’s not to say it’s difficult to write, I
+I love iA Writer so wouldn’t want to give that up. I created skills and scripts to help with publishing anywhere. But as you can see between the previous two notes there were nearly 8 months. That’s not to say it’s difficult to write, it’s just I always feel a purpose to write and have to accompany it with images.
