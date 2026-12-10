@@ -3,6 +3,8 @@
 export interface GitHub {
   request<T = any>(method: string, path: string, body?: unknown): Promise<T>
   graphql<T = any>(query: string): Promise<T>
+  // A file’s bytes as they are, for an image
+  raw(path: string): Promise<Response>
 }
 
 export class GitHubError extends Error {
@@ -52,6 +54,16 @@ export function createClient(
         method,
         body
       )
+    },
+    async raw(path) {
+      const response = await fetcher(
+        `https://api.github.com/repos/${owner}/${name}${path}`,
+        { headers: { ...headers, Accept: 'application/vnd.github.raw' } }
+      )
+      if (!response.ok) {
+        throw new GitHubError(response.status, response.statusText)
+      }
+      return response
     },
     async graphql(query) {
       const data = await send('https://api.github.com/graphql', 'POST', {

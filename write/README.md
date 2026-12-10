@@ -26,6 +26,7 @@ The address comes from the title, by the rule `scripts/process-notes.js` uses, a
 - Typing `[[` finds a post or note on the site by its title and links to it, as `[Title](/blog/…)`. ⌘K on words leaves the cursor in the address, which offers them too, and Internal link in the command menu does either. The list comes from main through the Worker, and is kept on the device for writing offline.
 - The bar sits on the keyboard on a phone and floats at the foot of the window on a computer.
 - The + in the bar inserts one of the site’s components, with a form for its props. With the cursor in one, the bar offers to edit it in the same form. The components and their props are listed in `components/mdx-props.js`, beside the site’s own MDX components, so a new one goes in both.
+- An image goes in from Image in the + menu or the command menu, or pasted or dropped on the note. It waits on the drafts branch as `images/notes/<note>-<hash>.<type>`, named for the note and what’s in it, and the note shows it at its address on the site, `/images/notes/…`. Publishing, or publishing changes, puts it on main in `public/images/notes/` in the same pull request and takes it off the drafts branch. Up to 10MB, as PNG, JPEG, GIF, WebP or AVIF, and it goes up as it is.
 - A tweet goes in from its address. The Worker asks X for its words, author and date once, as it goes in, and the site shows it as a card with nothing loaded from X when the note’s read. The words can be changed, or written in by hand if X won’t say.
 
 ## Running it
@@ -63,5 +64,5 @@ The icon is the pencil from the site’s icon set, green `#092E24` on `#FCF9F8` 
 - Access stops anyone else before a request reaches the Worker. The Worker checks the token Access adds as well, and that it’s yours, so a policy set too wide still lets no one else in.
 - The Worker answers only at `write.iamsteve.me`. Its workers.dev and preview addresses are off, as they’d sit outside Access.
 - The GitHub token is a Worker secret, never in the repo or the browser.
-- The Worker writes only `notes/*.md` on the drafts branch and `content/notes/*.md` on main, and takes changes only as JSON from its own page.
+- The Worker writes only `notes/*.md` and `images/notes/*` on the drafts branch, and `content/notes/*.md` and `public/images/notes/*` on main, and takes changes only as JSON from its own page.
 - It deploys from your machine, so nothing in the repo’s CI holds a Cloudflare token.

@@ -4,7 +4,7 @@ import { exportJWK, generateKeyPair, SignJWT } from 'jose'
 import { findHeading } from '../../lib/note-heading.mjs'
 import { verifyAccess } from './access'
 import { read, write } from './frontmatter'
-import { createClient } from './github'
+import { createClient, type GitHub } from './github'
 import { FakeRepo, fakeFetch } from './fake'
 import { handle } from './handle'
 import { HttpError } from './http'
@@ -404,6 +404,92 @@ describe('api', () => {
     )
     expect(response.status).toBe(409)
     expect((await response.json()).current.path).toBe(note.path)
+  })
+})
+
+describe('images', () => {
+  const request = (path: string, init: RequestInit = {}) =>
+    new Request(`https://write.iamsteve.me${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://write.iamsteve.me',
+      },
+    })
+  // Bytes that aren’t text, as an image’s are
+  const bytes = new Uint8Array([137, 80, 78, 71, 0, 255, 1, 2])
+  const data = btoa(String.fromCharCode(...bytes))
+
+  async function upload(gh: GitHub) {
+    const response = await handle(
+      request('/api/images', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: 'jevons-paradox',
+          type: 'image/png',
+          data,
+        }),
+      }),
+      gh
+    )
+    return (await response.json()) as { src: string }
+  }
+
+  it('waits on the drafts branch, once however often it’s sent', async () => {
+    const { gh, repo } = setup()
+    const { src } = await upload(gh)
+    expect(src).toMatch(/^\/images\/notes\/jevons-paradox-[0-9a-f]{8}\.png$/)
+    expect(await upload(gh)).toEqual({ src })
+    const file = src.replace('/images/notes/', 'images/notes/')
+    expect(repo.files('drafts')!.get(file)).toEqual(bytes)
+
+    const shown = await handle(
+      request(`/api/images/${src.split('/').pop()}`),
+      gh
+    )
+    expect(shown.headers.get('Content-Type')).toBe('image/png')
+    expect(new Uint8Array(await shown.arrayBuffer())).toEqual(bytes)
+  })
+
+  it('only takes an image', async () => {
+    const { gh } = setup()
+    const response = await handle(
+      request('/api/images', {
+        method: 'POST',
+        body: JSON.stringify({ name: '../x', type: 'text/html', data }),
+      }),
+      gh
+    )
+    expect(response.status).toBe(400)
+  })
+
+  it('goes live with its note, and off the drafts branch', async () => {
+    const { gh, repo } = setup()
+    const { src } = await upload(gh)
+    const [note] = (await listNotes(gh)).drafts
+    await publishDraft(gh, { ...note, body: `![A chart](${src})` })
+
+    const name = src.split('/').pop()
+    expect(repo.files('main')!.get(`public/images/notes/${name}`)).toEqual(
+      bytes
+    )
+    expect(repo.files('drafts')!.has(`images/notes/${name}`)).toBe(false)
+    expect(repo.pulls.size).toBe(1)
+    // Shown from main now
+    const shown = await handle(
+      request(`/api/images/${src.split('/').pop()}`),
+      gh
+    )
+    expect(shown.status).toBe(200)
+  })
+
+  it('goes live with an edit to a live note', async () => {
+    const { gh, repo } = setup()
+    const { src } = await upload(gh)
+    const [note] = (await listNotes(gh)).live
+    await updateNote(gh, { ...note, body: `${note.body}\n\n![](${src})` })
+    const name = src.split('/').pop()
+    expect(repo.files('main')!.has(`public/images/notes/${name}`)).toBe(true)
   })
 })
 

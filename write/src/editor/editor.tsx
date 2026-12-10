@@ -10,6 +10,8 @@ interface Props {
   onChange: (text: string) => void
   onUpdate: (update: ViewUpdate) => void
   bottomMargin: () => number
+  uploadImage: (file: File) => Promise<string>
+  onImageProblem: (message: string) => void
 }
 
 // CodeMirror, made once and then left to run. The screen talks to it through
@@ -29,6 +31,10 @@ export function Editor({ initial, viewRef, ...handlers }: Props) {
           onUpdate: (update) => latest.current.onUpdate(update),
           bottomMargin: () => latest.current.bottomMargin(),
           findLinks,
+          images: {
+            upload: (file) => latest.current.uploadImage(file),
+            onProblem: (message) => latest.current.onImageProblem(message),
+          },
         }),
       }),
     })

@@ -87,6 +87,8 @@ export const api = {
     queue(() => call<Published>('POST', '/unpublish', note)),
   update: (input: NoteInput) =>
     queue(() => call<Published>('PUT', '/live', input)),
+  image: (input: { name: string; type: string; data: string }) =>
+    queue(() => call<{ src: string }>('POST', '/images', input)),
   proofread: (input: Proofread) =>
     call<{ suggestions: Suggestion[] }>('POST', '/proofread', input),
   ask: (input: Question) => call<Answer>('POST', '/proofread/ask', input),

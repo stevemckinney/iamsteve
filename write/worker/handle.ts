@@ -10,6 +10,7 @@ import {
   unpublishNote,
   updateNote,
 } from './notes'
+import { findImage, types, uploadImage, type ImageType } from './images'
 import { listLinks } from './links'
 import type { Proofreader } from './proofread'
 import { findTweet } from './tweet'
@@ -18,6 +19,16 @@ import { findTweet } from './tweet'
 const draftPath = z.string().regex(/^notes\/[^/\\]+\.md$/)
 const livePath = z.string().regex(/^content\/notes\/[^/\\]+\.md$/)
 const sha = z.string().regex(/^[0-9a-f]{40}$/)
+// Up to 10MB of image, which base64 makes a third bigger
+const image = z.object({
+  name: z.string().regex(/^[a-z0-9-]{1,80}$/),
+  type: z.enum(Object.keys(types) as [ImageType, ...ImageType[]]),
+  data: z
+    .string()
+    .max(14_000_000)
+    .regex(/^[A-Za-z0-9+/]+=*$/),
+})
+const imageFile = /^\/api\/images\/([\w-]+\.(png|jpg|gif|webp|avif))$/
 
 const data = z.looseObject({
   title: z.string(),
@@ -88,6 +99,8 @@ export async function handle(
         )
       case 'PUT /api/live':
         return json(await updateNote(gh, await read(request, liveInput)))
+      case 'POST /api/images':
+        return json(await uploadImage(gh, await read(request, image)))
       case 'POST /api/proofread':
       case 'POST /api/proofread/ask': {
         if (!proofreader) {
@@ -120,6 +133,18 @@ export async function handle(
         )
         return json(await proofreader.ask(input))
       }
+    }
+    const file = url.pathname.match(imageFile)
+    if (request.method === 'GET' && file) {
+      const found = await findImage(gh, file[1])
+      const type = Object.entries(types).find(([, ext]) => ext === file[2])!
+      return new Response(found.body, {
+        headers: {
+          'Content-Type': type[0],
+          // Named for what’s in it, so it never changes
+          'Cache-Control': 'private, max-age=31536000, immutable',
+        },
+      })
     }
     const deploy = url.pathname.match(/^\/api\/deploys\/([0-9a-f]{40})$/)
     if (request.method === 'GET' && deploy) {

@@ -26,6 +26,7 @@ import {
   toggleBold,
   toggleItalic,
 } from './format'
+import { imageUploads, type Images } from './images'
 import { linkCompletion } from './links'
 import { smartQuotes } from './quotes'
 import { spacing } from './spacing'
@@ -109,6 +110,14 @@ const theme = EditorView.theme({
     paddingInline: '0.75rem !important',
   },
   '.cm-component': { color: 'var(--color-muted)' },
+  '.cm-image': {
+    display: 'block',
+    maxWidth: '100%',
+    maxHeight: '32rem',
+    marginTop: '0.5rem',
+    borderRadius: '0.5rem',
+  },
+  '.cm-image-pending': { color: 'var(--color-muted)' },
   '.cm-tag': {
     fontFamily: 'var(--typeface-mono)',
     fontSize: '0.8125em',
@@ -207,6 +216,7 @@ export interface Handlers {
   bottomMargin: () => number
   // The site’s posts and notes, for a link to one
   findLinks: () => Promise<Link[]>
+  images: Images
 }
 
 export function createExtensions(handlers: Handlers): Extension[] {
@@ -264,6 +274,7 @@ export function createExtensions(handlers: Handlers): Extension[] {
     spacing,
     smartQuotes,
     pasteLinks,
+    imageUploads(handlers.images),
     EditorView.updateListener.of((update) => {
       if (update.docChanged) handlers.onChange(update.state.doc.toString())
       if (update.docChanged || update.selectionSet || update.focusChanged)
