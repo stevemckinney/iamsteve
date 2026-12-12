@@ -1,3 +1,6 @@
+const isProduction =
+  (process.env.NEXT_PUBLIC_VERCEL_ENV ?? process.env.NODE_ENV) === 'production'
+
 // Desktop nav (header)
 export const navigation = [
   { href: '#', title: 'Blog', icon: 'book', size: 24 },
@@ -41,6 +44,16 @@ export const mobile = [
   { href: '/about', title: 'About', icon: 'person', size: 24 },
   { href: '/uses', title: 'Uses', icon: 'settings', size: 24 },
   { href: '/contact', title: 'Contact', icon: 'envelope', size: 24 },
+  ...(!isProduction
+    ? [
+        {
+          href: '/components',
+          title: 'Components',
+          icon: 'component',
+          size: 24,
+        },
+      ]
+    : []),
 ]
 
 // Footer site links
@@ -55,4 +68,14 @@ export const footer = [
   { href: '/about', title: 'About', icon: 'person', size: 16 },
   { href: '/contact', title: 'Contact', icon: 'envelope', size: 16 },
   { href: '/newsletter', title: 'Newsletter', icon: 'airplane', size: 16 },
+  ...(!isProduction
+    ? [
+        {
+          href: '/components',
+          title: 'Components',
+          icon: 'component',
+          size: 16,
+        },
+      ]
+    : []),
 ]
