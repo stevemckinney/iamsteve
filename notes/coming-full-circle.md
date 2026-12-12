@@ -10,6 +10,6 @@ Largely that works, you can let an agent sort the whole article, images and pass
 
 I generally keep everything in iA Writer so wouldn’t want to give that up. So it had to be something that could still crossover without creating duplication. 
 
-I created skills and scripts to help with publishing anywhere. But as you can see between the previous two notes there were nearly 8 months. 
+I created skills and scripts to help with publishing anywhere. But as you can see between the previous two notes there were nearly 8 months between them. 
 
 That’s not to say it’s difficult to write, it’s just I always feel a purpose to write and have to accompany it with  supporting images and polish.
