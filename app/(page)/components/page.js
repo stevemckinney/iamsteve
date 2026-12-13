@@ -2,6 +2,7 @@
 
 import { Chat, ChatMessage } from '@/components/chat'
 import Icon from '@/components/icon'
+import Loupe from './loupe'
 
 export default function ComponentsPage() {
   return (
@@ -95,6 +96,8 @@ AI: left-aligned, no background (AI response)`}</code>
           </pre>
         </div>
       </section>
+
+      <Loupe />
     </article>
   )
 }

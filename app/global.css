@@ -1,3 +1,6 @@
+/* Loupe trial: Loupe’s brand sits in a layer under Tailwind’s, so the site’s
+   own values win where the two share a name */
+@layer loupe-brand, theme, base, components, utilities;
 @import '../css/primitives.css';
 @import '../css/theme.css';
 @import '../css/utilities.css';
@@ -5,6 +8,111 @@
 @import '../css/code.css' layer(base);
 @import '../css/prose.css' layer(base);
 @import '../css/shiki.css' layer(base);
+@import '@parchment/loupe/base.css';
+@import '../css/brand.css' layer(loupe-brand);
+
+/* Loupe trial: Loupe’s @theme comes after the site’s, so put back the site’s
+   values where Loupe uses the same name: corners, the floating shadow, and
+   three colours that Loupe treats as roles */
+@theme {
+  --color-surface: light-dark(
+    rgb(255 255 255),
+    color-mix(in oklch, var(--color-fern-1100), transparent 70%)
+  );
+  --color-overlay: light-dark(
+    rgba(255, 255, 255, 0.98),
+    rgba(255, 255, 255, 0.95)
+  );
+  --color-code-text: light-dark(
+    var(--color-fern-800),
+    var(--color-dandelion-400)
+  );
+  --radius-sm: 0.5rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --radius-xl: 2rem;
+  --shadow-floating: var(--shadow-floating);
+}
+
+
+/* Loupe trial: what Loupe would do with names of its own. Its component tokens
+   start at the site’s --radius-* and --color-surface/overlay today, so here
+   they start at Loupe’s values instead, and the site’s tokens stay as they are */
+@layer base {
+  :root {
+    --alert-radius: 0.5rem;
+    --approval-radius: 0.75rem;
+    --button-radius: 0.5rem;
+    --calendar-day-radius: 0.375rem;
+    --card-radius: 0.75rem;
+    --checkbox-radius: 0.25rem;
+    --chip-medium-radius: 0.5rem;
+    --chip-radius: 0.5rem;
+    --chip-small-radius: 0.375rem;
+    --code-radius: 0.75rem;
+    --color-area-radius: 0.5rem;
+    --color-slider-radius: 0.5rem;
+    --color-swatch-picker-item-radius: 0.5rem;
+    --drawer-radius: 0.75rem;
+    --drop-zone-radius: 0.5rem;
+    --empty-state-icon-radius: 0.75rem;
+    --field-radius: 0.5rem;
+    --file-badge-radius: 0.25rem;
+    --grid-list-item-radius: 0.5rem;
+    --keyboard-radius: 0.25rem;
+    --link-radius: 0.25rem;
+    --message-radius: 0.5rem;
+    --modal-radius: 0.75rem;
+    --navigation-tree-item-radius: 0.5rem;
+    --option-radius: 0.25rem;
+    --pagination-current-radius: 0.5rem;
+    --popover-radius: 0.5rem;
+    --swatch-field-radius: 0.25rem;
+    --swatch-medium-radius: 0.375rem;
+    --swatch-radius: 0.5rem;
+    --switch-radius: 0.375rem;
+    --table-radius: 0.5rem;
+    --tag-radius: 0.5rem;
+    --toast-radius: 0.5rem;
+    --toggle-button-group-radius: 0.5rem;
+    --tooltip-radius: 0.5rem;
+    --chip-hover-fill: light-dark(color-mix(in oklab, var(--color-neutral-01-600) 5%, transparent), var(--color-fern-29));
+    --drawer-fill: light-dark(var(--color-white), var(--color-fern-1100));
+    --modal-fill: light-dark(var(--color-white), var(--color-fern-1100));
+    --popover-fill: light-dark(var(--color-white), var(--color-fern-1100));
+  }
+}
+
+/* Loupe trial: Loupe’s Button in the site’s dandelion style, from its tokens
+   alone. Set on a class here to compare; on :root it would restyle them all */
+@layer base {
+  .site-button {
+    --typeface-body: var(--font-display);
+    --text-control: var(--text-base);
+    --text-control--line-height: 1.25;
+    --button-font-weight: 500;
+    --button-radius: var(--radius-sm);
+    --button-padding-x: calc(var(--spacing) * 7);
+    --button-padding-y: calc(var(--spacing) * 3.5 + 1px);
+    --button-primary-fill: var(--color-dandelion-300);
+    --button-primary-text: var(--color-dandelion-800);
+    --button-filled-light: 0%;
+    --button-filled-hover-light: 0%;
+    --button-primary-shadow: 0 1px
+        light-dark(var(--color-dandelion-700), var(--color-dandelion-200)),
+      0 0 0 1px
+        light-dark(var(--color-dandelion-500), var(--color-dandelion-200)),
+      var(--shadow-placed-depth);
+    --button-primary-shadow-lifted: 0 1px
+        light-dark(var(--color-dandelion-800), var(--color-dandelion-100)),
+      0 0 0 1px
+        light-dark(var(--color-dandelion-600), var(--color-dandelion-100)),
+      var(--shadow-picked-depth);
+    --button-primary-bevel: inset 0 -2px 4px -2px oklch(71.7% 0.18 68.6 / 0.8),
+      inset 0 0 0 1px oklch(87.1% 0.184 95 / 0.6),
+      inset 0 1px 3px oklch(87.1% 0.184 95 / 0.5);
+  }
+}
 
 /* Tailwind skips gitignored files, and .gitignore hides new notes. A bare
    folder here would still be skipped, so the pattern names the file type */
