@@ -402,7 +402,7 @@ function Proofreading({
 
 // One of Claude’s suggestions, to take, leave or ask about. Asked, Claude
 // answers under it and makes the change again, which Fix then takes
-function Suggested({
+export function Suggested({
   item,
   note,
   onFix,
@@ -558,7 +558,7 @@ function Suggested({
 
 type Step = 'waiting' | 'working' | 'done' | 'failed'
 
-function Progress({ phase }: { phase: Phase }) {
+export function Progress({ phase }: { phase: Phase }) {
   const steps: Record<string, [Step, Step, Step]> = {
     merging: ['working', 'waiting', 'waiting'],
     deploying: ['done', 'working', 'waiting'],
@@ -740,7 +740,7 @@ function Foot({
 
 const wide = 'h-12 w-full rounded-full text-body'
 
-function Group({
+export function Group({
   header,
   footer,
   children,
@@ -763,7 +763,7 @@ function Group({
 }
 
 // A label and its value, or a value that changed, as Was under the label
-function Row({
+export function Row({
   label,
   was,
   children,
@@ -800,7 +800,7 @@ const word = '-mx-0.5 rounded-sm px-0.5'
 // What changed in the text, as it reads: no gutters or monospace. Each run of
 // changes stands apart, with a line either side for where it is, and each
 // changed paragraph says how it changed
-function Changes({ blocks }: { blocks: Block[] }) {
+export function Changes({ blocks }: { blocks: Block[] }) {
   const runs: Block[][] = [[]]
   for (const block of blocks) {
     if (block.kind === 'folded') runs.push([block], [])

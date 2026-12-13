@@ -38,6 +38,8 @@ pnpm dev
 
 The dev server talks to a stand-in for GitHub, `worker/fake.ts`, which holds the site’s live notes and two sample drafts in memory. Nothing reaches the real repository, and restarting the server starts it afresh. A merge there goes live after nine seconds, to show the deploy.
 
+`/workbench/` on the dev server has each step of the app on its own, from an empty list to a build that failed, and its components. Each is the app’s own screen in a frame, with the state it needs, so a change to one shows as it’s saved. A heading in the list shows all of its steps together. They’re listed in `workbench/steps.tsx`, so a new screen or state goes there, and the build leaves the folder out.
+
 `pnpm test` runs the tests and `pnpm typecheck` checks the types.
 
 This folder is its own pnpm project, so the site’s install, lockfile and Vercel build never include it. The site’s ESLint skips it, and its Tailwind doesn’t scan it.
