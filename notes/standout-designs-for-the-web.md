@@ -9,7 +9,7 @@ Andy Clarke published a new book recently called standout designs for the web. I
 I enjoy Andy’s writing and style, I just can’t believe that it was 2010’s hardboiled web design. Which I still have a copy of. 
 
 
-I had been following a few of the announcements around this new book and decided to pre-order. Andy’s push for art direction on the web and the character he brings with his designs is something I believe he’s know for. It’s something I aspire to do myself, albeit I do find it challenging. 
+I had been following a few of the announcements around this new book and decided to pre-order. Andy’s push for art direction on the web and the character he brings with his designs is something I believe he’s known for. It’s something I aspire to do myself, albeit I do find it challenging. 
 
 But what’s drawn me to the book? I guess my career path has diverged away from this more expressive approach. I’ve been acknowledging that lately, as I’ve been feeling a bit uninspired. Being familiar with Andy’s style is one that challenges the standard.
 
