@@ -24,6 +24,10 @@ const typing = (target: EventTarget | null) =>
 let tallest = 0
 let width = 0
 let showing = false
+// The page’s height without the keyboard, for the frame to go back to as the
+// keyboard goes. Where the keyboard shrinks the page, the page stays short
+// till it’s down
+let full = innerHeight
 // iOS says the keyboard’s gone only once it’s down, so a field letting go
 // of the focus to nothing counts as it going, for the bar to go with it
 let going = false
@@ -49,6 +53,7 @@ function measure() {
   tallest = Math.max(tallest, viewport.height)
   showing = tallest - viewport.height > 150
   if (!showing) {
+    full = innerHeight
     going = false
     for (const run of waiting) run()
   }
@@ -99,11 +104,14 @@ export function afterKeyboard(run: () => void) {
   waiting.add(done)
 }
 
-// iOS leaves the page its full height as the keyboard opens, and shrinks the
-// visual viewport over it, which then slides about as the page scrolls. So
-// the note keeps to a frame the size of the visual viewport and scrolls
-// within it, leaving the viewport nothing to slide over. It’s set here
-// rather than through React, as the viewport reports each step it moves
+// The page asks the keyboard to shrink it, through interactive-widget in
+// index.html, which iOS does from 27.3. Before that, iOS leaves the page its
+// full height as the keyboard opens, and shrinks the visual viewport over it,
+// which then slides about as the page scrolls. So the note keeps to a frame
+// the size of the visual viewport and scrolls within it, leaving the viewport
+// nothing to slide over. Where the page shrinks, the frame comes to the same.
+// It’s set here rather than through React, as the viewport reports each step
+// it moves
 export function useViewportFrame(
   frame: RefObject<HTMLElement | null>,
   scroller: RefObject<HTMLElement | null>
@@ -133,7 +141,7 @@ export function useViewportFrame(
       // Where iOS slides the viewport down to show the line being written
       // over the keyboard, the note scrolls by as much instead
       if (moved > 0 && scroller.current) scroller.current.scrollTop += moved
-      element.style.height = `${going ? window.innerHeight : viewport.height}px`
+      element.style.height = `${going ? full : viewport.height}px`
       element.style.translate = `0 ${top}px`
     }
     // React Aria places a popover by its button each time the viewport
