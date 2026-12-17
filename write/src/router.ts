@@ -3,6 +3,27 @@ import { flushSync } from 'react-dom'
 
 import { noteAddress } from './routes'
 
+const lastKey = 'write-last'
+
+// The note it was left on, or the list, so opening it from the Home Screen
+// returns there, as Notes does. The publish screens return to their note
+function remember(path: string) {
+  try {
+    localStorage.setItem(lastKey, noteAddress(path))
+  } catch {
+    // No storage, so it opens on the list
+  }
+}
+
+// Opened on the list, it goes to the note it was left on
+try {
+  const last = localStorage.getItem(lastKey)
+  if (location.pathname === '/' && last) history.replaceState(null, '', last)
+} catch {
+  // No storage, so it opens on the list
+}
+remember(location.pathname)
+
 // Where the app is, and a count of the times it moved to another note or the
 // list, so a screen keeps its state when only its address changes, as a new
 // draft’s does once it’s saved, or as a note’s does going to publish it
@@ -14,6 +35,7 @@ function emit(direction: 'forward' | 'back') {
     const path = location.pathname
     const same = noteAddress(path) === noteAddress(current.path)
     current = { path, visit: same ? current.visit : current.visit + 1 }
+    remember(path)
     for (const listener of listeners) listener()
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -77,4 +99,5 @@ export function leavePublished() {
 // The address changes without the screen moving
 export function replacePath(path: string) {
   history.replaceState(history.state, '', path)
+  remember(path)
 }
