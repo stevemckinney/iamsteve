@@ -17,6 +17,7 @@ import {
 } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
 import type { Link } from '../../shared/types'
+import { isTouch } from '../keyboard'
 import {
   endBlock,
   indent,
@@ -189,6 +190,20 @@ const blockLines = ViewPlugin.fromClass(
   { decorations: (plugin) => plugin.decorations }
 )
 
+// Where the keyboard shrinks the page rather than sliding over it, the line
+// being written can be left under it till the next key. The note’s frame
+// says the window’s resized once it’s caught up, which brings the line up
+const keepCaret = ViewPlugin.define((view) => {
+  const reveal = () => {
+    if (!isTouch || !view.hasFocus) return
+    view.dispatch({
+      effects: EditorView.scrollIntoView(view.state.selection.main.head),
+    })
+  }
+  addEventListener('resize', reveal)
+  return { destroy: () => removeEventListener('resize', reveal) }
+})
+
 // A link pasted over words links them
 const pasteLinks = EditorView.domEventHandlers({
   paste(event, view) {
@@ -271,6 +286,7 @@ export function createExtensions(handlers: Handlers): Extension[] {
     syntaxHighlighting(style),
     theme,
     blockLines,
+    keepCaret,
     spacing,
     smartQuotes,
     pasteLinks,
