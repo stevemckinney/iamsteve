@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import Icon from '@/components/icon'
-import Image from '@/components/image'
 import {
   Sharpener,
   Star,
@@ -111,16 +110,16 @@ export default function Hero() {
         />
         <Pen className={`max-w-[initial] drop-shadow-placed flex-[0_0_auto]`} />
         <Sharpener
-          className={`max-w-[initial] lg:hidden drop-shadow-placed flex-[0_0_auto]`}
+          className={`max-w-[initial] drop-shadow-placed flex-[0_0_auto]`}
         />
         <Star
-          className={`max-w-[initial] lg:hidden drop-shadow-placed flex-[0_0_auto]`}
+          className={`max-w-[initial] drop-shadow-placed flex-[0_0_auto]`}
         />
         <Sticky
-          className={`max-w-[initial] lg:hidden drop-shadow-placed flex-[0_0_auto]`}
+          className={`max-w-[initial] drop-shadow-placed flex-[0_0_auto]`}
         />
         <Safari
-          className={`max-w-[initial] lg:hidden drop-shadow-placed flex-[0_0_auto]`}
+          className={`max-w-[initial] drop-shadow-placed flex-[0_0_auto]`}
         />
       </div>
       <div className="flex gap-2 flex-row flex-nowrap max-lg:col-span-full max-lg:px-12 max-w-full lg:relative lg:w-[798px] lg:h-[276px]">
@@ -138,8 +137,6 @@ export default function Hero() {
           className={`max-lg:hidden max-w-[initial] lg:absolute left-[calc(100%-111px)] bottom-70 drop-shadow-placed`}
         />
         <Type
-          width={32}
-          height={32}
           className={`max-lg:hidden absolute max-w-[initial] top-[1.6rem] left-[13.275rem] drop-shadow-placed`}
         />
         <Terminal
@@ -164,18 +161,12 @@ export default function Hero() {
           className={`lg:absolute max-w-[initial] top-[5.35rem] left-[12.95rem] drop-shadow-placed flex-[0_0_auto]`}
         />
         <Cursor
-          width={32}
-          height={32}
           className={`max-lg:hidden absolute max-w-[initial] bottom-7.5 left-[16.2rem] drop-shadow-placed flex-[0_0_auto]`}
         />
         <Colour
-          width={32}
-          height={32}
           className={`max-lg:hidden absolute max-w-[initial] top-34.5 left-[20.825rem] drop-shadow-placed flex-[0_0_auto]`}
         />
         <Component
-          width={32}
-          height={32}
           className={`max-lg:hidden absolute max-w-[initial] bottom-[4.235rem] right-[15.675rem] drop-shadow-placed flex-[0_0_auto]`}
         />
         <Figma
@@ -185,8 +176,6 @@ export default function Hero() {
           className={`lg:absolute max-w-[initial] bottom-[-.625rem] right-[7.45rem] drop-shadow-placed flex-[0_0_auto]`}
         />
         <Brush
-          width={32}
-          height={32}
           className={`max-lg:hidden absolute max-w-[initial] bottom-14.5 right-12 drop-shadow-placed`}
         />
         <Sharpener

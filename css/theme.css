@@ -273,181 +273,166 @@
 }
 
 /**
- * Illustration color classes
- * Direct mapping to neutral/fern color scales
+ * Illustration colour classes
+ * Direct mapping to neutral/fern colour scales
  */
 /* Default illustration theme (hero theme) */
 :root {
-  --fill-foreground: light-dark(var(--color-white), var(--color-fern-0));
-  --fill-surface: light-dark(var(--color-neutral-01-50), var(--color-fern-100));
-  --fill-surface-100: light-dark(
+  --illo-fill-foreground: light-dark(var(--color-white), var(--color-fern-0));
+  --illo-fill-surface: light-dark(
+    var(--color-neutral-01-50),
+    var(--color-fern-100)
+  );
+  --illo-fill-surface-100: light-dark(
     var(--color-neutral-01-100),
     var(--color-fern-200)
   );
-  --fill-surface-150: light-dark(
+  --illo-fill-surface-150: light-dark(
     var(--color-neutral-01-150),
     var(--color-fern-300)
   );
-  --fill-lowlight: light-dark(
+  --illo-fill-lowlight: light-dark(
     var(--color-neutral-01-200),
     var(--color-fern-400)
   );
-  --fill-subtle: light-dark(var(--color-neutral-01-250), var(--color-fern-400));
-  --fill-muted: light-dark(var(--color-neutral-01-300), var(--color-fern-600));
-  --fill-border: light-dark(
-    var(--color-neutral-01-400),
-    var(--color-fern-1100)
+  --illo-fill-subtle: light-dark(
+    var(--color-neutral-01-250),
+    var(--color-fern-400)
   );
-  --stroke-foreground: light-dark(var(--color-white), var(--color-white));
-  --stroke-surface: light-dark(rgb(249 243 241), var(--color-fern-200));
-  --stroke-lowlight: light-dark(
-    var(--color-neutral-01-200),
-    var(--color-fern-200)
-  );
-  --stroke-border: light-dark(
-    var(--color-neutral-01-400),
-    var(--color-fern-1100)
-  );
-  --stroke-muted: light-dark(
+  --illo-fill-muted: light-dark(
     var(--color-neutral-01-300),
     var(--color-fern-600)
   );
-  --stroke-subtle: light-dark(
+  --illo-fill-border: light-dark(
+    var(--color-neutral-01-400),
+    var(--color-fern-1100)
+  );
+  --illo-stroke-foreground: light-dark(var(--color-white), var(--color-fern-0));
+  --illo-stroke-surface: light-dark(
+    var(--color-neutral-01-100),
+    var(--color-fern-200)
+  );
+  --illo-stroke-lowlight: light-dark(
+    var(--color-neutral-01-200),
+    var(--color-fern-200)
+  );
+  --illo-stroke-border: light-dark(
+    var(--color-neutral-01-400),
+    var(--color-fern-1100)
+  );
+  --illo-stroke-muted: light-dark(
+    var(--color-neutral-01-300),
+    var(--color-fern-600)
+  );
+  --illo-stroke-subtle: light-dark(
     var(--color-neutral-01-250),
     var(--color-fern-500)
   );
-  --stroke-accent: light-dark(
-    var(--color-neutral-01-400),
-    var(--color-fern-700)
-  );
-  --stroke-highlight: light-dark(rgb(255 255 255), var(--color-fern-1100));
 }
 
 .illo-cool {
-  --fill-foreground: light-dark(var(--color-white), var(--color-fern-0));
-  --fill-surface: light-dark(
+  --illo-fill-surface: light-dark(
     var(--color-neutral-02-100),
     var(--color-fern-100)
   );
-  --fill-surface-100: light-dark(
+  --illo-fill-surface-100: light-dark(
     var(--color-neutral-02-150),
     var(--color-fern-200)
   );
-  --fill-surface-150: light-dark(
+  --illo-fill-surface-150: light-dark(
     var(--color-neutral-02-200),
     var(--color-fern-300)
   );
-  --fill-lowlight: light-dark(
+  --illo-fill-lowlight: light-dark(
     var(--color-neutral-02-250),
     var(--color-fern-400)
   );
-  --fill-subtle: light-dark(var(--color-neutral-02-300), var(--color-fern-400));
-  --fill-muted: light-dark(var(--color-neutral-02-350), var(--color-fern-600));
-  --fill-border: light-dark(
+  --illo-fill-subtle: light-dark(
+    var(--color-neutral-02-300),
+    var(--color-fern-400)
+  );
+  --illo-fill-muted: light-dark(
+    var(--color-neutral-02-400),
+    var(--color-fern-600)
+  );
+  --illo-fill-border: light-dark(
     var(--color-neutral-02-500),
     var(--color-fern-1100)
   );
-  --stroke-foreground: light-dark(var(--color-white), var(--color-white));
-  --stroke-surface: light-dark(rgb(249 243 241), var(--color-fern-200));
-  --stroke-lowlight: light-dark(
+  --illo-stroke-surface: light-dark(
+    var(--color-neutral-02-150),
+    var(--color-fern-200)
+  );
+  --illo-stroke-lowlight: light-dark(
     var(--color-neutral-02-250),
     var(--color-fern-200)
   );
-  --stroke-border: light-dark(
+  --illo-stroke-border: light-dark(
     var(--color-neutral-02-500),
     var(--color-fern-1100)
   );
-  --stroke-muted: light-dark(
-    var(--color-neutral-02-350),
+  --illo-stroke-muted: light-dark(
+    var(--color-neutral-02-400),
     var(--color-fern-600)
   );
-  --stroke-subtle: light-dark(
+  --illo-stroke-subtle: light-dark(
     var(--color-neutral-02-300),
     var(--color-fern-500)
   );
-  --stroke-accent: light-dark(
-    var(--color-neutral-02-500),
-    var(--color-fern-700)
-  );
-  --stroke-highlight: light-dark(rgb(255 255 255), var(--color-fern-1100));
 }
 
-.fill-foreground {
-  fill: var(--fill-foreground);
+.illo-fill-foreground {
+  fill: var(--illo-fill-foreground);
 }
 
-.fill-surface {
-  fill: var(--fill-surface);
+.illo-fill-surface {
+  fill: var(--illo-fill-surface);
 }
 
-.fill-surface-100 {
-  fill: var(--fill-surface-100);
+.illo-fill-surface-100 {
+  fill: var(--illo-fill-surface-100);
 }
 
-.fill-surface-150 {
-  fill: var(--fill-surface-150);
+.illo-fill-surface-150 {
+  fill: var(--illo-fill-surface-150);
 }
 
-.fill-lowlight {
-  fill: var(--fill-lowlight);
+.illo-fill-lowlight {
+  fill: var(--illo-fill-lowlight);
 }
 
-.fill-subtle {
-  fill: var(--fill-subtle);
+.illo-fill-subtle {
+  fill: var(--illo-fill-subtle);
 }
 
-.fill-muted {
-  fill: var(--fill-muted);
+.illo-fill-muted {
+  fill: var(--illo-fill-muted);
 }
 
-.fill-border {
-  fill: var(--fill-border);
+.illo-fill-border {
+  fill: var(--illo-fill-border);
 }
 
-.stroke-foreground {
-  stroke: var(--stroke-foreground);
+.illo-stroke-foreground {
+  stroke: var(--illo-stroke-foreground);
 }
 
-.stroke-surface {
-  stroke: var(--stroke-surface);
+.illo-stroke-surface {
+  stroke: var(--illo-stroke-surface);
 }
 
-.stroke-lowlight {
-  stroke: var(--stroke-lowlight);
+.illo-stroke-lowlight {
+  stroke: var(--illo-stroke-lowlight);
 }
 
-.stroke-border {
-  stroke: var(--stroke-border);
+.illo-stroke-border {
+  stroke: var(--illo-stroke-border);
 }
 
-.stroke-muted {
-  stroke: var(--stroke-muted);
+.illo-stroke-muted {
+  stroke: var(--illo-stroke-muted);
 }
 
-.stroke-subtle {
-  stroke: var(--stroke-subtle);
-}
-
-.stroke-accent {
-  stroke: var(--stroke-accent);
-}
-
-.stroke-highlight {
-  stroke: var(--stroke-highlight);
-}
-
-.opacity-low {
-  opacity: 0.1;
-
-  @media (prefers-color-scheme: dark) {
-    opacity: 0.2;
-  }
-}
-
-.opacity-mid {
-  opacity: 0.4;
-
-  @media (prefers-color-scheme: dark) {
-    opacity: 0.5;
-  }
+.illo-stroke-subtle {
+  stroke: var(--illo-stroke-subtle);
 }
