@@ -1,19 +1,8 @@
-export default function Star({
-  width = 96,
-  height = 96,
-  className = '',
-  ...props
-}) {
+import Illustration from './illustration'
+
+export default function Star(props) {
   return (
-    <svg
-      width={width}
-      height={height}
-      fill="none"
-      viewBox="0 0 96 96"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
+    <Illustration {...props}>
       <path
         className="illo-fill-surface-100"
         d="m48 6 12.237 29.53L92 38.084 67.8 58.891 75.194 90 48 73.33 20.806 90 28.2 58.891 4 38.085l31.763-2.556L48 6Z"
@@ -38,6 +27,6 @@ export default function Star({
         strokeWidth="2"
         d="m48 6 12.237 29.53L92 38.084 67.8 58.891 75.194 90 48 73.33 20.806 90 28.2 58.891 4 38.085l31.763-2.556L48 6Z"
       />
-    </svg>
+    </Illustration>
   )
 }

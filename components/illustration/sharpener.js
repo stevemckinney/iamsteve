@@ -1,19 +1,8 @@
-export default function Sharpener({
-  width = 96,
-  height = 96,
-  className = '',
-  ...props
-}) {
+import Illustration from './illustration'
+
+export default function Sharpener(props) {
   return (
-    <svg
-      width={width}
-      height={height}
-      fill="none"
-      viewBox="0 0 96 96"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
+    <Illustration {...props}>
       <path
         className="illo-fill-foreground illo-stroke-border"
         strokeLinejoin="round"
@@ -52,6 +41,6 @@ export default function Sharpener({
         d="M40 4h-8v60c0 5.922 3.218 11.093 8 13.86V4Z"
         clipRule="evenodd"
       />
-    </svg>
+    </Illustration>
   )
 }

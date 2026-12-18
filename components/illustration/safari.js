@@ -1,19 +1,8 @@
-export default function Safari({
-  width = 96,
-  height = 96,
-  className = '',
-  ...props
-}) {
+import Illustration from './illustration'
+
+export default function Safari(props) {
   return (
-    <svg
-      width={width}
-      height={height}
-      fill="none"
-      viewBox="0 0 96 96"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
+    <Illustration {...props}>
       <circle cx="48" cy="48" r="44" className="illo-fill-surface-100" />
       <circle
         cx="48"
@@ -74,6 +63,6 @@ export default function Safari({
         className="illo-stroke-border"
         strokeWidth="2"
       />
-    </svg>
+    </Illustration>
   )
 }
