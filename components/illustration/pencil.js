@@ -1,19 +1,8 @@
-export default function Pencil({
-  width = 96,
-  height = 96,
-  className = '',
-  ...props
-}) {
+import Illustration from './illustration'
+
+export default function Pencil(props) {
   return (
-    <svg
-      width={width}
-      height={height}
-      fill="none"
-      viewBox="0 0 96 96"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
+    <Illustration {...props}>
       <path
         className="illo-fill-foreground"
         d="m51.912 74.54 7.07-7.072 7.072-1.414 1.414-7.071 7.071-7.071L91.51 91.51 51.913 74.54Z"
@@ -80,6 +69,6 @@ export default function Pencil({
         strokeWidth="2"
         d="M15.142 37.77 37.77 15.142l36.77 36.77-1.415 5.657-4.95.707-2.121 7.778-7.778 2.121v4.243l-6.364 2.121-36.77-36.77Z"
       />
-    </svg>
+    </Illustration>
   )
 }

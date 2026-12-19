@@ -1,19 +1,8 @@
-export default function Terminal({
-  width = 96,
-  height = 96,
-  className = '',
-  ...props
-}) {
+import Illustration from './illustration'
+
+export default function Terminal(props) {
   return (
-    <svg
-      width={width}
-      height={height}
-      fill="none"
-      viewBox="0 0 96 96"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
+    <Illustration {...props}>
       <rect
         width="90"
         height="82"
@@ -116,6 +105,6 @@ export default function Terminal({
         className="illo-fill-border"
         rx="1"
       />
-    </svg>
+    </Illustration>
   )
 }

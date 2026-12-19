@@ -1,19 +1,8 @@
-export default function Figma({
-  width = 96,
-  height = 96,
-  className = '',
-  ...props
-}) {
+import Illustration from './illustration'
+
+export default function Figma(props) {
   return (
-    <svg
-      width={width}
-      height={height}
-      fill="none"
-      viewBox="0 0 96 96"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
+    <Illustration {...props}>
       <path
         className="illo-fill-surface"
         d="M18 78c0-8.284 6.716-15 15-15h15v15c0 8.284-6.716 15-15 15-8.284 0-15-6.716-15-15Z"
@@ -123,6 +112,6 @@ export default function Figma({
         strokeWidth="2"
         rx="15"
       />
-    </svg>
+    </Illustration>
   )
 }

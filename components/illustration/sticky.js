@@ -1,19 +1,8 @@
-export default function Sticky({
-  width = 96,
-  height = 96,
-  className = '',
-  ...props
-}) {
+import Illustration from './illustration'
+
+export default function Sticky(props) {
   return (
-    <svg
-      width={width}
-      height={height}
-      fill="none"
-      viewBox="0 0 96 96"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
+    <Illustration {...props}>
       <rect
         width="84"
         height="84"
@@ -70,6 +59,6 @@ export default function Sticky({
         strokeWidth="2"
         rx="16"
       />
-    </svg>
+    </Illustration>
   )
 }

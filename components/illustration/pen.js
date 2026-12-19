@@ -1,19 +1,8 @@
-export default function Pen({
-  width = 96,
-  height = 96,
-  className = '',
-  ...props
-}) {
+import Illustration from './illustration'
+
+export default function Pen(props) {
   return (
-    <svg
-      width={width}
-      height={height}
-      fill="none"
-      viewBox="0 0 96 96"
-      className={className}
-      aria-hidden="true"
-      {...props}
-    >
+    <Illustration {...props}>
       <path
         className="illo-fill-foreground"
         fillRule="evenodd"
@@ -58,6 +47,6 @@ export default function Pen({
         rx="2"
         transform="rotate(-45 56.175 80.217)"
       />
-    </svg>
+    </Illustration>
   )
 }
