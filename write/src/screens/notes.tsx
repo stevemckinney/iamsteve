@@ -16,7 +16,7 @@ import { navigate, openNote } from '../router'
 import { addressOf, newAddress } from '../routes'
 import { loadNotes, useNotes } from '../store'
 
-interface Row {
+export interface Row {
   id: string
   address: string
   title: string
@@ -147,7 +147,7 @@ export function Notes() {
   )
 }
 
-function Item({ row }: { row: Row }) {
+export function Item({ row }: { row: Row }) {
   return (
     <GridListItem id={row.address} textValue={row.title}>
       <div className="flex min-w-0 flex-col gap-0.5">
