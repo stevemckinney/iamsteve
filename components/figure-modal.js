@@ -60,7 +60,7 @@ function updateCursor(el, scale, isDragging) {
   else el.classList.add(isDragging ? 'cursor-grabbing' : 'cursor-grab')
 }
 
-function LightboxContent({ src, alt, close }) {
+export function LightboxContent({ src, alt, close }) {
   const containerRef = useRef(null)
   const buttonRef = useRef(null)
   const fitDimensionsRef = useRef({ w: 0, h: 0 })
@@ -179,22 +179,22 @@ function LightboxContent({ src, alt, close }) {
 
   useEffect(() => {
     function animateToScale(newScale) {
-      animate(scaleValue, newScale, SPRING_RESET)
+      animate(scaleValue, newScale, resetTransition)
       if (newScale <= MIN_SCALE) {
-        animate(xValue, 0, SPRING_RESET)
-        animate(yValue, 0, SPRING_RESET)
+        animate(xValue, 0, resetTransition)
+        animate(yValue, 0, resetTransition)
         return
       }
       const bounds = getBoundsAtScale(newScale, fitDimensionsRef.current)
       animate(
         xValue,
         clamp(xValue.get(), bounds.minX, bounds.maxX),
-        SPRING_RESET
+        resetTransition
       )
       animate(
         yValue,
         clamp(yValue.get(), bounds.minY, bounds.maxY),
-        SPRING_RESET
+        resetTransition
       )
     }
 
@@ -227,20 +227,29 @@ function LightboxContent({ src, alt, close }) {
           animate(
             xValue,
             clamp(xValue.get() + dx * KEY_PAN_STEP, minX, maxX),
-            SPRING_SNAP
+            snapTransition
           )
         if (dy)
           animate(
             yValue,
             clamp(yValue.get() + dy * KEY_PAN_STEP, minY, maxY),
-            SPRING_SNAP
+            snapTransition
           )
       }
     }
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [scaleValue, xValue, yValue])
+  }, [scaleValue, xValue, yValue, resetTransition, snapTransition])
+
+  useEffect(() => {
+    return () => {
+      if (momentumFrame.current) {
+        cancelAnimationFrame(momentumFrame.current)
+        momentumFrame.current = null
+      }
+    }
+  }, [])
 
   // Pinch-to-zoom via raw pointer events
   useEffect(() => {

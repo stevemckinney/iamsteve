@@ -38,14 +38,18 @@ const Toast = ({ open, onOpenChange, title, description }) => {
 
   // Render on the body, because the notepad header sits above anything inside it
   return createPortal(
-    <div className="fixed top-[calc(1.5rem_+_env(safe-area-inset-top))] right-6 z-300 w-96 max-w-[calc(100vw-3rem)]">
-      <div className="shadow-placed flex flex-col gap-1 leading-tight bg-cornflour-0 rounded-md p-4 relative animate-[slideIn_200ms_ease-out]">
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed top-[calc(1.5rem_+_env(safe-area-inset-top))] right-6 z-300 w-96 max-w-[calc(100vw-3rem)]"
+    >
+      <div className="shadow-placed flex flex-col gap-1 leading-tight bg-cornflour-0 rounded-md p-4 relative">
         <p className="font-medium m-0">{title}</p>
         <p className="m-0">{description}</p>
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="w-6 h-6 flex items-center justify-center absolute top-0 right-0"
+          className="w-8 h-8 flex items-center justify-center absolute top-1 right-1"
           aria-label="Close"
         >
           <Icon icon="close" size={16} />
@@ -69,14 +73,35 @@ const ContactForm = () => {
   }, [])
 
   const checkRateLimit = () => {
-    const submissions = JSON.parse(
-      localStorage.getItem('formSubmissions') || '[]'
-    )
-    const now = Date.now()
-    const recentSubmissions = submissions.filter(
-      (time) => now - time < RATE_LIMIT_DURATION
-    )
-    setIsRateLimited(recentSubmissions.length >= MAX_SUBMISSIONS)
+    try {
+      const submissions = JSON.parse(
+        localStorage.getItem('formSubmissions') || '[]'
+      )
+      const now = Date.now()
+      const recentSubmissions = Array.isArray(submissions)
+        ? submissions.filter((time) => now - time < RATE_LIMIT_DURATION)
+        : []
+      setIsRateLimited(recentSubmissions.length >= MAX_SUBMISSIONS)
+    } catch {
+      setIsRateLimited(false)
+    }
+  }
+
+  const recordSubmission = () => {
+    try {
+      const submissions = JSON.parse(
+        localStorage.getItem('formSubmissions') || '[]'
+      )
+      const now = Date.now()
+      const recent = Array.isArray(submissions)
+        ? submissions.filter((time) => now - time < RATE_LIMIT_DURATION)
+        : []
+      recent.push(now)
+      localStorage.setItem('formSubmissions', JSON.stringify(recent))
+      setIsRateLimited(recent.length >= MAX_SUBMISSIONS)
+    } catch {
+      // Ignore storage failures in private browsing contexts
+    }
   }
 
   const handleMessageChange = (value) => {
@@ -100,6 +125,7 @@ const ContactForm = () => {
       setResult(response)
 
       if (response.status === 'sent') {
+        recordSubmission()
         form.reset()
         setWordCount(0)
         setToastOpen(true)
@@ -150,7 +176,7 @@ const ContactForm = () => {
               What do you go by?
             </p>
           </div>
-          <Input className={inputClass} />
+          <Input className={inputClass} autoComplete="name" />
           <FieldError className={errorClass}>Please enter your name</FieldError>
         </TextField>
 
@@ -166,7 +192,11 @@ const ContactForm = () => {
               So I can reply to you
             </p>
           </div>
-          <Input className={inputClass} />
+          <Input
+            className={inputClass}
+            autoComplete="email"
+            spellCheck={false}
+          />
           <FieldError className={errorClass}>
             Please provide a valid email
           </FieldError>

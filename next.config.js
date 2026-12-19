@@ -6,6 +6,10 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 // Content Security Policy
 const ContentSecurityPolicy = `
   default-src 'self';
+  base-uri 'self';
+  form-action 'self';
+  object-src 'none';
+  frame-ancestors 'none';
   script-src 'self' 'unsafe-eval' 'unsafe-inline' https://api.iamsteve.me https://static.codepen.io https://use.typekit.net https://platform.twitter.com https://vercel.live https://challenges.cloudflare.com;
   style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net https://platform.twitter.com;
   img-src * blob: data:;
@@ -47,48 +51,14 @@ const securityHeaders = [
   },
 ]
 
-const withMDX = require('@next/mdx')({
-  extension: /\.mdx?$/,
-  options: {
-    remarkPlugins: [],
-    rehypePlugins: [],
-    providerImportSource: '@mdx-js/react',
-  },
-})
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   compress: true,
   reactStrictMode: false,
-  sassOptions: {
-    logger: {
-      warn: function (message) {
-        if (message.includes('legacy-js-api')) return
-        console.warn(message)
-      },
-    },
-    modules: true,
-    includePaths: ['./app'],
-  },
-  env: {
-    REVALIDATION_SECRET: process.env.REVALIDATION_SECRET,
-  },
-  pageExtensions: ['js', 'jsx', 'md', 'mdx'],
+  pageExtensions: ['js', 'jsx'],
   staticPageGenerationTimeout: 90,
   images: {
-    loader: 'custom',
-    loaderFile: './lib/utils/image-loader.js',
-    deviceSizes: [800, 1200, 1600, 2400],
-    imageSizes: [400, 600],
-    qualities: [75, 100],
-  },
-  async rewrites() {
-    return [
-      {
-        source: '/feed',
-        destination: '/feed.xml',
-      },
-    ]
+    unoptimized: true,
   },
   async headers() {
     const isProduction = process.env.NODE_ENV === 'production'
@@ -123,20 +93,23 @@ const nextConfig = {
       },
     ]
 
-    // Caching headers only for production
+    // Caching headers only for production. Specific rules come after the
+    // default page rule so they are not overwritten.
     const cachingHeaders = isProduction
       ? [
           {
-            source: '/images/:all*(svg|jpg|png|webp|avif)',
+            source:
+              '/((?!api|_next/static|images|static|blog/drafts|search).*)',
             headers: [
               {
                 key: 'Cache-Control',
-                value: 'public, max-age=31536000, immutable',
+                value:
+                  'public, max-age=0, s-maxage=3600, stale-while-revalidate=60',
               },
             ],
           },
           {
-            source: '/_next/static/:path*',
+            source: '/images/:all*(svg|jpg|jpeg|png|webp|avif|gif|ico)',
             headers: [
               {
                 key: 'Cache-Control',
@@ -150,6 +123,16 @@ const nextConfig = {
               {
                 key: 'Cache-Control',
                 value: 'public, max-age=31536000, immutable',
+              },
+            ],
+          },
+          {
+            source: '/icons.svg',
+            headers: [
+              {
+                key: 'Cache-Control',
+                value:
+                  'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
               },
             ],
           },
@@ -168,17 +151,16 @@ const nextConfig = {
             ],
           },
           {
-            source: '/:path*',
+            source: '/api/views/:slug',
             headers: [
               {
                 key: 'Cache-Control',
-                value:
-                  'public, max-age=0, s-maxage=3600, stale-while-revalidate=60',
+                value: 'no-store',
               },
             ],
           },
           {
-            source: '/api/views/:slug',
+            source: '/blog/drafts/:path*',
             headers: [
               {
                 key: 'Cache-Control',
@@ -414,4 +396,4 @@ const nextConfig = {
 }
 
 // Wrap the config with both withContentCollections and withBundleAnalyzer
-module.exports = withContentCollections(withMDX(withBundleAnalyzer(nextConfig)))
+module.exports = withContentCollections(withBundleAnalyzer(nextConfig))

@@ -1,39 +1,54 @@
 import NextLink from 'next/link'
+import { cn } from '@/lib/utils'
 
-const Button = (props, forwardedRef) => {
-  const styleVariants = {
-    dandelion: 'button-dandelion',
-  }
-  const base = `select-none font-ui text-base/tight lowercase text-center`
-  const style = `${styleVariants[props.theme]} ${props.className}`
+const styleVariants = {
+  dandelion: 'button-dandelion',
+}
 
-  if (props.href) {
-    const isInternalLink = props.href && props.href.startsWith('/')
-    const isAnchorLink = props.href && props.href.startsWith('#')
+const Button = ({
+  theme,
+  className,
+  href,
+  type = 'button',
+  children,
+  ...rest
+}) => {
+  const classes = cn(
+    'select-none font-ui text-base/tight lowercase text-center',
+    theme && styleVariants[theme],
+    className
+  )
+
+  if (href) {
+    const isInternalLink = href.startsWith('/')
+    const isAnchorLink = href.startsWith('#')
 
     if (isInternalLink) {
       return (
-        <NextLink href={props.href} {...props} className={`${base} ${style}`} />
+        <NextLink href={href} {...rest} className={classes}>
+          {children}
+        </NextLink>
       )
     }
 
     if (isAnchorLink) {
-      return <a href={props.href} {...props} className={`${base} ${style}`} />
+      return (
+        <a href={href} {...rest} className={classes}>
+          {children}
+        </a>
+      )
     }
 
     return (
-      <a
-        rel="noopener noreferrer"
-        href={props.href}
-        className={`${base} ${style}`}
-        {...props}
-      />
+      <a rel="noopener noreferrer" href={href} {...rest} className={classes}>
+        {children}
+      </a>
     )
   }
 
   return (
-    <button {...props} className={`${base} ${style}`}>
-      <span>{props.children}</span>
+    <button type={type} {...rest} className={classes}>
+      <span>{children}</span>
     </button>
   )
 }

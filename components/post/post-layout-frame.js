@@ -1,41 +1,15 @@
-'use client'
 import { cn } from '@/lib/utils'
-import { useState } from 'react'
-import { SidebarToggle } from './sidebar-toggle'
 
 export function PostLayoutFrame({
   styles = {},
   children,
-  toolbar,
   asideContent,
   afterContent,
   headerContent,
   proseContent,
 }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
-    if (typeof window === 'undefined') return true
-    const saved = localStorage.getItem('sidebar-open')
-    return saved !== null ? saved === 'true' : true
-  })
-
-  const handleToggle = () => {
-    setIsSidebarOpen((prev) => {
-      const next = !prev
-      localStorage.setItem('sidebar-open', String(next))
-      return next
-    })
-  }
-
   return (
     <>
-      {/* Sticky top bar */}
-      {/* <div className="max-lg:hidden col-content grid grid-cols-subgrid">
-        <div className="col-content flex flex-row items-center justify-between gap-4 py-3">
-          <SidebarToggle isOpen={isSidebarOpen} onToggle={handleToggle} />
-          {toolbar}
-        </div>
-      </div> */}
-
       <article
         className={`${
           styles.article || ''
@@ -55,10 +29,7 @@ export function PostLayoutFrame({
             'lg:-mt-12 lg:pt-12 2xl:-mt-10 lg:pb-18',
             'lg:px-6 lg:-mx-6',
             'flex flex-col lg:gap-12',
-            'max-h-[100dvh]',
-            {
-              'max-lg:hidden lg:hidden': !isSidebarOpen,
-            }
+            'max-h-[100dvh]'
           )}
         >
           {asideContent}
@@ -75,13 +46,7 @@ export function PostLayoutFrame({
             'pb-18',
             'gap-x-8 gap-y-0',
             'col-content lg:col-prose',
-            {
-              'lg:col-start-3 lg:col-end-12 xl:col-start-5 xl:col-end-16':
-                isSidebarOpen,
-              'lg:col-start-5 lg:col-end-13': !isSidebarOpen,
-
-              // 'outline xl:outline-red-500 2xl:outline-blue-500'
-            }
+            'lg:col-start-3 lg:col-end-12 xl:col-start-5 xl:col-end-16'
           )}
           id="article"
         >
@@ -90,10 +55,7 @@ export function PostLayoutFrame({
               styles.header,
               'flex flex-col max-lg:pt-12 gap-y-4',
               'col-content lg:col-prose',
-              {
-                'lg:col-start-6 lg:col-end-14': isSidebarOpen,
-                'lg:col-start-4 lg:col-end-14': !isSidebarOpen,
-              }
+              'lg:col-start-6 lg:col-end-14'
             )}
           >
             {headerContent}

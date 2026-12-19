@@ -56,7 +56,7 @@ export default async function NewsletterPage({ data, Post }) {
                 can unsubscribe anytime.
               </p>
               <ErrorBoundary>
-                <Newsletter />
+                <Newsletter unique="newsletter" />
               </ErrorBoundary>
             </div>
           </section>

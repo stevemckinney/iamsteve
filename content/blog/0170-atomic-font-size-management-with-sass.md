@@ -10,7 +10,7 @@ categories: ['Code', 'CSS']
 images: ['/images/blog/atomic-font-sizes-featured-image@2x.png']
 large: '/images/blog/atomic-font-sizes-featured-image@2x.png'
 medium: '/images/blog/atomic-font-sizes-featured-image-medium@2x.png'
-ogImage: '/assets/og/cover.jpg'
+ogImage: '/opengraph-image.png'
 status: 'open'
 id: 170
 fileroot: 'atomic-font-size-management-with-sass'

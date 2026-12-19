@@ -9,7 +9,7 @@ tags: ['Design']
 categories: ['Design']
 large: /images/blog/colour-series-featured-image-large.svg
 medium: /images/blog/colour-series-featured-image-medium.svg
-ogImage: '/assets/og/cover.jpg'
+ogImage: '/opengraph-image.png'
 status: 'open'
 id: 105
 fileroot: 'colour-series-picking-your-palette'

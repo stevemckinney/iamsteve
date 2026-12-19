@@ -30,13 +30,17 @@ const ViewCounter = ({
       console.error('Error reading view session:', error)
     }
 
+    const controller = new AbortController()
+    let highlightTimer = null
+
     fetch(`/api/views/${encodeURIComponent(slug)}`, {
       method: 'POST',
       keepalive: true,
+      signal: controller.signal,
     })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        if (!data) return
+        if (!data || controller.signal.aborted) return
 
         try {
           sessionStorage.setItem(
@@ -49,18 +53,24 @@ const ViewCounter = ({
 
         if (typeof data.views !== 'number') return
 
-        setViews((current) => {
-          if (typeof current === 'number' && data.views <= current) {
-            return current
-          }
-          setIsUpdated(true)
-          window.setTimeout(() => setIsUpdated(false), 2000)
-          return data.views
-        })
+        setViews((current) =>
+          typeof current === 'number' && data.views <= current
+            ? current
+            : data.views
+        )
+        setIsUpdated(true)
+        highlightTimer = window.setTimeout(() => setIsUpdated(false), 2000)
       })
       .catch((error) => {
-        console.error('Error updating view count:', error)
+        if (error?.name !== 'AbortError') {
+          console.error('Error updating view count:', error)
+        }
       })
+
+    return () => {
+      controller.abort()
+      if (highlightTimer) window.clearTimeout(highlightTimer)
+    }
   }, [slug, trackView])
 
   if (
@@ -78,7 +88,7 @@ const ViewCounter = ({
           : ''
       }`}
     >
-      {`${views.toLocaleString()} views`}
+      {`${views.toLocaleString('en-GB')} views`}
     </span>
   )
 }

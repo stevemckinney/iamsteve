@@ -1,16 +1,13 @@
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 
-import { MDX as Mdx } from '@/components/mdx-post'
-import { Header, Title, Column, Description } from '@/components/page'
-import Image from '@/components/image'
-import Chip from '@/components/chip'
-import Card from '@/components/card'
+import { Header, Title, Description } from '@/components/page'
+import Link from '@/components/link'
 import Icon from '@/components/icon'
 import SearchField from '@/components/search-field'
 import Topics from '@/components/topics'
 
-import { format, subWeeks, isAfter, parseISO } from 'date-fns'
+import { subWeeks, isAfter, parseISO } from 'date-fns'
 import { readFile } from 'fs/promises'
 import path from 'path'
 
@@ -59,6 +56,10 @@ const getData = cache(async () => {
 
 async function Collections() {
   const { groupedCollections, lastImportDate } = await getData()
+  const threeMonthsAgo = subWeeks(new Date(), 12)
+  const cutoffDate = isAfter(lastImportDate, threeMonthsAgo)
+    ? lastImportDate
+    : threeMonthsAgo
 
   return (
     <>
@@ -77,11 +78,6 @@ async function Collections() {
                   .split('-')
                   .map((n) => parseInt(n, 10))
                 const itemDate = new Date(y, m - 1, d)
-                // Show "New" if item is after last import date OR within 3 months (whichever is more recent)
-                const threeMonthsAgo = subWeeks(new Date(), 12)
-                const cutoffDate = isAfter(lastImportDate, threeMonthsAgo)
-                  ? lastImportDate
-                  : threeMonthsAgo
                 const isNew = isAfter(itemDate, cutoffDate)
 
                 return (
@@ -144,13 +140,13 @@ export default async function CollectionsPage(props) {
           {items.map((collection) => {
             return (
               <li key={collection.id} className="self-end">
-                <a
+                <Link
                   href={collection.slug}
                   className={`py-2 md:py-3 text-base md:text-lg lg:text-xl text-current hover:text-link-hover transition duration-200 ease-linear font-ui lowercase leading-none flex gap-2 items-center`}
                 >
                   <Icon icon={collection.icon} size={24} variant="header" />
                   {collection.title}
-                </a>
+                </Link>
               </li>
             )
           })}

@@ -29,33 +29,9 @@ const getData = cache(async () => {
 })
 
 export async function generateStaticParams() {
-  const allData = await getData()
-  const categoryPaths = categories.map((category) => ({
+  return categories.map((category) => ({
     slug: category.slugAsParams,
   }))
-
-  const postsByCategory = categories.map((category) => {
-    const posts = allData.postsByDate.filter((post) =>
-      post.categories
-        .map((c) =>
-          typeof c === 'object' ? 'website' : c.replace(' ', '-').toLowerCase()
-        )
-        .includes(category.slugAsParams.toLowerCase())
-    )
-    return {
-      slug: category.slugAsParams,
-      totalPages: Math.ceil(posts.length / POSTS_PER_PAGE),
-    }
-  })
-
-  const paths = postsByCategory.flatMap((category) =>
-    Array.from({ length: category.totalPages }, (_, i) => ({
-      slug: category.slug,
-      page: (i + 1).toString(),
-    }))
-  )
-
-  return [...categoryPaths, ...paths]
 }
 
 export async function generateMetadata(props) {
@@ -69,7 +45,6 @@ export async function generateMetadata(props) {
   }
 
   return {
-    template: '%s • iamsteve',
     title: category.title,
     description: category.description,
     alternates: {

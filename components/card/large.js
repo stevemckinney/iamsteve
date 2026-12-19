@@ -6,13 +6,6 @@ import Category from '@/components/category'
 import Placeholder from '@/components/placeholder'
 import Date from '@/components/date'
 
-// https://gist.github.com/aradnom/06ef051c1c96f10c144d
-function autoParagraph(text, size) {
-  return (
-    `<p className="${size}">` + text.split(/\n+/).join(`</p>\n<p>`) + `</p>`
-  )
-}
-
 const LargeImage = ({ ...props }) => {
   const { image, title, imageColor, categories } = props
 
@@ -104,7 +97,7 @@ const Large = ({ frontmatter, image, className }) => {
             className={`flex flex-row gap-4 relative z-2 overflow-x-auto pb-4 md:pb-5 px-8 md:px-12 pt-px`}
           >
             {categories.map((category) => (
-              <Category key={category} size={24} tabIndex="1">
+              <Category key={category} size={24}>
                 {category}
               </Category>
             ))}
@@ -123,12 +116,13 @@ const Large = ({ frontmatter, image, className }) => {
             </Link>
           </h2>
           {summary && (
-            <div
-              className="flex-auto text-lg text-ui-body line-clamp-4 md:line-clamp-3"
-              dangerouslySetInnerHTML={{
-                __html: autoParagraph(summary, 'font-body'),
-              }}
-            />
+            <div className="flex-auto text-lg text-ui-body line-clamp-4 md:line-clamp-3">
+              {summary.split(/\n+/).map((paragraph, i) => (
+                <p key={i} className={i === 0 ? 'font-body' : undefined}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
           )}
           <div className="sr-only" aria-hidden="true" tabIndex="-1">
             <Link

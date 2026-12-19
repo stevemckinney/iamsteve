@@ -11,19 +11,30 @@ export async function GET() {
 
   if (
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
+    process.env.NEXT_PUBLIC_DB_VIEWS_TABLE
   ) {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-    )
+    try {
+      const supabase = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL,
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+      )
 
-    const { data } = await supabase
-      .from(process.env.NEXT_PUBLIC_DB_VIEWS_TABLE)
-      .select()
+      const { data, error } = await supabase
+        .from(process.env.NEXT_PUBLIC_DB_VIEWS_TABLE)
+        .select()
 
-    dbPosts = data
+      if (!error) {
+        dbPosts = data
+      }
+    } catch {
+      dbPosts = null
+    }
   }
+
+  const viewsBySlug = new Map(
+    (dbPosts ?? []).map((p) => [p.slug, p.view_count || 0])
+  )
 
   const open = allPosts.filter((post) => post.status === 'open')
 
@@ -34,7 +45,7 @@ export async function GET() {
   const popular = [...open]
     .map((post) => ({
       ...post,
-      view_count: dbPosts?.find((p) => p.slug === post.slug)?.view_count || 0,
+      view_count: viewsBySlug.get(post.slugAsParams) || 0,
     }))
     .sort((a, b) => b.view_count - a.view_count)
     .slice(0, 10)

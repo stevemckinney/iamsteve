@@ -7,28 +7,8 @@ import Category from '@/components/category'
 import Placeholder from '@/components/placeholder'
 import Date, { postYear } from '@/components/date'
 
-// https://gist.github.com/aradnom/06ef051c1c96f10c144d
-function autoParagraph(text, size) {
-  return (
-    `<p className="${size}">` + text.split(/\n+/).join(`</p>\n<p>`) + `</p>`
-  )
-}
-
-function hexToRgb(hex) {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
-  return result
-    ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16),
-      }
-    : null
-}
-
 const PostImage = ({ ...props }) => {
-  const { large, medium, title, imageColor, categories, year, priority } = props
-  const oldWidthMedium = 378
-  const oldHeightMedium = 252
+  const { large, medium, title, year, priority } = props
   const oldWidthLarge = 738
   const oldHeightLarge = 492
 
@@ -43,8 +23,6 @@ const PostImage = ({ ...props }) => {
         placeholder="blur"
         className="@lg/card:hidden w-full"
         quality={100}
-        // Narrow cards (as on phones) show this image. The large one stays
-        // lazy, since eager images download even when hidden.
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
         unoptimized
@@ -59,6 +37,8 @@ const PostImage = ({ ...props }) => {
         aria-hidden={true}
         className="hidden @lg/card:block w-full"
         quality={100}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
         unoptimized
       />
     </>
@@ -91,15 +71,13 @@ const Container = ({ frontmatter, image, className = 'card', priority }) => {
 
   const imageColor = theme ? theme.toString() : '#f1e8e4'
   const imageClass = `relative flex items-center justify-center`
-  const bgFadeTop = `${hexToRgb(imageColor).r},${hexToRgb(imageColor).g},${
-    hexToRgb(imageColor).b
-  }`
+  const hasImages = Boolean(image && large && medium)
 
   return (
     <article
       className={`@container/card group/card isolate flex flex-col self-start rounded-lg shadow-placed hover:shadow-picked active:shadow-reduced dark:active:shadow-[inset_0_0_0_1px_var(--color-surface-02)] bg-surface active:bg-surface-pressed active:scale-[.99375] bg-clip-padding transition duration-200 ease-in overflow-hidden relative h-full ${className}`}
     >
-      {image && (large || medium) && (
+      {hasImages && (
         <Link
           href={slug}
           title=""
@@ -107,20 +85,16 @@ const Container = ({ frontmatter, image, className = 'card', priority }) => {
           style={{ backgroundColor: `${imageColor}` }}
           aria-labelledby={`title-${_meta?.filePath}`}
         >
-          <>
-            <PostImage
-              large={large}
-              medium={medium}
-              imageColor={imageColor}
-              categories={categories}
-              title={title}
-              year={postYear(date)}
-              priority={priority}
-            />
-          </>
+          <PostImage
+            large={large}
+            medium={medium}
+            title={title}
+            year={postYear(date)}
+            priority={priority}
+          />
         </Link>
       )}
-      {image && (!large || !medium) && (
+      {image && !hasImages && (
         <>
           {categories && categories.includes('Design') ? (
             <Placeholder
@@ -160,7 +134,7 @@ const Container = ({ frontmatter, image, className = 'card', priority }) => {
               )
                 return
               return (
-                <Category key={category} size={24} tabIndex="1">
+                <Category key={category} size={24}>
                   {category}
                 </Category>
               )
@@ -187,12 +161,13 @@ const Container = ({ frontmatter, image, className = 'card', priority }) => {
             </Link>
           </h2>
           {summary && (
-            <div
-              className="flex-auto md:text-lg text-ui-body line-clamp-4 @lg/card:line-clamp-3"
-              dangerouslySetInnerHTML={{
-                __html: autoParagraph(summary, 'font-body'),
-              }}
-            />
+            <div className="flex-auto md:text-lg text-ui-body line-clamp-4 @lg/card:line-clamp-3">
+              {summary.split(/\n+/).map((paragraph, i) => (
+                <p key={i} className={i === 0 ? 'font-body' : undefined}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
           )}
           <div className="sr-only" aria-hidden="true" tabIndex="-1">
             <Link

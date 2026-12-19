@@ -1,7 +1,7 @@
 // Homepage
 import { cache } from 'react'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { createClient } from '@supabase/supabase-js'
+import { format, parseISO } from 'date-fns'
 import { allPosts } from 'content-collections'
 
 import mergeDataBySlug from '@/lib/utils/merge-data-by-slug'
@@ -14,41 +14,45 @@ import PopularPosts from '@/components/posts/popular'
 export const dynamic = 'force-static'
 export const revalidate = 86400
 
+const formatPostDate = (dateString) => {
+  if (!dateString) return ''
+  try {
+    return format(parseISO(dateString), 'do LLL yyyy')
+  } catch {
+    return ''
+  }
+}
+
 const getData = cache(async () => {
   let dbPosts = null
 
   if (
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
+    process.env.NEXT_PUBLIC_DB_VIEWS_TABLE
   ) {
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-      {
-        cookies: {
-          async getAll() {
-            return (await cookies()).getAll()
-          },
-          async setAll(cookiesToSet) {
-            const cookieStore = await cookies()
-            cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, { ...options, path: '/' })
-            })
-          },
-        },
+    try {
+      const supabase = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL,
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+        { auth: { persistSession: false } }
+      )
+
+      const { data, error } = await supabase
+        .from(process.env.NEXT_PUBLIC_DB_VIEWS_TABLE)
+        .select()
+
+      if (!error) {
+        dbPosts = data
       }
-    )
-
-    const { data } = await supabase
-      .from(process.env.NEXT_PUBLIC_DB_VIEWS_TABLE)
-      .select()
-
-    dbPosts = data
+    } catch {
+      dbPosts = null
+    }
   }
 
-  const postsByDate = allPosts
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
+  const postsByDate = [...allPosts]
     .filter((post) => post.status === 'open')
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
 
   const postsWithViews =
     dbPosts?.map(({ slug, view_count }) => ({
@@ -71,7 +75,9 @@ function popularCard(post) {
     slug: post.slug,
     title: post.title,
     date: post.date,
+    formattedDate: formatPostDate(post.date),
     lastmod: post.lastmod,
+    formattedLastmod: formatPostDate(post.lastmod),
     summary: post.summary,
     categories: post.categories,
     _meta: {
@@ -90,7 +96,7 @@ export default async function Home() {
         className="grid grid-cols-subgrid col-margin gap-y-10 md:gap-y-18 md:pb-18"
         id="content"
       >
-        <Frame id="latest">
+        <Frame id="latest-section">
           <LatestPosts
             posts={postsByDate}
             title="What’s new"

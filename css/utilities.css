@@ -144,11 +144,9 @@
 
 @utility font-variation-bold {
   font-variation-settings: 'wdth' 100, 'wght' 700;
-  font-variation-settings: 'wdth' 100, 'wght' 700;
 }
 
 @utility font-variation-extrabold {
-  font-variation-settings: 'wdth' 100, 'wght' 750;
   font-variation-settings: 'wdth' 100, 'wght' 750;
 }
 

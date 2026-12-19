@@ -6,16 +6,12 @@ import siteMetadata from '@/content/metadata'
 import { getCategories } from '@/lib/utils/content'
 
 import Header from '@/components/header'
-import Sprite16 from '@/components/icon/sprite-16'
-import Sprite24 from '@/components/icon/sprite-24'
-import Logo from '@/components/icon/logo'
 import Icon from '@/components/icon'
 import Link from '@/components/link'
 import FooterProfile from '@/components/footer-profile'
 
 export const metadata = {
   metadataBase: new URL('https://iamsteve.me'),
-  short_title: 'iamsteve',
   title: {
     default: 'iamsteve • design & code blog',
     template: '%s • iamsteve',
@@ -68,7 +64,6 @@ export const metadata = {
     ],
   },
   twitter: {
-    title: 'iamsteve.me • design & code blog',
     card: 'summary_large_image',
     site: '@irsteve',
     creator: '@irsteve',
@@ -129,7 +124,10 @@ const jsonLD = {
 }
 
 export const viewport = {
-  themeColor: 'rgb(241 232 228)', //'rgb(241 232 228)',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: 'rgb(241 232 228)' },
+    { media: '(prefers-color-scheme: dark)', color: 'rgb(22 33 27)' },
+  ],
   width: 'device-width',
   initialScale: 1,
   userScalable: 1,
@@ -165,6 +163,11 @@ export default function RootLayout({ children }) {
           href="https://use.typekit.net"
           crossOrigin="anonymous"
         />
+        <link
+          rel="preconnect"
+          href="https://p.typekit.net"
+          crossOrigin="anonymous"
+        />
         <link rel="dns-prefetch" href="https://use.typekit.net" />
         {/* A script-inserted stylesheet does not block the first paint */}
         <script
@@ -177,7 +180,9 @@ export default function RootLayout({ children }) {
         </noscript>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLD) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLD).replace(/</g, '\\u003c'),
+          }}
         />
       </head>
       {/**
@@ -188,9 +193,6 @@ export default function RootLayout({ children }) {
       <body
         className={`antialiased min-w-screen min-h-screen bg-[url(/images/texture.png)] dark:bg-[url(/images/texture-dark.png)] bg-size-[172px_auto] bg-blend-multiply dark:bg-blend-color-dodge bg-canvas text-body overflow-x-hidden lg:overflow-x-clip`}
       >
-        <Sprite16 />
-        <Sprite24 />
-        <Logo />
         <div className="grid layout relative gap-x-4 xl:gap-x-6 2xl:gap-x-8 max-w-[1728px] mx-auto items-baseline">
           <Header categories={categories} />
           {children}
@@ -248,10 +250,10 @@ export default function RootLayout({ children }) {
             <span className="flex-1 bg-dash-image h-[2px]" aria-hidden="true" />
           </div>
         </div>
+        {process.env.NODE_ENV === 'production' && (
+          <Script src="https://api.iamsteve.me/latest.js" />
+        )}
       </body>
-      {process.env.NODE_ENV === 'production' && (
-        <Script src="https://api.iamsteve.me/latest.js" />
-      )}
     </html>
   )
 }

@@ -49,13 +49,17 @@ export default function PostBody({ post, showViews = true, banner = null }) {
         <>
           <section
             className="flex flex-col gap-2 relative"
-            aria-labelledby="aside-contents"
+            aria-label="Table of contents"
           >
             <div className="lg:hidden">
-              <TableOfContents headings={post.headings} />
+              <TableOfContents headings={post.headings} idPrefix="mobile" />
             </div>
             <div className="hidden lg:block">
-              <TableOfContents headings={post.headings} open />
+              <TableOfContents
+                headings={post.headings}
+                open
+                idPrefix="desktop"
+              />
             </div>
           </section>
           <section
@@ -66,10 +70,9 @@ export default function PostBody({ post, showViews = true, banner = null }) {
               Subscribe
             </h2>
             <p className="mb-4">
-              Get notified you when the latest posts go out. Unsubscribe
-              anytime.
+              Get notified when the latest posts go out. Unsubscribe anytime.
             </p>
-            <Newsletter />
+            <Newsletter unique="post" />
           </section>
         </>
       }
@@ -170,33 +173,46 @@ export default function PostBody({ post, showViews = true, banner = null }) {
   )
 }
 
-function getRandomItem(set, category) {
-  const allItems = allPosts.filter(
-    (post) => post.status === 'open' && post.categories.includes(category)
+function getNextPosts(currentSlug, category, count = 2) {
+  const pool = allPosts.filter(
+    (item) =>
+      item.status === 'open' &&
+      item.slug !== currentSlug &&
+      item.categories.includes(category)
   )
-  const items = Array.from(allItems)
-  return items[Math.floor(Math.random() * items.length)]
+  const picks = []
+  const remaining = [...pool]
+  while (picks.length < count && remaining.length > 0) {
+    const index = Math.floor(Math.random() * remaining.length)
+    picks.push(remaining.splice(index, 1)[0])
+  }
+  return picks
 }
 
 export function NextPosts({ post }) {
+  const recommendations = getNextPosts(post.slug, post.categories[0], 2)
+  if (recommendations.length === 0) return null
+
   return (
     <aside
+      aria-labelledby="next-to-read"
       className={`xl:row-span-1 col-content lg:col-start-6 xl:col-start-7 lg:col-span-8 flex flex-col gap-4 lg:-mx-8 pb-18 mt-8`}
     >
-      <h2 className="text-3xl font-display font-variation-bold leading-none lowercase text-heading m-0 lg:px-8">
+      <h2
+        id="next-to-read"
+        className="text-3xl font-display font-variation-bold leading-none lowercase text-heading m-0 lg:px-8"
+      >
         Next to read
       </h2>
       <div className="grid lg:grid-cols-2 gap-8">
-        <Card
-          size="medium"
-          image={false}
-          frontmatter={getRandomItem(allPosts, post.categories[0])}
-        />
-        <Card
-          size="medium"
-          image={false}
-          frontmatter={getRandomItem(allPosts, post.categories[0])}
-        />
+        {recommendations.map((item) => (
+          <Card
+            key={item._meta.filePath}
+            size="medium"
+            image={false}
+            frontmatter={item}
+          />
+        ))}
       </div>
     </aside>
   )

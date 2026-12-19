@@ -14,6 +14,7 @@ const NewsletterForm = ({
   const [error, setError] = useState(false)
   const [message, setMessage] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [emailError, setEmailError] = useState('')
 
   const validateEmail = (email) => {
@@ -40,6 +41,10 @@ const NewsletterForm = ({
       return
     }
 
+    setError(false)
+    setMessage('')
+    setIsSubmitting(true)
+
     try {
       const res = await fetch(`/api/newsletter`, {
         body: JSON.stringify({
@@ -53,7 +58,12 @@ const NewsletterForm = ({
         method: 'POST',
       })
 
-      const data = await res.json()
+      let data = {}
+      try {
+        data = await res.json()
+      } catch {
+        data = {}
+      }
 
       if (res.status === 500) {
         setError(true)
@@ -74,9 +84,11 @@ const NewsletterForm = ({
         setSubscribed(true)
         setMessage('Thank you for subscribing! Please check your inbox.')
       }
-    } catch (error) {
+    } catch {
       setError(true)
       setMessage(`Network error. Please check your connection and try again.`)
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -179,11 +191,13 @@ const NewsletterForm = ({
               </p>
               <input
                 type="text"
+                autoComplete="given-name"
                 className={inputClasses}
                 name="fields[first_name]"
                 id={`input-name-${unique}`}
                 ref={inputName}
-                disabled={subscribed}
+                required
+                disabled={subscribed || isSubmitting}
               />
             </div>
             <div className={cn('flex', 'flex-col', '@xl:w-3/5')}>
@@ -216,12 +230,17 @@ const NewsletterForm = ({
                 type="email"
                 autoComplete="email"
                 autoCapitalize="none"
-                className={cn(inputClasses, emailError && 'border-red-500')}
+                spellCheck={false}
+                className={cn(
+                  inputClasses,
+                  emailError &&
+                    'shadow-[0_-1px_rgb(79_64_63/0.2),0_0_0_1px_#E5542B,0_0_0_5px_rgb(229_84_43/0.08)]'
+                )}
                 id={`input-email-${unique}`}
                 name="email_address"
                 ref={inputEmail}
                 required
-                disabled={subscribed}
+                disabled={subscribed || isSubmitting}
                 onChange={() => setEmailError('')}
                 aria-invalid={emailError ? 'true' : undefined}
                 aria-describedby={
@@ -260,11 +279,11 @@ const NewsletterForm = ({
                 '@sm:text-left'
               )}
             >
-              Join {initialCount.toLocaleString()}+ designers
+              Join {initialCount.toLocaleString('en-GB')}+ designers
             </p>
             <Button
+              type="submit"
               theme="dandelion"
-              aria-label="Subscribe to the newsletter"
               className={cn(
                 'button-dandelion',
                 'select-none',
@@ -277,9 +296,9 @@ const NewsletterForm = ({
                 'lowercase',
                 'text-center'
               )}
-              disabled={subscribed}
+              disabled={subscribed || isSubmitting}
             >
-              Sign me up
+              {isSubmitting ? 'Signing up…' : 'Sign me up'}
             </Button>
           </div>
         </form>
