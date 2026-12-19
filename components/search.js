@@ -25,6 +25,13 @@ function Kbd({ children }) {
 
 export default function Search({ className, variant = 'desktop' }) {
   const [isOpen, setIsOpen] = useState(false)
+  const [hasOpened, setHasOpened] = useState(false)
+
+  const openModal = () => {
+    warm()
+    setHasOpened(true)
+    setIsOpen(true)
+  }
 
   useEffect(() => {
     // The header renders a desktop and a tab bar trigger, both always
@@ -35,6 +42,7 @@ export default function Search({ className, variant = 'desktop' }) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         warm()
+        setHasOpened(true)
         setIsOpen((prev) => !prev)
       }
     }
@@ -49,10 +57,7 @@ export default function Search({ className, variant = 'desktop' }) {
         onPressStart={warm}
         onHoverStart={warm}
         onFocus={warm}
-        onPress={() => {
-          warm()
-          setIsOpen(true)
-        }}
+        onPress={openModal}
         aria-label="Search"
         className={cn(
           'flex items-center gap-2 cursor-default transition-opacity duration-200',
@@ -83,7 +88,7 @@ export default function Search({ className, variant = 'desktop' }) {
           </Kbd>
         )}
       </Button>
-      <SearchModal isOpen={isOpen} onOpenChange={setIsOpen} />
+      {hasOpened && <SearchModal isOpen={isOpen} onOpenChange={setIsOpen} />}
     </>
   )
 }

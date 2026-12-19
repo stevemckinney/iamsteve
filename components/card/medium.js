@@ -7,24 +7,6 @@ import Category from '@/components/category'
 import Placeholder from '@/components/placeholder'
 import Date from '@/components/date'
 
-// https://gist.github.com/aradnom/06ef051c1c96f10c144d
-function autoParagraph(text) {
-  return `<p>` + text.split(/\n+/).join(`</p>\n<p>`) + `</p>`
-}
-
-const HEX_REGEX = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i
-
-function hexToRgb(hex) {
-  const result = HEX_REGEX.exec(hex)
-  return result
-    ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16),
-      }
-    : null
-}
-
 const MediumImage = ({ ...props }) => {
   const { image, title, medium, imageColor, categories } = props
 
@@ -57,9 +39,6 @@ const Medium = ({ frontmatter, image, className }) => {
   } = frontmatter
 
   const imageColor = theme ? theme.toString() : '#f1e8e4'
-  const bgFadeTop = `${hexToRgb(imageColor).r},${hexToRgb(imageColor).g},${
-    hexToRgb(imageColor).b
-  }`
 
   const categoryStyle = `flex flex-row gap-4 relative z-2 overflow-x-auto pb-3 px-8`
   const categoryClass = image
@@ -113,9 +92,7 @@ const Medium = ({ frontmatter, image, className }) => {
           <div className={categoryClass} key="cats">
             {categories.map((category, index) => (
               <React.Fragment key={`${category}${index}`}>
-                <Category size={24} tabIndex="1">
-                  {category}
-                </Category>
+                <Category size={24}>{category}</Category>
               </React.Fragment>
             ))}
           </div>
@@ -134,12 +111,11 @@ const Medium = ({ frontmatter, image, className }) => {
             </Link>
           </h2>
           {summary && (
-            <div
-              className="text-ui-body line-clamp-3 break-[none] text-lg hyphens-auto font-body"
-              dangerouslySetInnerHTML={{
-                __html: autoParagraph(summary),
-              }}
-            />
+            <div className="text-ui-body line-clamp-3 break-[none] text-lg hyphens-auto font-body">
+              {summary.split(/\n+/).map((paragraph, i) => (
+                <p key={i}>{paragraph}</p>
+              ))}
+            </div>
           )}
           <div className="sr-only" aria-hidden="true" tabIndex="-1">
             <Link

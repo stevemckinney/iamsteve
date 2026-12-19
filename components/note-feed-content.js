@@ -1,4 +1,3 @@
-'use client'
 import { MDXContent } from '@content-collections/mdx/react'
 import { noteComponents } from '@/components/mdx-note'
 import styles from '@/components/mdx-note.module.css'

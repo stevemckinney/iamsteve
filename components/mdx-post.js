@@ -1,3 +1,4 @@
+import { Children } from 'react'
 import { MDXContent } from '@content-collections/mdx/react'
 
 import Image from '@/components/image'
@@ -153,7 +154,7 @@ const Shortcut = ({ children }) => {
   const ariaLabel = `Keyboard shortcut: ${createAriaLabel(keys)}`
 
   return (
-    <kbd className="flex gap-2" aria-label={ariaLabel} role="text">
+    <kbd className="flex gap-2" aria-label={ariaLabel}>
       {keys.map((key, index) => {
         const { symbol, label, className, isSpecial } = formatKey(key)
         return (
@@ -188,9 +189,7 @@ const Images = ({ children, align, compare = false, options, ...props }) => {
     )
   }
 
-  return (
-    <div className="flex gap-4 images *:flex-1 *:min-w-0">{children}</div>
-  )
+  return <div className="flex gap-4 images *:flex-1 *:min-w-0">{children}</div>
 }
 
 const AppIcon = ({ src, alt, type = 'app', size = 72, className }) => (
@@ -330,11 +329,12 @@ const postComponents = {
       {props.children}
     </Link>
   ),
-  Demo: (
+  Demo: ({
     src,
+    title = 'Interactive demo',
     className = `-mx-6 col-content h-[33vmax] overflow-hidden bg-fern-1100 p-1.5`,
-    zoom = `.5`
-  ) => {
+    zoom = `.5`,
+  }) => {
     const style = { '--zoom': zoom }
     return (
       <div
@@ -342,7 +342,8 @@ const postComponents = {
         style={style}
       >
         <iframe
-          src={src.src}
+          src={src}
+          title={title}
           className={`sm:rounded-[2.35rem] ring ring-fern-800 origin-top-left w-[calc(1/var(--zoom)*100%)] h-[calc(1/var(--zoom)*100%)] transform-gpu scale-(--zoom)`}
         ></iframe>
       </div>
