@@ -22,9 +22,9 @@ export async function GET() {
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>${siteMetadata.title} • RSS feed</title>
+    <title>${escapeXml(siteMetadata.title)} • RSS feed</title>
     <link>${siteMetadata.siteUrl}</link>
-    <description>${siteMetadata.description}</description>
+    <description>${escapeXml(siteMetadata.description)}</description>
     <language>${siteMetadata.language}</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${
@@ -39,7 +39,9 @@ export async function GET() {
       <guid isPermaLink="true">${siteMetadata.siteUrl}${item.slug}</guid>
       <pubDate>${new Date(item.date).toUTCString()}</pubDate>
       <description>${escapeXml(item.summary || '')}</description>
-      <content:encoded><![CDATA[${item.rssBody}]]></content:encoded>
+      <content:encoded><![CDATA[${escapeCdata(
+        item.rssBody || ''
+      )}]]></content:encoded>
     </item>
     `
       )
@@ -53,6 +55,10 @@ export async function GET() {
     },
     status: 200,
   })
+}
+
+function escapeCdata(value) {
+  return String(value).replace(/\]\]>/g, ']]]]><![CDATA[>')
 }
 
 // Helper function to escape XML special characters

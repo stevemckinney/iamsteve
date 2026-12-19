@@ -7,7 +7,7 @@ metadesc: Defining font weights as separate @font-face declarations causes faux 
 theme: '#fffbf2'
 tags: ['Code', 'CSS']
 categories: ['Code', 'CSS']
-ogImage: '/assets/og/cover.jpg'
+ogImage: '/opengraph-image.png'
 status: unlisted
 id: 171
 fileroot: css-tip-avoid-your-font-face-fauxs

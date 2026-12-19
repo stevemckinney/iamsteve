@@ -9,7 +9,7 @@ tags: ['Website']
 categories: ['Website']
 large: /images/blog/about-version-7-featured-image-large.svg
 medium: /images/blog/about-version-7-featured-image-medium.svg
-ogImage: '/assets/og/cover.jpg'
+ogImage: '/opengraph-image.png'
 status: open
 codepen: false
 twitter: false

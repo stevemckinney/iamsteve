@@ -10,19 +10,30 @@ export async function GET() {
 
   if (
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
+    process.env.NEXT_PUBLIC_DB_VIEWS_TABLE
   ) {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-    )
+    try {
+      const supabase = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL,
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+      )
 
-    const { data } = await supabase
-      .from(process.env.NEXT_PUBLIC_DB_VIEWS_TABLE)
-      .select()
+      const { data, error } = await supabase
+        .from(process.env.NEXT_PUBLIC_DB_VIEWS_TABLE)
+        .select()
 
-    dbPosts = data
+      if (!error) {
+        dbPosts = data
+      }
+    } catch {
+      dbPosts = null
+    }
   }
+
+  const viewsBySlug = new Map(
+    (dbPosts ?? []).map((p) => [p.slug, p.view_count || 0])
+  )
 
   const cutoffDate = new Date('2015-01-01')
 
@@ -32,15 +43,15 @@ export async function GET() {
     )
     .map((post) => ({
       ...post,
-      view_count: dbPosts?.find((p) => p.slug === post.slug)?.view_count || 0,
+      view_count: viewsBySlug.get(post.slugAsParams) || 0,
     }))
 
   // Get top 15 by views + 15 most recent
-  const topByViews = postsWithViews
+  const topByViews = [...postsWithViews]
     .sort((a, b) => b.view_count - a.view_count)
     .slice(0, 15)
 
-  const mostRecent = postsWithViews
+  const mostRecent = [...postsWithViews]
     .sort((a, b) => new Date(b.date) - new Date(a.date))
     .slice(0, 15)
 

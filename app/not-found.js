@@ -1,9 +1,20 @@
 import Link from '@/components/link'
 import Button from '@/components/button'
 
+export const metadata = {
+  title: 'Page not found',
+  robots: {
+    index: false,
+    follow: false,
+  },
+}
+
 export default function NotFound() {
   return (
-    <div className="grid grid-cols-subgrid col-container flex flex-col relative gap-8 pb-7.5">
+    <main
+      id="content"
+      className="grid grid-cols-subgrid col-container flex flex-col relative gap-8 pb-7.5"
+    >
       <h1 className="col-content text-7xl font-variation-extrabold font-display text-heading">
         404
       </h1>
@@ -23,6 +34,6 @@ export default function NotFound() {
       >
         Back to homepage
       </Button>
-    </div>
+    </main>
   )
 }

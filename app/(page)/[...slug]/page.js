@@ -4,8 +4,9 @@ import { allPages } from 'content-collections'
 import { MDX } from '@/components/mdx-post'
 import { Header, Title, Column, Description } from '@/components/page'
 import { PencilMono } from '@/components/illustration'
-import categories from '@/content/categories'
 import styles from './page.module.css'
+
+const NOINDEX_PAGES = new Set(['confirm', 'success'])
 
 export const dynamic = 'force-static'
 export const revalidate = 86400
@@ -29,13 +30,20 @@ export async function generateMetadata(props) {
     return {}
   }
 
+  const slug = params.slug.join('/')
+
   return {
-    template: '%s • iamsteve',
     title: page.title,
     description: page.description,
     alternates: {
-      canonical: `/${params.slug.join('/')}`,
+      canonical: `/${slug}`,
     },
+    ...(NOINDEX_PAGES.has(slug) && {
+      robots: {
+        index: false,
+        follow: true,
+      },
+    }),
   }
 }
 

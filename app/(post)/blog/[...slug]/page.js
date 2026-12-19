@@ -39,7 +39,7 @@ export async function generateMetadata(props) {
 
   return {
     title: post.title,
-    description: post.metadesc,
+    description: post.metadesc || post.summary,
     alternates: {
       canonical: post.slug,
       types: {
@@ -116,7 +116,11 @@ export default async function PostPage(props) {
         articleSection: post.categories[0],
         image: {
           '@type': 'ImageObject',
-          url: post.ogImage,
+          url: post.ogImage?.startsWith('http')
+            ? post.ogImage
+            : `${siteMetadata.siteUrl}${
+                post.ogImage || siteMetadata.socialBanner
+              }`,
           width: 1200,
           height: 630,
         },
@@ -159,7 +163,9 @@ export default async function PostPage(props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLD) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLD).replace(/</g, '\\u003c'),
+        }}
       />
       <PostBody post={post} showViews={enableViewCounting} />
     </>

@@ -9,7 +9,7 @@ tags: ['Redesign']
 categories: ['Website']
 large: /images/blog/about-version-8-featured-image-large.svg
 medium: /images/blog/about-version-8-featured-image-medium.svg
-ogImage: '/assets/og/cover.jpg'
+ogImage: '/opengraph-image.png'
 status: open
 codepen: false
 twitter: false

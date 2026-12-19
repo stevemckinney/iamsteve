@@ -1,5 +1,12 @@
 import siteMetadata from '@/content/metadata'
 
+const sharedDisallow = [
+  '/blog/drafts',
+  '/_next/image',
+  '/_next/data',
+  '/search?q=',
+]
+
 export default function robots() {
   return {
     rules: [
@@ -14,26 +21,12 @@ export default function robots() {
           'CCBot',
         ],
         allow: ['/'],
+        disallow: sharedDisallow,
       },
       {
         userAgent: '*',
         allow: ['/'],
-        disallow: [
-          '/blog/drafts',
-          '/_next/image',
-          '/_next/data',
-          '/search?q=',
-          '/*?URL=',
-          '/*?_rsc=',
-          '/*?PageSpeed=',
-          '/*?utm_source=',
-          '/*?utm_medium=',
-          '/*?utm_campaign=',
-          '/*?utm_term=',
-          '/*?utm_content=',
-          '/*?fbclid=',
-          '/*?ref=',
-        ],
+        disallow: sharedDisallow,
       },
     ],
     sitemap: `${siteMetadata.siteUrl}/sitemap.xml`,
