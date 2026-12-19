@@ -1,41 +1,23 @@
-/* eslint import/no-anonymous-default-export: "off" */
 import { NextResponse } from 'next/server'
+import { getSentCampaigns } from '@/lib/newsletter'
 
-export const GET = async (req) => {
-  const API_URL = process.env.EMAILOCTOPUS_API_URL
-  const API_KEY = process.env.EMAILOCTOPUS_API_KEY
+export const GET = async () => {
+  const { campaigns, error, status } = await getSentCampaigns()
 
-  if (!API_URL || !API_KEY) {
+  if (error) {
     return NextResponse.json(
-      { error: 'API configuration missing' },
-      { status: 500 }
+      { error },
+      { status, headers: { 'Cache-Control': 'no-store' } }
     )
   }
 
-  const API_ROUTE = `${API_URL}campaigns?api_key=${API_KEY}&limit=12`
-
-  try {
-    const res = await fetch(API_ROUTE, {
-      method: 'GET',
+  return NextResponse.json(
+    { data: campaigns },
+    {
+      status: 200,
       headers: {
-        'Content-Type': 'application/json',
+        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
       },
-    })
-
-    const data = await res.json()
-
-    if (!res.ok) {
-      return NextResponse.json(
-        { error: data.error?.message || 'Failed to fetch campaigns' },
-        { status: res.status }
-      )
     }
-
-    return NextResponse.json(data)
-  } catch (error) {
-    return NextResponse.json(
-      { error: error.message || 'Failed to fetch campaigns' },
-      { status: 500 }
-    )
-  }
+  )
 }

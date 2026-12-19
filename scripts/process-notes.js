@@ -279,8 +279,8 @@ function main() {
   fs.writeFileSync(RESULTS_FILE, JSON.stringify({ changes: allChanges }))
 
   // Set output for GitHub Actions
-  if (hasChanges) {
-    console.log('::set-output name=has_changes::true')
+  if (hasChanges && process.env.GITHUB_OUTPUT) {
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, 'has_changes=true\n')
   }
 
   console.log(`\nDone. ${hasChanges ? 'Changes made.' : 'No changes needed.'}`)

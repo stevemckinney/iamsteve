@@ -21,6 +21,7 @@ export async function POST(request, context) {
   }
 
   const origin = request.headers.get('origin')
+  const fetchSite = request.headers.get('sec-fetch-site')
   if (origin) {
     let originHost = ''
     try {
@@ -33,6 +34,11 @@ export async function POST(request, context) {
     if (host && originHost !== host) {
       return json({ error: 'Invalid origin' }, 403)
     }
+  } else if (
+    process.env.VERCEL_ENV === 'production' &&
+    fetchSite !== 'same-origin'
+  ) {
+    return json({ error: 'Invalid origin' }, 403)
   }
 
   const post = allPosts.find(
@@ -52,14 +58,26 @@ export async function POST(request, context) {
     return json({ views: null })
   }
 
-  const { data, error } = await SupabaseAdmin.rpc('increment_page_view', {
-    page_slug: slug,
-  })
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  ) {
+    return json({ error: 'View counting unavailable' }, 500)
+  }
 
-  if (error) {
+  try {
+    const { data, error } = await SupabaseAdmin.rpc('increment_page_view', {
+      page_slug: slug,
+    })
+
+    if (error) {
+      console.error('Error incrementing view count:', error)
+      return json({ error: 'Failed to record view' }, 500)
+    }
+
+    return json({ views: typeof data === 'number' ? data : null })
+  } catch (error) {
     console.error('Error incrementing view count:', error)
     return json({ error: 'Failed to record view' }, 500)
   }
-
-  return json({ views: typeof data === 'number' ? data : null })
 }
