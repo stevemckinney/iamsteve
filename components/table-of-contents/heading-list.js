@@ -33,11 +33,19 @@ const childBranchClasses = cn(
 const linkBaseClasses =
   'block truncate font-medium py-1.5 hover:text-link-hover hover:translate-x-2 transform-gpu transition-all duration-200 ease'
 
-export default function HeadingList({ nestedHeadings, headings, toggleOpen }) {
+export default function HeadingList({
+  nestedHeadings,
+  headings,
+  toggleOpen,
+  labelId,
+  isMobileInstance = false,
+}) {
   const [activeId, setActiveId] = useState('')
   const isMobile = useMediaQuery('(max-width: 1023px)')
+  const isActiveInstance = isMobileInstance ? isMobile : !isMobile
 
   useEffect(() => {
+    if (!isActiveInstance) return
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -61,19 +69,27 @@ export default function HeadingList({ nestedHeadings, headings, toggleOpen }) {
     })
 
     return () => observer.disconnect()
-  }, [headings])
+  }, [headings, isActiveInstance])
 
   const handleLinkClick = useCallback(
     (e, slug) => {
       if (isMobile) {
         e.preventDefault()
         toggleOpen()
-        setTimeout(() => {
-          const element = document.getElementById(slug)
-          if (element) {
-            element.scrollIntoView({ behavior: 'smooth' })
-          }
-        }, 300)
+        const reducedMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        ).matches
+        setTimeout(
+          () => {
+            const element = document.getElementById(slug)
+            if (element) {
+              element.scrollIntoView({
+                behavior: reducedMotion ? 'auto' : 'smooth',
+              })
+            }
+          },
+          reducedMotion ? 0 : 300
+        )
       }
     },
     [isMobile, toggleOpen]
@@ -110,7 +126,7 @@ export default function HeadingList({ nestedHeadings, headings, toggleOpen }) {
   }
 
   return (
-    <nav aria-labelledby="aside-contents">
+    <nav aria-labelledby={labelId}>
       {nestedHeadings.length > 0 ? renderHeadings(nestedHeadings) : null}
     </nav>
   )

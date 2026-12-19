@@ -86,13 +86,13 @@
  *
  * transformerNotationFocus adds .focused on lines, .has-focused on <pre>.
  */
-pre.has-focused .shiki [data-line]:not(.focused) {
+pre.shiki.has-focused [data-line]:not(.focused) {
   opacity: 0.4;
   filter: blur(1px);
   transition: opacity 0.3s, filter 0.3s;
 }
 
-pre.has-focused:hover .shiki [data-line]:not(.focused) {
+pre.shiki.has-focused:hover [data-line]:not(.focused) {
   opacity: 1;
   filter: blur(0);
 }
@@ -123,10 +123,6 @@ pre.has-focused:hover .shiki [data-line]:not(.focused) {
  */
 [data-highlighted-chars],
 .highlighted-word {
-  background-color: light-dark(
-    var(--color-cornflour-0),
-    oklch(32.7% 0.108727 258.5)
-  );
   background-color: light-dark(
     color-mix(in oklch, var(--color-dandelion-100), transparent 84%),
     oklch(32.7% 0.108727 258.5)

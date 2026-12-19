@@ -9,7 +9,7 @@ import Link from './link'
 import Icon from '@/components/icon'
 import { Navigation } from '@/components/navigation'
 import Search from '@/components/search'
-import { CopyFeedUrl } from '@/components/button/index'
+import CopyFeedUrl from '@/components/button/copy-feed-url'
 import {
   MenuTrigger,
   Button,
@@ -74,6 +74,7 @@ function AccessibilityLinks({ isArticlePage }) {
 function Desktop({ pathname, categories }) {
   return (
     <nav
+      aria-label="Main navigation"
       className={cn(
         'flex justify-between',
         'max-md:hidden',
@@ -253,6 +254,7 @@ function Tabbar({ pathname }) {
 
   return (
     <nav
+      aria-label="Mobile navigation"
       className={cn(
         // Layout
         'flex justify-between md:hidden',
@@ -315,7 +317,11 @@ function Tabbar({ pathname }) {
 
 export default function Header({ categories }) {
   const pathname = usePathname()
-  const isArticlePage = pathname.startsWith('/blog/') && pathname !== '/blog'
+  const isArticlePage =
+    pathname.startsWith('/blog/') &&
+    pathname !== '/blog' &&
+    !pathname.startsWith('/blog/page/') &&
+    pathname !== '/blog/drafts'
 
   return (
     <>
