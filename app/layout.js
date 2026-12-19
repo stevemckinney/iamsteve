@@ -135,6 +135,7 @@ export const viewport = {
   userScalable: 1,
   shrinkToFit: 'no',
   viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
 }
 
 const typekit = 'https://use.typekit.net/bvl2qse.css'
