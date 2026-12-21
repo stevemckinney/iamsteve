@@ -54,3 +54,5 @@ But the solution is to remember the content.
 
 >Before deciding how many columns to use, you should decide what matters. A clear hierarchy helps readers understand your content’s structure, where to look first, and what to do next. Turning a content outline into a visual hierarchy is one of the most valuable skills you can learn.
  — Andy Clarke
+
+There’s lots we can do to design the content. The one thing that really challenges is me is the ‘SaaS’ website how
