@@ -15,7 +15,7 @@ I finished reading the book a week or two ago and wanted to write about the take
 
 I guess my career path has diverged away from this more expressive approach. I’ve been acknowledging that lately, as I’ve been feeling a bit uninspired. Andy’s style, which I’m familiar with, is one that challenges the standard.
 
-Creativity is a muscle that you need to train and this book felt like it had been placed in front of me at the right time. I feel we approach this cycle frequently on the web ‘every website looks the same’ and that’s part of the message in this book.
+Creativity is a muscle that you need to train and this book felt like it had been placed in front of me at the right time. I feel we approach this cycle frequently on the web: ‘every website looks the same’ and that’s part of the message in this book.
 
 But let’s get into how the book does this. 
 
@@ -26,18 +26,18 @@ The book is centred around Wheelman, keeping with the original Hardboiled theme.
 >“I never think of personality as something sprinkled over a design like hundreds and thousands on a trifle, and I prefer to let personality develop throughout the design process.”
 > — Andy Clarke
 
-Designing with personality comes from doing the work. This is something that was a bit of a reminder to me. It’s easy to choose a colour palette and pick out the type you like based on looking. But doing this in isolation isn’t what works. I think this is the challenge of design system work, lots of decisions are made in isolation of the whole. I believe this will be more of a challenge as we work with AI more in the design process.
+Designing with personality comes from doing the work. This is something that was a bit of a reminder to me. It’s easy to choose a colour palette and pick out the type you like based on looking. But doing this in isolation isn’t what works. I think this is the challenge of design system work: lots of decisions are made in isolation of the whole. I believe this will be more of a challenge as we work with AI more in the design process.
 
 ## Typography can be graphic
 
 There’s also the way colour and typography play their parts. What I particularly liked is the voice we’re trying to give a particular company or project. 
 
->Making typography graphic means recognising opportunities for words to communicate visually as well as verbally
+>“Making typography graphic means recognising opportunities for words to communicate visually as well as verbally.”.”.”
 > — Andy Clarke
 
 
 This stood out to me particularly as it’s something I don’t do often enough. Graphical typography can be part of the composition. It helps to bring life to a design in another way. 
 
-The web and design tools can be feel quite rigid if you let them, rather than the project constraints themselves, I feel these can drive us to duller decisions. 
+The web and design tools can feel quite rigid if you let them, rather than the project constraints themselves, I feel these can drive us to duller decisions. 
 
 It’s taking a step back to think what techniques do I have at my disposal?
