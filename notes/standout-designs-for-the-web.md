@@ -21,7 +21,7 @@ But let’s get into how the book does this.
 
 ## Designing with personality
 
-The book is centred around Wheelman, keeping with the original Hardboiled theme. These stories within Andy’s writing help carry the flow and personality that come across in the design. 
+The book is centred around Wheelman, keeping with the original Hardboiled theme. These stories within Andy’s writing help carry the message and 
 
 There’s a good flow to the book from understanding the client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design. 
 
