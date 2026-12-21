@@ -21,7 +21,7 @@ But let’s get into how the book does this.
 
 ## Designing with personality
 
-The book is centred around Wheelman, keeping with the original Hardboiled theme. With this story within the book i
+The book is centred around Wheelman, keeping with the original Hardboiled theme. These stor
 
 There’s a good flow to the book from understanding the client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design. 
 
