@@ -15,7 +15,7 @@ I finished reading the book a week or two ago and wanted to write about the take
 
 I guess my career path has diverged away from this more expressive approach. I’ve been acknowledging that lately, as I’ve been feeling a bit uninspired. Being familiar with Andy’s style is one that challenges the standard.
 
-Creativity is a muscle that you need to train and this book felt like it has been placed in front of me at the right time.
+Creativity is a muscle that you need to train and this book felt like it has been placed in front of me at the right time. I feel we approach this cycle frequently on the web ‘every website looks the same’ and that’s part of the message in this book.
 
 But let’s get into how the book does this. 
 
