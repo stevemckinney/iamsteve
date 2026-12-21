@@ -33,6 +33,8 @@ The client or project at hand. What stories can drive your decisions or latch on
 There’s also the way colour and typography play their parts. What I particularly liked is the voice we’re trying to give a particular company or project. 
 
 >Making typography graphic means recognising opportunities for words to communicate visually as well as verbally
+> — Andy Clarke
+
 
 This stood out to me particularly as it’s something I don’t do often enough. Graphical typography can be part of the composition. It helps to bring life to a design in another way. 
 
