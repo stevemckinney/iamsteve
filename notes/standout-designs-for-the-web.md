@@ -21,7 +21,7 @@ But let’s get into how the book does this.
 
 ## Designing with personality
 
-The book is centred around _Wheelman_, keeping with the original Hardboiled theme Andy has carried through books. These stories within Andy’s writing help carry the message of the book and give you something to spark your imagination.
+The book is centred around _Wheelman_, keeping with the original Hardboiled theme Andy. These stories within Andy’s writing help carry the message of the book and give you something to spark your imagination.
 
 >“I never think of personality as something sprinkled over a design like hundreds and thousands on a trifle, and I prefer to let personality develop throughout the design process.”
 > — Andy Clarke
