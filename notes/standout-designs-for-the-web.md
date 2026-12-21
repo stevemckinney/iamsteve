@@ -38,6 +38,6 @@ There’s also the way colour and typography play their parts. What I particular
 
 This stood out to me particularly as it’s something I don’t do often enough. Graphical typography can be part of the composition. It helps to bring life to a design in another way. 
 
-The web and design tools can be feel quite rigid if you let them. Or rather project constraints, I feel these can drive us to duller decisions. 
+The web and design tools can be feel quite rigid if you let them, rather than the project constraints themselves, I feel these can drive us to duller decisions. 
 
 It’s taking a step back to think what techniques do I have at my disposal?
