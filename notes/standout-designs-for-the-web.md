@@ -19,7 +19,7 @@ Creativity is a muscle that you need to train and this book felt like it has bee
 
 But let’s get into how the book does this. 
 
-## What makes a website memorable?
+## Going beyond a 12 column grid
 
 There’s a good flow to the book from understanding the client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design. 
 
