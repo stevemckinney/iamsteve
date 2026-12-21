@@ -48,6 +48,6 @@ It’s taking a step back to think what techniques I have at my disposal?
 
 Another strong message throughout is looking beyond the 12 column grid. The means for tackling this is to use patterns as tools. I think if you’ve already got an established system around a 12 column grid it can be quite tricky to get away from that.
 
-But you can look for opportunities within those columns. 
+But you can look for opportunities within those columns. This is really the part of design I find challenging how to utilise grids effectively on the web. 
 
 The book has a task in it for you to do, I always find myself procrastinating whilst working on ‘homework’ in the learning parts of a book or a course you buy. I made a commitment to myself to read the book before getting into it.
