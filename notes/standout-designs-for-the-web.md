@@ -48,9 +48,9 @@ It’s taking a step back to think what techniques I have at my disposal?
 
 Another strong message throughout is looking beyond the 12 column grid. The means for tackling this is to use patterns as tools. I think if you’ve already got an established system around a 12 column grid it can be quite tricky to get away from that.
 
-But you can look for opportunities within those columns. This is really the part of design I find challenging how to utilise grids effectively on the web. 
+But you can look for opportunities within those columns to utilise a compound grid without changing things. This is really the part of design I find challenging how to utilise grids effectively on the web. 
 
-It goes back to the content.
+But the solution is to remember the content.
 
 >Before deciding how many columns to use, you should decide what matters. A clear hierarchy helps readers understand your content’s structure, where to look first, and what to do next. Turning a content outline into a visual hierarchy is one of the most valuable skills you can learn.
 
