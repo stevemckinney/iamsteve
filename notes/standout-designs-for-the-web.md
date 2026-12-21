@@ -9,6 +9,8 @@ Andy Clarke has published a new book called ‘[Standout Designs for the Web](ht
 
 I had been following a few of the announcements around this new book and decided to pre-order. Andy’s push for art direction on the web and the character he brings with his designs is something I believe he’s known for. It’s something I aspire to do myself, albeit I do find it challenging. 
 
+I finished reading the book 
+
 But what’s drawn me to the book? I guess my career path has diverged away from this more expressive approach. I’ve been acknowledging that lately, as I’ve been feeling a bit uninspired. Being familiar with Andy’s style is one that challenges the standard.
 
 Creativity is a muscle that you need to train and this book felt like it has been placed in front of me at the right time.
