@@ -53,6 +53,4 @@ But you can look for opportunities within those columns to utilise a compound gr
 But the solution is to remember the content.
 
 >Before deciding how many columns to use, you should decide what matters. A clear hierarchy helps readers understand your content’s structure, where to look first, and what to do next. Turning a content outline into a visual hierarchy is one of the most valuable skills you can learn.
-
-
-The book has a task in it for you to do, I always find myself procrastinating whilst working on ‘homework’ in the learning parts of a book or a course you buy. I made a commitment to myself to read the book before getting into it.
+ — Andy Clarke
