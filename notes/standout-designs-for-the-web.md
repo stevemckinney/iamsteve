@@ -11,7 +11,7 @@ I had been following a few of the announcements around this new book and decided
 
 I finished reading the book a week or two ago and wanted to write about the takeaways.
 
-# 
+## Why did I buy it?
 
 But what’s drawn me to the book? I guess my career path has diverged away from this more expressive approach. I’ve been acknowledging that lately, as I’ve been feeling a bit uninspired. Being familiar with Andy’s style is one that challenges the standard.
 
