@@ -24,13 +24,7 @@ But let’s get into how the book does this.
 The book is centred around Wheelman, keeping with the original Hardboiled theme. These stories within Andy’s writing help carry the message of the book and give you something to spark your imagination.
 
 >“I never think of personality as something sprinkled over a design like hundreds and thousands on a trifle, and I prefer to let personality develop throughout the design process.”
->
-> — 
-
-Excerpt From
-Standout designs for the web
-Andy Clarke
-This material may be protected by copyright.
+> — Andy Clarke
 
 Designing with personality comes from doing the work. The client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design. 
 
