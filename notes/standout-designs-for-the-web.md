@@ -44,6 +44,8 @@ The web and design tools can feel quite rigid if you let them, rather than the p
 
 It’s taking a step back to think what techniques I have at my disposal?
 
-## Approachable homework
+## Getting away from the 12 column grid
+
+
 
 The book has a task in it for you to do, I always find myself procrastinating whilst working on ‘homework’ in the learning parts of a book or a course you buy. I made a commitment to myself to read the book before getting into it.
