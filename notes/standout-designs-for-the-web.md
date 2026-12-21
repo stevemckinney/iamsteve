@@ -4,7 +4,7 @@ date: '2026-11-26T09:32:46.360Z'
 status: draft
 ---
 
-Andy Clarke has published a new book called ‘Standout designs for the web’. It feels like Andy had disappeared a bit from the web, so it was nice to see the build up to the release.
+Andy Clarke has published a new book called ‘Standout Designs for the Web’. It feels like Andy had disappeared a bit from the web, so it was nice to see the build up to the release.
 
 I enjoy Andy’s writing and style, I just can’t believe that it was 2010’s hardboiled web design. Which I still have a copy of. 
 
