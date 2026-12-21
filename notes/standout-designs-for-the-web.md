@@ -23,7 +23,7 @@ But let’s get into how the book does this.
 
 The book is centred around Wheelman, keeping with the original Hardboiled theme. These stories within Andy’s writing help carry the message of the book and give you something to spark your imagination.
 
->“I never think of personality as something sprinkled over a design like hundreds and thousands on a trifle, and I prefer to let personality develop throughout the design process. Colour comes from thinking about Wheelman’s character, typography communicates its tone of voice, and layout sets the pace of the design.”
+>“I never think of personality as something sprinkled over a design like hundreds and thousands on a trifle, and I prefer to let personality develop throughout the design process.”
 
 Excerpt From
 Standout designs for the web
