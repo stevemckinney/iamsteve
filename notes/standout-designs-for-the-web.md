@@ -4,7 +4,7 @@ date: '2026-11-26T09:32:46.360Z'
 status: draft
 ---
 
-Andy Clarke has published a new book called ‘[Standout Designs for the Web](https://stuffandnonsense.co.uk/shop/standout-designs-for-the-web/)’. I enjoy Andy’s writing and style, I just can’t believe that it was 2010’s hardboiled web design. Which I still have a copy of. 
+Andy Clarke has published a new book called ‘[Standout Designs for the Web](https://stuffandnonsense.co.uk/shop/standout-designs-for-the-web/)’. I enjoy Andy’s writing and style, I just can’t believe that it was 2010’s hardboiled web design. I still have a copy of it. 
 
 
 I had been following a few of the announcements around this new book and decided to pre-order. Andy’s push for art direction on the web and the character he brings with his designs is something I believe he’s known for. It’s something I aspire to do myself, albeit I do find it challenging. 
