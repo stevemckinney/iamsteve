@@ -44,7 +44,7 @@ The web and design tools can feel quite rigid if you let them, rather than the p
 
 It’s taking a step back to think what techniques I have at my disposal?
 
-## Patterns
+## Patterns and 
 
 
 
