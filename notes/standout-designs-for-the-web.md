@@ -26,7 +26,9 @@ The book is centred around Wheelman, keeping with the original Hardboiled theme.
 >“I never think of personality as something sprinkled over a design like hundreds and thousands on a trifle, and I prefer to let personality develop throughout the design process.”
 > — Andy Clarke
 
-Designing with personality comes from doing the work. The client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design. It all adds up to your typography and colour choices.
+Designing with personality comes from doing the work. This is something that was a bit of a reminder to me. It’s easy to choose a colour palette and pick out the type you like based on looking. But does it really 
+
+The client or project at hand. What stories can drive your decisions or latch on to? These can help find unique angles to your design. It all adds up to your typography and colour choices.
 
 There’s also the way colour and typography play their parts. What I particularly liked is the voice we’re trying to give a particular company or project. 
 
