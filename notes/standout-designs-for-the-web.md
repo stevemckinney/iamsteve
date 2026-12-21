@@ -50,6 +50,6 @@ Another strong message throughout is looking beyond the 12 column grid. The mean
 
 But you can look for opportunities within those columns. This is really the part of design I find challenging how to utilise grids effectively on the web. 
 
-
+It goes back to the content.
 
 The book has a task in it for you to do, I always find myself procrastinating whilst working on ‘homework’ in the learning parts of a book or a course you buy. I made a commitment to myself to read the book before getting into it.
