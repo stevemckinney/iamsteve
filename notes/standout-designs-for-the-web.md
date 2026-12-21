@@ -9,7 +9,7 @@ Andy Clarke has published a new book called ‘[Standout Designs for the Web](ht
 
 I had been following a few of the announcements around this new book and decided to pre-order. Andy’s push for art direction on the web and the character he brings with his designs is something I believe he’s known for. It’s something I aspire to do myself, albeit I do find it challenging. 
 
-I finished reading the book a week or two ago and wanted to write about the takeaways. But what’s drawn me to the book?
+I finished reading the book a week or two ago and wanted to write about the takeaways. But the reason I’m writing is to share what’s drawn me to the book?
 
 ## Why did I buy the book?
 
