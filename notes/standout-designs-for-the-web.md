@@ -46,6 +46,6 @@ It’s taking a step back to think what techniques I have at my disposal?
 
 ## Defaulting to a 12 column grid
 
-Another strong message throughout is looking beyond the 12 column grid. The means for tackling this is to use patterns as tools. It’s
+Another strong message throughout is looking beyond the 12 column grid. The means for tackling this is to use patterns as tools. I think if 
 
 The book has a task in it for you to do, I always find myself procrastinating whilst working on ‘homework’ in the learning parts of a book or a course you buy. I made a commitment to myself to read the book before getting into it.
