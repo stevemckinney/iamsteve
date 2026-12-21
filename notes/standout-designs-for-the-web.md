@@ -42,7 +42,7 @@ This stood out to me particularly as it’s something I don’t do often enough.
 
 The web and design tools can feel quite rigid if you let them, rather than the project constraints themselves. I feel these can drive us to duller decisions. 
 
-It’s taking a step back to think what techniques do I have at my disposal?
+It’s taking a step back to think what techniques I have at my disposal?
 
 ## Approachable homework
 
