@@ -28,6 +28,8 @@ The book is centred around _Wheelman_, keeping with the original Hardboiled them
 
 Designing with personality comes from doing the work. This is something that was a bit of a reminder to me. It’s easy to choose a colour palette and pick out the type you like based on looking. But doing this in isolation isn’t what works. I think this is the challenge of design system work: lots of decisions are made in isolation of the whole. I believe this will be more of a challenge as we work with AI more in the design process.
 
+You have to start with something, then keep refining until you get it right. Picking a colour via a 80px square isn’t the same as seeing it fill up the dimensions 
+
 ## Typography can be graphic
 
 There’s also the way colour and typography play their parts. What I particularly liked is the voice we’re trying to give a particular company or project. 
