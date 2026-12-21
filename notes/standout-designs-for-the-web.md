@@ -43,3 +43,7 @@ This stood out to me particularly as it’s something I don’t do often enough.
 The web and design tools can feel quite rigid if you let them, rather than the project constraints themselves. I feel these can drive us to duller decisions. 
 
 It’s taking a step back to think what techniques do I have at my disposal?
+
+## Approachable homework
+
+The book has a task in it for you to do, I always find myself procrastinating whilst working on ‘homework’ in the learning parts of a book or a course you buy. I made a commitment to myself to read the book before getting into it.
