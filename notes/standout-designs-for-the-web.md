@@ -32,7 +32,7 @@ Designing with personality comes from doing the work. This is something that was
 
 There’s also the way colour and typography play their parts. What I particularly liked is the voice we’re trying to give a particular company or project. 
 
->“Making typography graphic means recognising opportunities for words to communicate visually as well as verbally.”.”.”
+>“Making typography graphic means recognising opportunities for words to communicate visually as well as verbally.”
 > — Andy Clarke
 
 
