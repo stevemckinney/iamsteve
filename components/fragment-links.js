@@ -34,6 +34,11 @@ export default function FragmentLinks() {
     fragments.forEach((el) => {
       el.style.cursor = 'pointer'
       el.addEventListener('click', handleClick)
+
+      // Not around a link, where Enter has to follow the link
+      if (el.querySelector('a')) return
+      el.setAttribute('role', 'button')
+      el.tabIndex = 0
       el.addEventListener('keydown', handleKeyDown)
     })
 

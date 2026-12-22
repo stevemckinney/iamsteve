@@ -6,6 +6,7 @@ import Card from '@/components/card'
 import Campaigns from './campaigns'
 import ErrorBoundary from '@/components/error-boundary'
 import { allPosts } from 'content-collections'
+import { sortPosts } from '@/lib/utils/content'
 export const revalidate = 2592000
 
 export const metadata = {
@@ -26,7 +27,7 @@ export const metadata = {
 
 export default async function NewsletterPage({ data, Post }) {
   const includedPosts = [165, 164, 72, 157, 160]
-  const posts = allPosts
+  const posts = sortPosts(allPosts)
     .filter((post) => post.status === 'open')
     .filter((post) => includedPosts.includes(post.id))
 

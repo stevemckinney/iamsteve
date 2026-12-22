@@ -126,7 +126,7 @@ const jsonLD = {
 export const viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: 'rgb(241 232 228)' },
-    { media: '(prefers-color-scheme: dark)', color: 'rgb(22 33 27)' },
+    { media: '(prefers-color-scheme: dark)', color: 'rgb(3 28 21)' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -163,11 +163,7 @@ export default function RootLayout({ children }) {
           href="https://use.typekit.net"
           crossOrigin="anonymous"
         />
-        <link
-          rel="preconnect"
-          href="https://p.typekit.net"
-          crossOrigin="anonymous"
-        />
+        <link rel="preconnect" href="https://p.typekit.net" />
         <link rel="dns-prefetch" href="https://use.typekit.net" />
         {/* A script-inserted stylesheet does not block the first paint */}
         <script

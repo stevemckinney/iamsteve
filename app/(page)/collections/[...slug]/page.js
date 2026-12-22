@@ -164,7 +164,7 @@ export default async function CollectionPage(props) {
   return (
     <>
       <Header className="max-md:frame max-md:frame-24 max-md:px-8 max-md:py-8 flex flex-col gap-2 col-container md:col-content md:col-end-7 md:sticky top-8 self-start">
-        <p className="font-display font-variation-bold text-5xl text-heading leading-none m-0">
+        <p className="font-display font-variation-bold text-5xl text-heading lowercase m-0">
           <Link
             href="/collections"
             className="text-current hover:text-link-hover transition duration-200 ease-linear"
