@@ -5,7 +5,7 @@ import Link from '@/components/link'
 // when it's read, so it shows straight away, and it stays if the tweet goes
 const Tweet = ({ url, author, handle, date, children }) => {
   return (
-    <figure className="not-prose my-6 rounded-2xl bg-surface p-4 shadow-placed">
+    <figure className="not-prose my-6 rounded bg-surface p-4 shadow-placed">
       <figcaption className="flex flex-wrap items-baseline gap-x-2 text-base">
         <span className="font-medium text-heading">{author}</span>
         <Link

@@ -74,7 +74,7 @@ function PopularCard({ post }) {
           <Badge
             size={24}
             theme="cornflour"
-            iconStart="calendar"
+            iconStart="date"
             className="sr-only @lg/card:not-sr-only"
           >
             <time dateTime={date} className="date">

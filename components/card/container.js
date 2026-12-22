@@ -23,6 +23,8 @@ const PostImage = ({ ...props }) => {
         placeholder="blur"
         className="@lg/card:hidden w-full"
         quality={100}
+        // Narrow cards (as on phones) show this image. The large one stays
+        // lazy, since eager images download even when hidden.
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
         unoptimized
@@ -37,7 +39,6 @@ const PostImage = ({ ...props }) => {
         aria-hidden={true}
         className="hidden @lg/card:block w-full"
         quality={100}
-        loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
         unoptimized
       />
@@ -142,7 +143,7 @@ const Container = ({ frontmatter, image, className = 'card', priority }) => {
           <Badge
             size={24}
             theme={`cornflour`}
-            iconStart={`calendar`}
+            iconStart={`date`}
             className="sr-only @lg/card:not-sr-only"
           >
             <Date dateString={date} />

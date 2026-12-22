@@ -5,6 +5,7 @@ import Notepad from '@/components/notepad'
 import Card from '@/components/card'
 import Campaigns from '../newsletter/campaigns'
 import { allPosts } from 'content-collections'
+import { sortPosts } from '@/lib/utils/content'
 export const revalidate = 2592000
 
 export const metadata = {
@@ -21,7 +22,7 @@ export const metadata = {
 
 export default async function NewsletterPage({ data, Post }) {
   const includedPosts = [160, 161, 157, 164, 165, 72]
-  const posts = allPosts
+  const posts = sortPosts(allPosts)
     .filter((post) => post.status === 'open')
     .filter((post) => includedPosts.includes(post.id))
 

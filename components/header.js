@@ -143,9 +143,9 @@ function Desktop({ pathname, categories }) {
                         d="M21.35 9h-1.6l-8.125-6.5a1 1 0 0 0-1.25 0L2.25 9H.65l9.1-7.28a2 2 0 0 1 2.5 0L21.35 9Z"
                       />
                     </svg>
-                    <Menu className="w-[412px] rounded-2xl shadow-picked bg-neutral-01-100/80 backdrop-blur-sm dark:bg-fern-1200 outline-none focus-visible:outline-2 focus-visible:outline-fern-900 dark:focus-visible:outline-fern-400 focus-visible:outline-offset-2">
+                    <Menu className="w-[412px] rounded shadow-picked bg-neutral-01-100/80 backdrop-blur-sm dark:bg-fern-1200 outline-none focus-visible:outline-2 focus-visible:outline-fern-900 dark:focus-visible:outline-fern-400 focus-visible:outline-offset-2">
                       {/* Two columns, for the categories under each section */}
-                      <MenuSection className="rounded-t-2xl grid grid-cols-2 p-4 pb-6 bg-surface shadow-reduced dark:shadow-[0_1px_var(--color-fern-1000)]">
+                      <MenuSection className="rounded-t grid grid-cols-2 p-4 pb-6 bg-surface shadow-reduced dark:shadow-[0_1px_var(--color-fern-1000)]">
                         {library.map((item, index) => (
                           <React.Fragment key={index}>
                             <MenuItem
