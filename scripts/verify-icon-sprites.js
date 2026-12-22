@@ -3,8 +3,8 @@
 /**
  * Icon Sprite Verification
  *
- * Compares SVG source files against generated sprite files to ensure
- * all icons are properly included.
+ * Compares SVG source files against public/icons.svg to ensure all icons
+ * are properly included.
  */
 
 import fs from 'fs'
@@ -12,13 +12,9 @@ import path from 'path'
 
 const ROOT = process.cwd()
 const ICON_DIR = path.join(ROOT, 'public/icon')
-const SPRITE_DIR = path.join(ROOT, 'components/icon')
+const SPRITE_PATH = path.join(ROOT, 'public/icons.svg')
 
-const WATCH_FOLDERS = {
-  16: 16,
-  24: 24,
-  social: 16,
-}
+const FOLDERS = ['16', '24', 'social']
 
 function getIconName(filename) {
   return path.basename(filename, '.svg').toLowerCase()
@@ -61,9 +57,7 @@ function getSpriteSymbols(spritePath) {
   let match
 
   while ((match = symbolRegex.exec(content)) !== null) {
-    const id = match[1]
-    const iconName = id.replace(/-\d+$/, '')
-    symbols.add(iconName)
+    symbols.add(match[1])
   }
 
   return symbols
@@ -95,46 +89,18 @@ function compareIconSets(svgIcons, spriteSymbols, label) {
   return { missing, extra }
 }
 
-console.log('🔍 Verifying icon sprites...\n')
+console.log('🔍 Verifying icon sprite...')
 
-const results = {}
-
-// Check 16px icons
-const svg16 = getAllSvgFiles(path.join(ICON_DIR, '16'))
-const sprite16Symbols = getSpriteSymbols(path.join(SPRITE_DIR, 'sprite-16.js'))
-results['16px'] = compareIconSets(
-  svg16,
-  sprite16Symbols,
-  '16px Icons (public/icon/16 → sprite-16.js)'
+const svgIcons = new Set(
+  FOLDERS.flatMap((folder) => [...getAllSvgFiles(path.join(ICON_DIR, folder))])
+)
+const { missing, extra } = compareIconSets(
+  svgIcons,
+  getSpriteSymbols(SPRITE_PATH),
+  `Icons (public/icon/{${FOLDERS}} → public/icons.svg)`
 )
 
-// Check 24px icons
-const svg24 = getAllSvgFiles(path.join(ICON_DIR, '24'))
-const sprite24Symbols = getSpriteSymbols(path.join(SPRITE_DIR, 'sprite-24.js'))
-results['24px'] = compareIconSets(
-  svg24,
-  sprite24Symbols,
-  '24px Icons (public/icon/24 → sprite-24.js)'
-)
-
-// Summary
-console.log('\n\n📊 Summary')
-console.log('==========')
-
-const totalMissing = Object.values(results).reduce(
-  (sum, r) => sum + r.missing.length,
-  0
-)
-const totalExtra = Object.values(results).reduce(
-  (sum, r) => sum + r.extra.length,
-  0
-)
-
-if (totalMissing === 0 && totalExtra === 0) {
-  console.log('✅ All sprite files are up to date!')
-} else {
-  console.log(`❌ ${totalMissing} icons missing from sprites`)
-  console.log(`⚠️  ${totalExtra} extra icons in sprites`)
+if (missing.length > 0 || extra.length > 0) {
   console.log('\n💡 Run: node scripts/generate-icon-sprite.js')
   process.exit(1)
 }
