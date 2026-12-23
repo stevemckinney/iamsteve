@@ -1,7 +1,11 @@
 import { createNestedHeadings } from './create-nested-headings'
 import Collapsible from './collapsible'
 
-export default function TableOfContents({ headings, open = false }) {
+export default function TableOfContents({
+  headings,
+  open = false,
+  idPrefix = 'toc',
+}) {
   const nestedHeadings = createNestedHeadings(headings)
 
   return (
@@ -9,6 +13,7 @@ export default function TableOfContents({ headings, open = false }) {
       nestedHeadings={nestedHeadings}
       headings={headings}
       open={open}
+      idPrefix={idPrefix}
     />
   )
 }

@@ -16,9 +16,16 @@ const Pagination = ({ total, current, category }) => {
   const linkDisabled = `${link} cursor-not-allowed disabled:text-ui-body/70`
 
   return (
-    <nav className="flex justify-between items-center -my-2 relative">
+    <nav
+      aria-label="Pagination"
+      className="flex justify-between items-center -my-2 relative"
+    >
       {!prevPage && (
-        <button className={`${linkDisabled}`} disabled={!prevPage}>
+        <button
+          type="button"
+          className={`${linkDisabled}`}
+          disabled={!prevPage}
+        >
           <Icon icon="angle-left" className="stroke-current relative -top-px" />
           Newer
         </button>
@@ -47,7 +54,11 @@ const Pagination = ({ total, current, category }) => {
         {current} of {total}
       </span>
       {!nextPage && (
-        <button className={`${linkDisabled}`} disabled={!nextPage}>
+        <button
+          type="button"
+          className={`${linkDisabled}`}
+          disabled={!nextPage}
+        >
           Older
           <Icon
             icon="angle-right"

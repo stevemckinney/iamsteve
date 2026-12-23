@@ -309,9 +309,10 @@ export default function SearchModal({ isOpen, onOpenChange, scope = null }) {
     }
   }, [index, isOpen])
 
-  // The on-screen keyboard does not shrink the layout viewport on iOS, so dvh
-  // alone leaves the dialog running underneath it. visualViewport is the only
-  // thing that reports the area actually left to draw in.
+  // Before Safari 27.3, which brought interactive-widget, the on-screen
+  // keyboard does not shrink the layout viewport on iOS, so dvh alone leaves
+  // the dialog running underneath it. visualViewport is the only thing that
+  // reports the area actually left to draw in.
   const [visible, setVisible] = useState(null)
 
   useEffect(() => {

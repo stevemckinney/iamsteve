@@ -1,7 +1,7 @@
 const Chat = ({ title, children }) => {
   return (
     <div
-      className="rounded-2xl bg-surface shadow-placed overflow-hidden my-6 not-prose"
+      className="rounded bg-surface shadow-placed overflow-hidden my-6 not-prose"
       role="log"
       aria-label={title ? `${title} conversation` : 'Chat conversation'}
     >

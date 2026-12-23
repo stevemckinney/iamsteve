@@ -1,4 +1,6 @@
 import { cn } from '@/lib/utils'
+// Imported for an address that changes with the drawings, as browsers keep it
+import sprite from '../../public/icons.svg'
 
 const folderIcons = new Set(['everything', 'archive', 'all', 'folder'])
 const penIcons = new Set(['design', 'pen'])
@@ -28,15 +30,21 @@ const Icon = ({
   const variantClass =
     variant in variantClasses ? variantClasses[variant] : 'icon'
 
+  const isDecorative =
+    !('aria-label' in props) &&
+    !('aria-labelledby' in props) &&
+    !('aria-hidden' in props)
+
   return (
     <svg
       width={size}
       height={size}
-      viewBox={`0 0 ${size} ${size}`}
+      focusable="false"
+      aria-hidden={isDecorative ? 'true' : undefined}
       className={cn('shrink-0', 'text-current', variantClass, className)}
       {...props}
     >
-      <use xlinkHref={`#${resolvedIcon}-${size}`} />
+      <use href={`${sprite.src}#${resolvedIcon}`} width="100%" height="100%" />
     </svg>
   )
 }

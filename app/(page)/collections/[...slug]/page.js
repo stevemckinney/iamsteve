@@ -67,9 +67,10 @@ export async function generateMetadata(props) {
   }
 
   return {
-    template: '%s • iamsteve',
-    title: page.title,
-    description: page.description,
+    title: `${page.title} • Collections`,
+    description:
+      page.description ||
+      `Curated ${page.title.toLowerCase()} resources collected by Steve McKinney.`,
     alternates: {
       canonical: `/collections/${params.slug.join('/')}`,
     },
@@ -96,25 +97,24 @@ async function Collections({ page }) {
   }
 
   const displayTitle = collectionTitle(lowercasePage)
+  const threeMonthsAgo = subWeeks(new Date(), 12)
+  const cutoffDate = isAfter(lastImportDate, threeMonthsAgo)
+    ? lastImportDate
+    : threeMonthsAgo
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="flex justify-between text-xl md:text-3xl font-display font-variation-bold leading-none lowercase text-heading m-0 pt-2">
+      <h1 className="flex justify-between text-xl md:text-3xl font-display font-variation-bold leading-none lowercase text-heading m-0 pt-2">
         {displayTitle}
 
         <span className="text-cornflour-600">
           {groupedCollections[collectionKey].length}
         </span>
-      </h2>
+      </h1>
       <ul className="bg-surface shadow-placed rounded-lg flex flex-col overflow-hidden">
         {groupedCollections[collectionKey].map((item) => {
           const [y, m, d] = item.date.split('-').map((n) => parseInt(n, 10))
           const itemDate = new Date(y, m - 1, d)
-          // Show "New" if item is after last import date OR within 3 months (whichever is more recent)
-          const threeMonthsAgo = subWeeks(new Date(), 12)
-          const cutoffDate = isAfter(lastImportDate, threeMonthsAgo)
-            ? lastImportDate
-            : threeMonthsAgo
           const isNew = isAfter(itemDate, cutoffDate)
 
           return (
@@ -164,16 +164,14 @@ export default async function CollectionPage(props) {
   return (
     <>
       <Header className="max-md:frame max-md:frame-24 max-md:px-8 max-md:py-8 flex flex-col gap-2 col-container md:col-content md:col-end-7 md:sticky top-8 self-start">
-        <Title className="font-variation-bold text-5xl">
-          {/* <Link
-              href="/collections"
-              className="text-xl font-ui tracking-normal"
-            >
-              Collections
-            </Link>
-            <span>/</span> */}
-          Collections
-        </Title>
+        <p className="font-display font-variation-bold text-5xl text-heading lowercase m-0">
+          <Link
+            href="/collections"
+            className="text-current hover:text-link-hover transition duration-200 ease-linear"
+          >
+            Collections
+          </Link>
+        </p>
         <Description className="desc max-md:mb-2">
           Curated design resources organised by topic, from typography and
           colour to tools and techniques.
@@ -192,13 +190,13 @@ export default async function CollectionPage(props) {
           {items.map((collection) => {
             return (
               <li key={collection.id} className="self-end">
-                <a
+                <Link
                   href={collection.slug}
                   className={`py-2 md:py-3 text-base md:text-lg lg:text-xl text-current hover:text-link-hover transition duration-200 ease-linear font-ui lowercase leading-none flex gap-2 items-center`}
                 >
                   <Icon icon={collection.icon} size={24} variant="header" />
                   {collection.title}
-                </a>
+                </Link>
               </li>
             )
           })}

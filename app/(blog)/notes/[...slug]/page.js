@@ -105,7 +105,14 @@ export default async function NotePage(props) {
         },
         headline: note.title,
         datePublished: note.date,
+        dateModified: note.date,
         description: note.summary,
+        image: {
+          '@type': 'ImageObject',
+          url: `${siteMetadata.siteUrl}${siteMetadata.socialBanner}`,
+          width: 1200,
+          height: 630,
+        },
         mainEntityOfPage: {
           '@type': 'WebPage',
           '@id': `${siteMetadata.siteUrl}${note.slug}`,
@@ -150,7 +157,9 @@ export default async function NotePage(props) {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLD) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLD).replace(/</g, '\\u003c'),
+        }}
       />
       <article className="col-content flex flex-col gap-6 max-w-prose mx-auto">
         <header className="flex flex-col gap-4">

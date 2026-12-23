@@ -11,33 +11,40 @@ import { cn } from '@/lib/utils'
 import Icon from '@/components/icon'
 import HeadingList from './heading-list'
 
-function useStickyScroll(wrapperRef) {
+function useStickyScroll(wrapperRef, enabled) {
   const initialTopRef = useRef(null)
 
-  const subscribe = useCallback((callback) => {
-    const reset = () => {
-      initialTopRef.current = null
-      callback()
-    }
-    window.addEventListener('scroll', callback, { passive: true })
-    window.addEventListener('resize', reset, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', callback)
-      window.removeEventListener('resize', reset)
-    }
-  }, [])
+  const subscribe = useCallback(
+    (callback) => {
+      if (!enabled) return () => {}
+      const reset = () => {
+        initialTopRef.current = null
+        callback()
+      }
+      window.addEventListener('scroll', callback, { passive: true })
+      window.addEventListener('resize', reset, { passive: true })
+      return () => {
+        window.removeEventListener('scroll', callback)
+        window.removeEventListener('resize', reset)
+      }
+    },
+    [enabled]
+  )
 
   const getSnapshot = useCallback(() => {
+    if (!enabled) return false
     const wrapper = wrapperRef.current
     if (!wrapper) return false
 
+    const rect = wrapper.getBoundingClientRect()
+    if (rect.width === 0 && rect.height === 0) return false
+
     if (initialTopRef.current === null) {
-      initialTopRef.current =
-        wrapper.getBoundingClientRect().top + window.scrollY
+      initialTopRef.current = rect.top + window.scrollY
     }
 
     return window.scrollY >= initialTopRef.current
-  }, [wrapperRef])
+  }, [wrapperRef, enabled])
 
   return useSyncExternalStore(subscribe, getSnapshot, () => false)
 }
@@ -82,31 +89,48 @@ export default function Collapsible({
   nestedHeadings,
   headings,
   open = false,
+  idPrefix = 'toc',
 }) {
   const [isOpen, setIsOpen] = useState(open)
   const contentRef = useRef(null)
   const wrapperRef = useRef(null)
-  const isSticky = useStickyScroll(wrapperRef)
+  const isMobileInstance = !open
+  const isSticky = useStickyScroll(wrapperRef, isMobileInstance)
+  const contentId = `${idPrefix}-content`
+  const labelId = `${idPrefix}-label`
 
   const toggleOpen = useCallback(() => {
-    setIsOpen((prev) => {
-      const next = !prev
-      document.documentElement.setAttribute('data-toc-open', String(next))
-      document
-        .getElementById('tabbar')
-        ?.classList.toggle('max-lg:translate-y-[calc(100%+0.5rem)]')
-      return next
-    })
+    setIsOpen((prev) => !prev)
   }, [])
 
   useEffect(() => {
+    if (!isMobileInstance) return
+    document.documentElement.setAttribute('data-toc-open', String(isOpen))
+    document
+      .getElementById('tabbar')
+      ?.classList.toggle('max-lg:translate-y-[calc(100%+0.5rem)]', isOpen)
+  }, [isOpen, isMobileInstance])
+
+  useEffect(() => {
+    if (!isMobileInstance || !isOpen) return
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isMobileInstance, isOpen])
+
+  useEffect(() => {
+    if (!isMobileInstance) return
     return () => {
       document.documentElement.removeAttribute('data-toc-open')
       document
         .getElementById('tabbar')
         ?.classList.remove('max-lg:translate-y-[calc(100%+0.5rem)]')
     }
-  }, [])
+  }, [isMobileInstance])
 
   return (
     <div
@@ -118,16 +142,23 @@ export default function Collapsible({
         className={collapsibleClasses}
         data-state={isOpen ? 'open' : 'closed'}
         data-sticky={isSticky}
+        role={isMobileInstance && isSticky && isOpen ? 'dialog' : undefined}
+        aria-modal={isMobileInstance && isSticky && isOpen ? 'true' : undefined}
+        aria-labelledby={
+          isMobileInstance && isSticky && isOpen ? labelId : undefined
+        }
         style={{
           '--blur-mask':
             'linear-gradient(to top, #000 18%, rgb(0 0 0 /.99) 30%, rgb(0 0 0 /.96) 40%, rgb(0 0 0 /.92) 48%, rgb(0 0 0 /.86) 56%, rgb(0 0 0 /.79) 62%, rgb(0 0 0 /.71) 67%, rgb(0 0 0 /.63) 72%,rgb(0 0 0 /.54) 75.05%, rgb(0 0 0 /.45) 78%, rgb(0 0 0 /.36) 81%, rgb(0 0 0 /.27) 84%, rgb(0 0 0 /.19) 87%, rgb(0 0 0 /.12) 91%, rgb(0 0 0 /.05) 95%, transparent 100%)',
         }}
       >
         <button
+          type="button"
+          id={labelId}
           onClick={toggleOpen}
           className={toggleButtonClasses}
           aria-expanded={isOpen}
-          aria-controls="toc-content"
+          aria-controls={contentId}
         >
           <span className="-ml-2 lg:-ml-6 flex items-center justify-center w-6 h-6 relative top-[-2px]">
             <Icon
@@ -141,7 +172,7 @@ export default function Collapsible({
           Contents
         </button>
         <div
-          id="toc-content"
+          id={contentId}
           ref={contentRef}
           className={contentClasses}
           data-state={isOpen ? 'open' : 'closed'}
@@ -151,6 +182,8 @@ export default function Collapsible({
             nestedHeadings={nestedHeadings}
             headings={headings}
             toggleOpen={toggleOpen}
+            labelId={labelId}
+            isMobileInstance={isMobileInstance}
           />
         </div>
       </div>

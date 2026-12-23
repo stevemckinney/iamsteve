@@ -19,10 +19,10 @@ export async function GET(request, { params }) {
 
   const frontmatter = [
     '---',
-    `title: "${note.title.replace(/"/g, '\\"')}"`,
+    `title: ${JSON.stringify(note.title)}`,
     `author: Steve McKinney`,
     `date: ${note.date}`,
-    note.summary ? `summary: "${note.summary.replace(/"/g, '\\"')}"` : null,
+    note.summary ? `summary: ${JSON.stringify(note.summary)}` : null,
     `url: https://iamsteve.me${note.slug}`,
     '---',
   ]

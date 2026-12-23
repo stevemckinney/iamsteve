@@ -3,7 +3,11 @@ import { cleanMarkdownForLLMs } from '@/lib/utils/clean-markdown-for-llms'
 
 export async function GET(request, { params }) {
   const { slug } = await params
-  const post = allPosts.find((p) => p.slug === `/blog/${slug}`)
+  const post = allPosts.find(
+    (p) =>
+      p.slug === `/blog/${slug}` &&
+      (p.status === 'open' || p.status === 'unlisted')
+  )
 
   if (!post) {
     return new Response(
@@ -16,17 +20,16 @@ export async function GET(request, { params }) {
   }
 
   const cleanedMarkdown = cleanMarkdownForLLMs(post.content)
+  const description = post.metadesc || post.summary
 
   const frontmatter = [
     '---',
-    `title: "${post.title.replace(/"/g, '\\"')}"`,
+    `title: ${JSON.stringify(post.title)}`,
     `author: Steve McKinney`,
     `date: ${post.date}`,
     post.lastmod ? `lastmod: ${post.lastmod}` : null,
-    post.description
-      ? `description: "${post.description.replace(/"/g, '\\"')}"`
-      : null,
-    `categories: [${post.categories.map((c) => `"${c}"`).join(', ')}]`,
+    description ? `description: ${JSON.stringify(description)}` : null,
+    `categories: [${post.categories.map((c) => JSON.stringify(c)).join(', ')}]`,
     `url: https://iamsteve.me${post.slug}`,
     '---',
   ]

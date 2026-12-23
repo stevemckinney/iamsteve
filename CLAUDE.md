@@ -137,7 +137,9 @@ MUST use the correct quote. For contractions you should use a curly quote (this 
 
 ## 10. Icons
 
-SVG icons are served as a sprite system. Source SVGs live in `public/icon/16/` and `public/icon/24/`. Run `node scripts/generate-icon-sprite.js` after adding or changing any SVG — this regenerates `components/icon/sprite-16.js` and `components/icon/sprite-24.js`.
+SVG icons are served as one sprite. Source SVGs live in `public/icon/16/`, `public/icon/24/` and `public/icon/social/`. Run `pnpm icons` after adding or changing any SVG — this regenerates `public/icons.svg`.
+
+An icon has the same drawing in `16` and `24`, where it’s at `scale(1.5)`. The sprite holds one of them for every size, and Write’s icon picker reads both.
 
 Use the `Icon` component:
 
@@ -149,12 +151,12 @@ import Icon from '@/components/icon'
 ```
 
 - `icon` — filename without extension, lowercased (e.g. `expand`, `external`, `arrow-right`)
-- `size` — `16` or `24` (must match the folder the SVG lives in); defaults to `24`
+- `size` — `16` or `24`; defaults to `24`
 - `variant` — `default` | `header` | `on-light` | `none`; controls colour via CSS classes
 
 Some icon names are aliased: `everything`, `archive`, `all`, `folder` → `folder`; `design`, `pen` → `pen`.
 
-The sprite is mounted once via `components/icon/sprite.js` and icons are referenced with `<use xlinkHref="#name-size" />`.
+`Icon` imports the sprite, so its address changes whenever a drawing does. The page’s classes don’t reach into that file, so `pnpm icons` turns the ones below into attributes and leaves out any other.
 
 ### Icon stroke and fill
 

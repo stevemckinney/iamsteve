@@ -3,12 +3,9 @@
     "baseUrl": ".",
     "paths": {
       "@/components/*": ["components/*"],
-      "@/data/*": ["data/*"],
-      "@/layouts/*": ["layouts/*"],
       "@/content/*": ["content/*"],
       "@/lib/*": ["lib/*"],
       "@/css/*": ["css/*"],
-      "@/images/*": ["/public/images/*"],
       "content-collections": ["./.content-collections/generated"]
     }
   },

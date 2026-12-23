@@ -10,7 +10,7 @@ import {
 import { cn } from '@/lib/utils'
 import Icon from '@/components/icon'
 import Sheet, { itemStyle } from '@/components/sheet'
-import { fieldStyle } from '@/components/search-field'
+import { fieldStyle } from '@/components/search-field-style'
 
 // The category or collection list folded behind a button. The list is the
 // same whichever container holds it: a sheet from the bottom edge for small

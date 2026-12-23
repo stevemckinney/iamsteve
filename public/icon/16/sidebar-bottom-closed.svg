@@ -1,5 +1,5 @@
 <svg viewBox="0 0 16 16">
   <g class="sidebar-bottom-closed">
-    <path fill-rule="evenodd" d="M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1m.5 9v1.5h9V11z" class="fill-current"/>
+    <path fill-rule="evenodd" d="M4 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2m0 9a.5.5 0 0 0-.5.5v.5a.5.5 0 0 0 .5.5h8a.5.5 0 0 0 .5-.5v-.5a.5.5 0 0 0-.5-.5z" class="fill-current"/>
   </g>
 </svg>

@@ -9,7 +9,7 @@ tags: ['Design', 'Typography']
 categories: ['Design', 'Typography']
 large: /images/blog/the-best-ink-trap-typefaces-for-websites-featured-image-large.svg
 medium: /images/blog/the-best-ink-trap-typefaces-for-websites-featured-image-medium.svg
-ogImage: '/assets/og/cover.jpg'
+ogImage: '/opengraph-image.png'
 status: 'open'
 codepen: false
 id: 172

@@ -9,7 +9,7 @@ import Link from './link'
 import Icon from '@/components/icon'
 import { Navigation } from '@/components/navigation'
 import Search from '@/components/search'
-import { CopyFeedUrl } from '@/components/button/index'
+import CopyFeedUrl from '@/components/button/copy-feed-url'
 import {
   MenuTrigger,
   Button,
@@ -74,6 +74,7 @@ function AccessibilityLinks({ isArticlePage }) {
 function Desktop({ pathname, categories }) {
   return (
     <nav
+      aria-label="Main navigation"
       className={cn(
         'flex justify-between',
         'max-md:hidden',
@@ -142,9 +143,9 @@ function Desktop({ pathname, categories }) {
                         d="M21.35 9h-1.6l-8.125-6.5a1 1 0 0 0-1.25 0L2.25 9H.65l9.1-7.28a2 2 0 0 1 2.5 0L21.35 9Z"
                       />
                     </svg>
-                    <Menu className="w-[412px] rounded-2xl shadow-picked bg-neutral-01-100/80 backdrop-blur-sm dark:bg-fern-1200 outline-none focus-visible:outline-2 focus-visible:outline-fern-900 dark:focus-visible:outline-fern-400 focus-visible:outline-offset-2">
+                    <Menu className="w-[412px] rounded shadow-picked bg-neutral-01-100/80 backdrop-blur-sm dark:bg-fern-1200 outline-none focus-visible:outline-2 focus-visible:outline-fern-900 dark:focus-visible:outline-fern-400 focus-visible:outline-offset-2">
                       {/* Two columns, for the categories under each section */}
-                      <MenuSection className="rounded-t-2xl grid grid-cols-2 p-4 pb-6 bg-surface shadow-reduced dark:shadow-[0_1px_var(--color-fern-1000)]">
+                      <MenuSection className="rounded-t grid grid-cols-2 p-4 pb-6 bg-surface shadow-reduced dark:shadow-[0_1px_var(--color-fern-1000)]">
                         {library.map((item, index) => (
                           <React.Fragment key={index}>
                             <MenuItem
@@ -253,6 +254,7 @@ function Tabbar({ pathname }) {
 
   return (
     <nav
+      aria-label="Mobile navigation"
       className={cn(
         // Layout
         'flex justify-between md:hidden',
@@ -315,7 +317,11 @@ function Tabbar({ pathname }) {
 
 export default function Header({ categories }) {
   const pathname = usePathname()
-  const isArticlePage = pathname.startsWith('/blog/') && pathname !== '/blog'
+  const isArticlePage =
+    pathname.startsWith('/blog/') &&
+    pathname !== '/blog' &&
+    !pathname.startsWith('/blog/page/') &&
+    pathname !== '/blog/drafts'
 
   return (
     <>

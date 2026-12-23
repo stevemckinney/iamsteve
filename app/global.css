@@ -194,6 +194,15 @@
   .search-dialog .search-body [role='listbox'] > * {
     animation: none;
   }
+
+  .aura::before,
+  .aura::after {
+    transition: none;
+  }
+
+  .toc * {
+    animation: none;
+  }
 }
 
 @media (max-width: 1023px) {

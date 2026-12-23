@@ -63,7 +63,6 @@ export async function generateMetadata(props) {
   const pageNumber = parseInt(params.page) || 1
 
   return {
-    template: '%s • iamsteve',
     title:
       pageNumber > 1
         ? `${category.title} • Page ${pageNumber}`
@@ -82,25 +81,21 @@ export default async function BlogCategory(props) {
     (category) => category.slugAsParams === params.slug
   )
 
+  if (!data) {
+    notFound()
+  }
+
   const parent = data.parent ? data.parent : false
   const group = parent || data.title.toLowerCase()
   const items = getCategories().filter((category) => category.parent === group)
 
   const posts = allPosts
     .filter((post) => post.status === 'open')
-    .filter((post) =>
-      post.categories.includes(
-        params.slug.charAt(0).toUpperCase() + params.slug.slice(1)
-      )
-    )
+    .filter((post) => post.categories.includes(data.title))
     .sort((a, b) => new Date(b.date) - new Date(a.date))
 
-  const pageNumber = parseInt(params.page)
+  const pageNumber = parseInt(params.page, 10)
   const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE)
-
-  if (!data) {
-    notFound()
-  }
 
   if (isNaN(pageNumber) || pageNumber < 1 || pageNumber > totalPages) {
     notFound()

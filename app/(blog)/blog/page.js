@@ -40,11 +40,10 @@ const getData = cache(async () => {
   }
 })
 
-export default async function BlogIndex(props) {
-  const params = await props.params
+export default async function BlogIndex() {
   const allData = await getData()
   const posts = allData.postsByDate
-  const pageNumber = params.page ? parseInt(params.page) : 1
+  const pageNumber = 1
   const paginatedPosts = posts.slice(
     POSTS_PER_PAGE * (pageNumber - 1),
     POSTS_PER_PAGE * pageNumber
@@ -112,14 +111,4 @@ export default async function BlogIndex(props) {
       </div>
     </>
   )
-}
-
-// Add a generateStaticParams function for static generation of paginated pages
-export async function generateStaticParams() {
-  const allData = await getData()
-  const totalPages = Math.ceil(allData.postsByDate.length / POSTS_PER_PAGE)
-
-  return Array.from({ length: totalPages }, (_, i) => ({
-    page: (i + 1).toString(),
-  }))
 }

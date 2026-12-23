@@ -31,7 +31,6 @@ import {
   pageSchema,
 } from './lib/content-schemas.mjs'
 import GithubSlugger from 'github-slugger'
-import siteMetadata from './content/metadata'
 
 const mdxOptions = {
   remarkPlugins: [
@@ -136,39 +135,6 @@ const posts = defineCollection({
       rssBody: computeRssBody(doc.content, doc._meta.filePath),
       slug: `/blog/${slugAsParams}`,
       slugAsParams,
-      structuredData: {
-        '@context': 'https://schema.org',
-        '@type': 'Article',
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': `${siteMetadata.siteUrl}/blog/${slugAsParams}`,
-        },
-        headline: doc.title,
-        datePublished: doc.date,
-        dateModified: doc.lastmod || doc.date,
-        description: doc.summary,
-        image: doc.ogImage ? doc.ogImage : siteMetadata.socialBanner,
-        url: `${siteMetadata.siteUrl}/blog/${slugAsParams}`,
-        author: [
-          {
-            '@context': 'https://schema.org',
-            '@type': 'Person',
-            name: 'Steve McKinney',
-            url: `${siteMetadata.siteUrl}`,
-          },
-        ],
-        publisher: [
-          {
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: 'Steve',
-            logo: {
-              '@type': 'ImageObject',
-              url: `${siteMetadata.siteUrl}/images/logo.svg`,
-            },
-          },
-        ],
-      },
     }
   },
 })

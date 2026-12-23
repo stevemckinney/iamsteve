@@ -1,4 +1,3 @@
-'use client'
 import { MDXContent } from '@content-collections/mdx/react'
 import { components } from '@/components/mdx'
 import { figureComponents } from '@/components/figure'
