@@ -1,10 +1,5 @@
 import type { EditorView, ViewUpdate } from '@codemirror/view'
-import {
-  ChevronLeft,
-  Ellipsis,
-  Globe,
-  Paperplane,
-} from '@parchment/loupe/icons'
+import { ChevronLeft, Ellipsis } from '@parchment/loupe/icons'
 import {
   Alert,
   Button,
@@ -37,12 +32,14 @@ import {
 import { Editor, replaceText } from '../editor/editor'
 import { activeFormats, type Formats } from '../editor/format'
 import { accepted, addImages } from '../editor/images'
+import { History, stepsOf, type Steps } from '../history'
 import { InsertSheet } from '../insert-sheet'
 import {
   afterKeyboard,
   hideKeyboard,
   isTouch,
   keyboardMotion,
+  useKeyboardUp,
   useViewportFrame,
 } from '../keyboard'
 import { KeyboardBar } from '../keyboard-bar'
@@ -164,7 +161,7 @@ const blank: Formats = {
   code: false,
   link: false,
   heading: 0,
-  list: false,
+  list: null,
   quote: false,
   language: null,
 }
@@ -254,6 +251,9 @@ function Writer({
     start.conflict
   )
   const [formats, setFormats] = useState<Formats>(blank)
+  const [steps, setSteps] = useState<Steps>({ undo: false, redo: false })
+  // The title’s a field of its own, with its own undo
+  const [inTitle, setInTitle] = useState(false)
   const [component, setComponent] = useState<Found | null>(null)
   const [inserting, setInserting] = useState<{
     spec: ComponentSpec
@@ -533,6 +533,12 @@ function Writer({
         ? current
         : next
     )
+    const history = stepsOf(update.state)
+    setSteps((current) =>
+      current.undo === history.undo && current.redo === history.redo
+        ? current
+        : history
+    )
     const found = findComponent(
       update.state.doc.toString(),
       update.state.selection.main.head
@@ -690,26 +696,29 @@ function Writer({
     setStatus('saved')
   }
 
-  // Publishing needs an address, which comes from the title
+  // Publishing needs an address, which comes from the title. The menu gives
+  // the focus back to its button as it closes, which passes it on to the title
+  const untitled = useRef(false)
   function publish() {
-    if (!slug) {
-      const field = titleField.current
-      field?.focus()
-      if (field && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        field.animate(
-          [
-            { translate: '0' },
-            { translate: '-4px' },
-            { translate: '3px' },
-            { translate: '-2px' },
-            { translate: '0' },
-          ],
-          250
-        )
-      }
-      return
-    }
-    openPublish()
+    if (slug) return openPublish()
+    untitled.current = true
+  }
+  function askTitle() {
+    const field = titleField.current
+    if (!untitled.current || !field) return
+    untitled.current = false
+    field.focus()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    field.animate(
+      [
+        { translate: '0' },
+        { translate: '-4px' },
+        { translate: '3px' },
+        { translate: '-2px' },
+        { translate: '0' },
+      ],
+      250
+    )
   }
 
   // Where the note’s scrolled to, for coming back from publishing
@@ -732,14 +741,20 @@ function Writer({
     afterKeyboard(() => setInserting({ spec, editing }))
   }
 
+  // On a phone, undo and redo take the title’s place in the header while the
+  // keyboard’s up, as there isn’t the room for both
+  const isWriting = useKeyboardUp()
   const online = useOnline()
   const label = statusLabels[status]
-  // Not for a new note till it’s first saved, nor a live one, whose changes
-  // stay on this device till they’re published
-  const progress =
-    online && !isLive && (base || status !== 'saved')
-      ? savingLabels[status]
-      : undefined
+  // Not for a new note till it’s first saved. A live one says whether it has
+  // changes, which stay on this device till they’re published
+  const progress = isLive
+    ? status === 'changed'
+      ? 'Unpublished changes'
+      : 'Published'
+    : online && (base || status !== 'saved')
+    ? savingLabels[status]
+    : undefined
 
   // Once it’s under way, the screen keeps to what it set out to publish, as
   // the note becomes the live one when it merges
@@ -799,18 +814,26 @@ function Writer({
             }`}
           >
             <div className="mx-auto grid max-w-3xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2 md:px-6">
-              <Link
-                href="/"
-                routerOptions={{ back: true }}
-                aria-label="Notes"
-                className={`[--link-underline:transparent] grid size-11 place-items-center rounded-full text-control ${glass}`}
-              >
-                <ChevronLeft />
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/"
+                  routerOptions={{ back: true }}
+                  aria-label="Notes"
+                  className={`[--link-underline:transparent] grid size-11 place-items-center rounded-full text-control ${glass}`}
+                >
+                  <ChevronLeft />
+                </Link>
+                {(!isTouch || isWriting) && (
+                  <History
+                    view={view.current}
+                    steps={inTitle ? { undo: false, redo: false } : steps}
+                  />
+                )}
+              </div>
               <p
                 aria-hidden
                 className={`min-w-0 truncate text-control font-semibold text-ink transition-opacity duration-200 ease-out motion-reduce:transition-none ${
-                  titled ? '' : 'opacity-0'
+                  titled && !isWriting ? '' : 'opacity-0'
                 }`}
               >
                 {title}
@@ -828,45 +851,24 @@ function Writer({
                   )
                 )}
                 <div className={`rounded-full p-0.5 ${glass}`}>
-                  {!isLive ? (
-                    <Button
-                      variant="ghost"
-                      aria-label="Publish"
-                      onPress={publish}
-                      className="size-10 rounded-full"
-                    >
-                      <Paperplane />
-                    </Button>
-                  ) : status === 'changed' ? (
-                    <Button
-                      variant="ghost"
-                      aria-label="Publish changes"
-                      onPress={openPublish}
-                      className="size-10 rounded-full"
-                    >
-                      <Paperplane />
-                    </Button>
-                  ) : (
-                    <Link
-                      href={`https://iamsteve.me/notes/${liveSlug}`}
-                      target="_blank"
-                      aria-label="Live on iamsteve.me"
-                      className="[--link-underline:transparent] grid size-10 place-items-center rounded-full text-code-add-edge"
-                    >
-                      <Globe />
-                    </Link>
-                  )}
-                </div>
-                <div className={`rounded-full p-0.5 ${glass}`}>
                   <MenuTrigger>
                     <Button
                       variant="ghost"
                       aria-label="More"
+                      onFocus={askTitle}
                       className="size-10 rounded-full"
                     >
                       <Ellipsis />
                     </Button>
                     <Menu placement="bottom end">
+                      {(!isLive || status === 'changed') && (
+                        <>
+                          <MenuItem onAction={isLive ? openPublish : publish}>
+                            {isLive ? 'Publish changes' : 'Publish'}
+                          </MenuItem>
+                          <MenuSeparator />
+                        </>
+                      )}
                       {isLive && (
                         <MenuItem
                           href={`https://iamsteve.me/notes/${liveSlug}`}
@@ -939,6 +941,8 @@ function Writer({
                 event.preventDefault()
                 view.current?.focus()
               }}
+              onFocus={() => setInTitle(true)}
+              onBlur={() => setInTitle(false)}
               autoFocus={!base && !title}
               enterKeyHint="next"
               autoCapitalize="sentences"
@@ -1023,6 +1027,14 @@ function Writer({
             />
           </main>
         </div>
+        {/* The note fades out at its foot, as it does under the header, and
+            over the space under the bar while the keyboard’s down */}
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-[linear-gradient(to_bottom,transparent,var(--color-ground)_1.5rem)] transition-[height] ${keyboardMotion} ${
+            isWriting ? 'h-6' : 'h-[calc(1.5rem+env(safe-area-inset-bottom))]'
+          }`}
+        />
 
         <KeyboardBar
           view={view.current}

@@ -1,11 +1,5 @@
 import type { EditorView } from '@codemirror/view'
-import {
-  ChevronLeft,
-  Ellipsis,
-  Globe,
-  Paperplane,
-  Plus,
-} from '@parchment/loupe/icons'
+import { ChevronLeft, Ellipsis, Plus } from '@parchment/loupe/icons'
 import { Alert, Button, GridList, Status } from '@parchment/loupe/ui'
 import { useRef, useState, type ReactNode } from 'react'
 import { Address } from '../src/address'
@@ -105,7 +99,7 @@ const plain: Formats = {
   code: false,
   link: false,
   heading: 0,
-  list: false,
+  list: null,
   quote: false,
   language: null,
 }
@@ -212,7 +206,7 @@ export function Buttons() {
         <Button variant="primary" shape="full" aria-label="New note">
           <Plus />
         </Button>
-        {[ChevronLeft, Paperplane, Globe, Ellipsis].map((Icon, i) => (
+        {[ChevronLeft, Ellipsis].map((Icon, i) => (
           <div key={i} className={`rounded-full p-0.5 ${glass}`}>
             <Button variant="ghost" aria-label="On glass" className={round}>
               <Icon />

@@ -9,6 +9,10 @@ export const isPhone = params.get('view') === 'phone'
 
 document.documentElement.style.colorScheme = params.get('theme') ?? ''
 
+// Loupe’s larger text on a touch screen, which its CSS asks the real one for
+if (isPhone)
+  document.documentElement.style.setProperty('--text-control', '1rem')
+
 const match = window.matchMedia.bind(window)
 window.matchMedia = (query) =>
   query === '(hover: none) and (pointer: coarse)'

@@ -76,7 +76,7 @@ export function Workbench() {
           <Frame
             key={step.id}
             step={step}
-            view={step.keyboard ? 'phone' : view}
+            view={step.view ?? view}
             theme={theme}
             isAlone={!group}
           />

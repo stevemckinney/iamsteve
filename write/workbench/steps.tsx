@@ -41,8 +41,12 @@ export interface Step {
   // Copies kept on this device
   copies?: Local[]
   offline?: boolean
+  // Where it’s only on one of them
+  view?: 'phone' | 'computer'
   // A phone with its keyboard up
   keyboard?: boolean
+  // The words the cursor’s after
+  cursor?: string
   // Buttons pressed once it’s up, by name, for what only opens that way
   press?: string[]
   // A component takes the room it needs, where a screen takes the device’s
@@ -198,7 +202,17 @@ export const groups: { name: string; steps: Step[] }[] = [
       {
         id: 'note-keyboard',
         name: 'Keyboard up',
+        view: 'phone',
         keyboard: true,
+        render: draftScreen,
+      },
+      {
+        id: 'note-undo',
+        name: 'Something to undo',
+        view: 'phone',
+        keyboard: true,
+        cursor: 'Lists line up',
+        press: ['List', 'Numbered list'],
         render: draftScreen,
       },
       { id: 'note-live', name: 'Published', render: liveScreen },
@@ -209,8 +223,14 @@ export const groups: { name: string; steps: Step[] }[] = [
         render: liveScreen,
       },
       {
+        id: 'note-menu',
+        name: 'Draft’s menu',
+        press: ['More'],
+        render: draftScreen,
+      },
+      {
         id: 'note-more',
-        name: 'More menu',
+        name: 'Published note’s menu',
         copies: [copy(live)],
         press: ['More'],
         render: liveScreen,
@@ -271,16 +291,41 @@ export const groups: { name: string; steps: Step[] }[] = [
   {
     name: 'Insert',
     steps: [
+      ...['Text', 'Formatting', 'List', 'Components'].map((tab) => ({
+        id: `tab-${tab.toLowerCase()}`,
+        name: `${tab} tab`,
+        view: 'phone' as const,
+        press: [tab],
+        render: draftScreen,
+      })),
+      {
+        id: 'tab-keyboard',
+        name: 'Formatting tab, keyboard up',
+        view: 'phone',
+        keyboard: true,
+        press: ['Formatting'],
+        render: draftScreen,
+      },
+      {
+        id: 'list-keyboard',
+        name: 'In a list, keyboard up',
+        view: 'phone',
+        keyboard: true,
+        cursor: 'Lists line up',
+        render: draftScreen,
+      },
       {
         id: 'commands',
         name: 'Command menu',
+        view: 'computer',
         press: ['All commands'],
         render: draftScreen,
       },
       {
-        id: 'insert',
-        name: 'Insert menu',
-        press: ['Insert a component'],
+        id: 'components',
+        name: 'Components menu',
+        view: 'computer',
+        press: ['Components'],
         render: draftScreen,
       },
       ...specs.map((spec) => ({

@@ -1,4 +1,5 @@
 import { device, isPhone, keyboardHeight, raiseKeyboard, stepId } from './setup'
+import { EditorView } from '@codemirror/view'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-aria-components'
@@ -46,5 +47,19 @@ async function press(names: string[]) {
   }
 }
 
+async function placeCursor(words: string) {
+  let view: EditorView | null = null
+  for (let tries = 0; !view && tries < 60; tries++) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    const editor = document.querySelector<HTMLElement>('.cm-editor')
+    view = editor && EditorView.findFromDOM(editor)
+  }
+  if (!view) return
+  const anchor = view.state.doc.toString().indexOf(words) + words.length
+  view.dispatch({ selection: { anchor } })
+  view.focus()
+}
+
 if (typing) raiseKeyboard()
+if (step.cursor) void placeCursor(step.cursor)
 if (step.press) void press(step.press)
