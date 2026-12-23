@@ -1,5 +1,5 @@
 <svg viewBox="0 0 24 24">
   <g class="bookmark" transform="scale(1.5)">
-    <path fill-rule="evenodd" d="M5 1h6a1 1 0 0 1 1 1v12.07c0 .4-.45.64-.78.42L8 12.25l-3.22 2.24a.504.504 0 0 1-.78-.42V2a1 1 0 0 1 1-1" class="fill-current"/>
+    <path fill-rule="evenodd" d="M12 2v12.058a.5.5 0 0 1-.784.411L8 12.25l-3.216 2.22A.5.5 0 0 1 4 14.057V2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1" class="fill-current"/>
   </g>
 </svg>
