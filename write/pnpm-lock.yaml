@@ -37,7 +37,7 @@ importers:
         version: 3.1.1
       '@parchment/loupe':
         specifier: github:parchmentdesignstudio/loupe#release
-        version: git+https://git@github.com:parchmentdesignstudio/loupe.git#93f3e6e69919a6d4d641f4dd31404b48ff57d15f(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: git+https://git@github.com:parchmentdesignstudio/loupe.git#7816d199a7442c7d94c2f193d07050f65a364498(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       diff:
         specifier: ^9.0.0
         version: 9.0.0
@@ -606,9 +606,9 @@ packages:
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
 
-  '@parchment/loupe@git+https://git@github.com:parchmentdesignstudio/loupe.git#93f3e6e69919a6d4d641f4dd31404b48ff57d15f':
-    resolution: {commit: 93f3e6e69919a6d4d641f4dd31404b48ff57d15f, repo: git@github.com:parchmentdesignstudio/loupe.git, type: git}
-    version: 0.20.34
+  '@parchment/loupe@git+https://git@github.com:parchmentdesignstudio/loupe.git#7816d199a7442c7d94c2f193d07050f65a364498':
+    resolution: {commit: 7816d199a7442c7d94c2f193d07050f65a364498, repo: git@github.com:parchmentdesignstudio/loupe.git, type: git}
+    version: 0.20.43
     peerDependencies:
       '@shikijs/transformers': '>=4'
       astro: '>=4'
@@ -2510,7 +2510,7 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@parchment/loupe@git+https://git@github.com:parchmentdesignstudio/loupe.git#93f3e6e69919a6d4d641f4dd31404b48ff57d15f(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@parchment/loupe@git+https://git@github.com:parchmentdesignstudio/loupe.git#7816d199a7442c7d94c2f193d07050f65a364498(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.0(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@internationalized/date': 3.12.4
       react-aria: 3.53.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
