@@ -2,6 +2,7 @@ import { startCompletion } from '@codemirror/autocomplete'
 import { syntaxTree } from '@codemirror/language'
 import { EditorSelection, type EditorState } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
+import { indentLines, selectedLines, type ListKind } from './lists'
 
 type Command = (view: EditorView) => boolean
 
@@ -82,8 +83,7 @@ export const setHeading =
     return true
   }
 
-// Starts or ends each selected line with a prefix, such as a list’s - or a
-// quote’s >
+// Starts or ends each selected line with a prefix, such as a quote’s >
 function togglePrefix(prefix: string, pattern: RegExp): Command {
   return (view) => {
     const { state } = view
@@ -117,7 +117,6 @@ function togglePrefix(prefix: string, pattern: RegExp): Command {
   }
 }
 
-export const toggleList = togglePrefix('- ', /^\s*(?:[-*+]|\d+[.)])\s+/)
 export const toggleQuote = togglePrefix('> ', /^>\s?/)
 
 // A citation for the quote the cursor’s in: a last line starting with an em
@@ -171,58 +170,16 @@ export const toggleCode: Command = (view) => {
   return true
 }
 
-// The lines a selection touches, or the cursor’s line
-function selectedLines(state: EditorState) {
-  const { from, to } = state.selection.main
-  const lines = []
-  for (
-    let number = state.doc.lineAt(from).number;
-    number <= state.doc.lineAt(to).number;
-    number++
-  ) {
-    lines.push(state.doc.line(number))
-  }
-  return lines
-}
-
-const unit = '  '
-
 // Tab, as iA Writer has it: two spaces at the cursor, or the lines selected
-// moved in by two, leaving the empty ones be
+// moved in
 export const indent: Command = (view) => {
-  const { state } = view
-  const range = state.selection.main
-  const changes = range.empty
-    ? [{ from: range.head, insert: unit }]
-    : selectedLines(state)
-        .filter((line) => line.text.trim())
-        .map((line) => ({ from: line.from, insert: unit }))
-  const set = state.changes(changes)
+  const { empty, head } = view.state.selection.main
+  if (!empty) return indentLines(view)
   view.dispatch({
-    changes: set,
-    selection: range.empty
-      ? { anchor: range.head + unit.length }
-      : state.selection.map(set, 1),
+    changes: { from: head, insert: '  ' },
+    selection: { anchor: head + 2 },
     scrollIntoView: true,
     userEvent: 'input.indent',
-  })
-  return true
-}
-
-// Shift-Tab: each line out by up to two spaces, or a tab
-export const outdent: Command = (view) => {
-  const { state } = view
-  const changes = selectedLines(state).flatMap((line) => {
-    const size = line.text.match(/^(?: {1,2}|\t)/)?.[0].length ?? 0
-    return size ? [{ from: line.from, to: line.from + size }] : []
-  })
-  if (!changes.length) return true
-  const set = state.changes(changes)
-  view.dispatch({
-    changes: set,
-    selection: state.selection.map(set),
-    scrollIntoView: true,
-    userEvent: 'delete.dedent',
   })
   return true
 }
@@ -333,22 +290,29 @@ export interface Formats {
   code: boolean
   link: boolean
   heading: number
-  list: boolean
+  list: ListKind | null
   quote: boolean
   // The language of the fenced block the cursor’s in, '' for none named
   language: string | null
+}
+
+const kinds: Record<string, ListKind> = {
+  BulletList: 'bullet',
+  OrderedList: 'number',
 }
 
 // What the cursor sits in, so the bar can show it
 export function activeFormats(state: EditorState): Formats {
   const head = state.selection.main.head
   const names = new Set<string>()
+  let list: ListKind | null = null
   for (
     let node: any = syntaxTree(state).resolveInner(head, -1);
     node;
     node = node.parent
   ) {
     names.add(node.name)
+    if (!list) list = kinds[node.name] ?? null
   }
   const line = state.doc.lineAt(head).text
   return {
@@ -357,7 +321,7 @@ export function activeFormats(state: EditorState): Formats {
     code: names.has('InlineCode') || names.has('FencedCode'),
     link: names.has('Link'),
     heading: line.match(/^(#{2,6})\s/)?.[1].length ?? 0,
-    list: names.has('BulletList') || names.has('OrderedList'),
+    list,
     quote: names.has('Blockquote'),
     language: codeLanguage(state),
   }

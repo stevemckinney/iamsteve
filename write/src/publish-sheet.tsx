@@ -9,7 +9,7 @@ import {
 } from '@parchment/loupe/ui'
 import type { Note } from '../shared/types'
 import type { Published } from './api'
-import { usePublish } from './publish-flow'
+import { usePublish, type Phase } from './publish-flow'
 
 interface Props {
   isOpen: boolean
@@ -52,6 +52,28 @@ function Flow({
       onConflict(current)
     },
   })
+  return (
+    <UnpublishSteps
+      title={title}
+      phase={phase}
+      onStart={() => start(run)}
+      onClose={onClose}
+    />
+  )
+}
+
+// What the sheet says at each step of unpublishing
+export function UnpublishSteps({
+  title,
+  phase,
+  onStart,
+  onClose,
+}: {
+  title: string
+  phase: Phase
+  onStart: () => void
+  onClose: () => void
+}) {
   const offline = phase.name === 'offline' || !navigator.onLine
 
   if (offline) {
@@ -82,7 +104,7 @@ function Flow({
           <Button variant="secondary" onPress={onClose}>
             Cancel
           </Button>
-          <Button variant="primary" onPress={() => start(run)} autoFocus>
+          <Button variant="primary" onPress={onStart} autoFocus>
             Unpublish
           </Button>
         </DialogActions>
@@ -110,7 +132,7 @@ function Flow({
             </Button>
           ) : (
             status >= 500 && (
-              <Button variant="primary" onPress={() => start(run)}>
+              <Button variant="primary" onPress={onStart}>
                 Try again
               </Button>
             )

@@ -6,6 +6,8 @@
 /* The icon picker draws the site’s own icons, with the site’s classes */
 @source '../../public/icon/16';
 @source '../../public/icon/24';
+/* The workbench is for design work only, and adds its own */
+@source not '../workbench';
 
 @utility sl-r {
   stroke-linecap: round;

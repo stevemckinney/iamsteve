@@ -6,12 +6,13 @@ The writing app for iamsteve.me’s notes, at `write.iamsteve.me`. It runs on Cl
 
 - A draft is `notes/<name>.md` on the `drafts` branch, the same file iA Writer opens, so a note can start in either and finish in the other. The app saves it a few seconds after typing stops, and when it goes to the background.
 - What’s typed is kept on the device as well, so a lapsed sign-in or a dropped signal never loses any of it.
+- It opens on the note you were last in, or on the list if you left it there, as Notes does.
 - It works without a signal once it’s been opened with one, with the notes it last loaded. What you write offline, new notes included, goes to GitHub when the connection comes back, and a note that changed on another device meanwhile asks which version to keep. Publishing waits for a connection. The service worker takes pages from the network first, so Access can still ask you to sign in.
 - Before publishing, Claude can proofread the note in British English. Each suggestion can be fixed, ignored, or asked about in your own words, and Claude answers under it and redraws the change, which Fix then takes.
-- Publish, at the top of a draft, does what `/publish` does once you’ve confirmed: a branch off main with `content/notes/<slug>.md`, a pull request, a squash merge, and the draft off the drafts branch. Then it watches Vercel’s deploy until the note is live, and the button becomes a Live badge that opens it on the site.
+- Publish, in the ⋯ menu of a draft, does what `/publish` does once you’ve confirmed: a branch off main with `content/notes/<slug>.md`, a pull request, a squash merge, and the draft off the drafts branch. Then it watches Vercel’s deploy until the note is live, and the button becomes a Live badge that opens it on the site.
 - If the connection drops part way through publishing, the Worker carries on to the end, and publishing again finds it done rather than refusing. Its branches are under `write/`, so one left by a try that stopped is cleared on the next.
 - Unpublish, in the ⋯ menu of a live note, takes it back to the drafts branch through a pull request the same way.
-- An edit to a live note waits for Publish changes, which goes through a pull request too. A new title moves the note to its new address.
+- An edit to a live note waits for Publish changes, in the same menu, which goes through a pull request too. A new title moves the note to its new address.
 - A save that started from an older version of the file, because it changed on another device, asks which version to keep rather than overwriting it. A save that landed but whose answer was lost on a weak signal counts as this device’s own, so it neither asks nor starts the note twice.
 
 The address comes from the title, by the rule `scripts/process-notes.js` uses, as the Process notes action renames any note whose filename doesn’t match. Publishing stops at a line starting with `# ` outside fenced code, which the action strips, and at markup MDX can’t compile, such as a tag left open, which would stop the site’s build. Either way it says which line.
@@ -21,12 +22,14 @@ The address comes from the title, by the rule `scripts/process-notes.js` uses, a
 - Markdown shows as you type, with its marks quieter than the words.
 - Quotes curl as you type, except in code and in a component’s props.
 - Return carries on a list or quote, and on an empty item ends it with the blank line Markdown needs.
-- A quote whose last line starts with an em dash takes that line as its citation, which the site shows under it as a caption. Citation, in the command menu, adds one.
+- Choosing a kind of list changes the whole of the one the cursor’s in, and choosing the kind it already is takes the line out of it. Indenting puts an item under the one above, and the numbers follow.
+- A quote whose last line starts with an em dash takes that line as its citation, which the site shows under it as a caption. Citation, in Formatting or the command menu, adds one.
 - A link pasted over words links them. ⌘B, ⌘I and ⌘K on a keyboard.
-- Typing `[[` finds a post or note on the site by its title and links to it, as `[Title](/blog/…)`. ⌘K on words leaves the cursor in the address, which offers them too, and Internal link in the command menu does either. The list comes from main through the Worker, and is kept on the device for writing offline.
-- The bar sits on the keyboard on a phone and floats at the foot of the window on a computer.
-- The + in the bar inserts one of the site’s components, with a form for its props. With the cursor in one, the bar offers to edit it in the same form. The components and their props are listed in `components/mdx-props.js`, beside the site’s own MDX components, so a new one goes in both.
-- An image goes in from Image in the + menu or the command menu, or pasted or dropped on the note. It waits on the drafts branch as `images/notes/<note>-<hash>.<type>`, named for the note and what’s in it, and the note shows it at its address on the site, `/images/notes/…`. Publishing, or publishing changes, puts it on main in `public/images/notes/` in the same pull request and takes it off the drafts branch. Up to 10MB, as PNG, JPEG, GIF, WebP or AVIF, and it goes up as it is.
+- Typing `[[` finds a post or note on the site by its title and links to it, as `[Title](/blog/…)`. ⌘K on words leaves the cursor in the address, which offers them too, and Internal link in Formatting or the command menu does either. The list comes from main through the Worker, and is kept on the device for writing offline.
+- The bar sits on the keyboard on a phone and floats at the foot of the window on a computer. On a phone it has a tab each for text, formatting, lists and components. In a list with the keyboard up, it adds indent and outdent.
+- Undo and redo are at the top, beside the way back to the notes. On a phone they’re there while the keyboard’s up, in place of the title. The title has its own undo, so they’re off while it’s being written.
+- Components in the bar inserts one of the site’s components, with a form for its props. With the cursor in one, the bar offers to edit it in the same form. The components and their props are listed in `components/mdx-props.js`, beside the site’s own MDX components, so a new one goes in both.
+- An image goes in from Image in Components or the command menu, or pasted or dropped on the note. It waits on the drafts branch as `images/notes/<note>-<hash>.<type>`, named for the note and what’s in it, and the note shows it at its address on the site, `/images/notes/…`. Publishing, or publishing changes, puts it on main in `public/images/notes/` in the same pull request and takes it off the drafts branch. Up to 10MB, as PNG, JPEG, GIF, WebP or AVIF, and it goes up as it is.
 - A tweet goes in from its address. The Worker asks X for its words, author and date once, as it goes in, and the site shows it as a card with nothing loaded from X when the note’s read. The words can be changed, or written in by hand if X won’t say.
 
 ## Running it
@@ -37,6 +40,8 @@ pnpm dev
 ```
 
 The dev server talks to a stand-in for GitHub, `worker/fake.ts`, which holds the site’s live notes and two sample drafts in memory. Nothing reaches the real repository, and restarting the server starts it afresh. A merge there goes live after nine seconds, to show the deploy.
+
+`/workbench/` on the dev server has each step of the app on its own, from an empty list to a build that failed, and its components. Each is the app’s own screen in a frame, with the state it needs, so a change to one shows as it’s saved. A heading in the list shows all of its steps together. They’re listed in `workbench/steps.tsx`, so a new screen or state goes there, and the build leaves the folder out.
 
 `pnpm test` runs the tests and `pnpm typecheck` checks the types.
 

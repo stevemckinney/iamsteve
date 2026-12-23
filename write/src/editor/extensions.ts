@@ -23,12 +23,12 @@ import {
   indent,
   insertLink,
   insertParagraph,
-  outdent,
   toggleBold,
   toggleItalic,
 } from './format'
 import { imageUploads, type Images } from './images'
 import { linkCompletion } from './links'
+import { outdent } from './lists'
 import { smartQuotes } from './quotes'
 import { spacing } from './spacing'
 

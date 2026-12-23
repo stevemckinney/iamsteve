@@ -8,6 +8,7 @@ import {
 import type { EditorView } from '@codemirror/view'
 import { describe, expect, it } from 'vitest'
 import {
+  activeFormats,
   addCitation,
   codeBlock,
   codeLanguage,
@@ -16,13 +17,12 @@ import {
   insertLink,
   insertParagraph,
   linkTo,
-  outdent,
   setHeading,
   toggleBold,
   toggleItalic,
-  toggleList,
   toggleQuote,
 } from './format'
+import { indentLines, outdent, toggleList } from './lists'
 
 // Enough of a view for the commands, which only read the state and dispatch
 function editor(text: string) {
@@ -96,9 +96,9 @@ describe('format', () => {
 
   it('makes lines a list and back', () => {
     const { view, show } = editor('|One\nTwo|')
-    toggleList(view)
+    toggleList('bullet')(view)
     expect(show()).toBe('- |One\n- Two|')
-    toggleList(view)
+    toggleList('bullet')(view)
     expect(show()).toBe('|One\nTwo|')
   })
 
@@ -159,6 +159,93 @@ describe('format', () => {
   it('leaves Return in a list or inside code to the keymaps', () => {
     expect(insertParagraph(editor('- One|').view)).toBe(false)
     expect(insertParagraph(editor('```\nco|de\n```').view)).toBe(false)
+  })
+
+  it('moves the cursor’s line in, wherever in it the cursor is', () => {
+    const { view, show } = editor('- One\n- T|wo')
+    indentLines(view)
+    expect(show()).toBe('- One\n  - T|wo')
+    outdent(view)
+    expect(show()).toBe('- One\n- T|wo')
+  })
+
+  // Each is the note, the command and the note after
+  const lists: [string, string, (view: EditorView) => boolean, string][] = [
+    ['numbers lines', '|One\nTwo|', toggleList('number'), '1. |One\n2. Two|'],
+    ['numbers an empty line', '|', toggleList('number'), '1. |'],
+    [
+      'numbers the whole of a list, with what’s inside it lined up',
+      '- One\n  - In|side\n- T|wo\n  more',
+      toggleList('number'),
+      '1. One\n   1. In|side\n2. T|wo\n   more',
+    ],
+    [
+      'changes only the list the cursor’s in',
+      '- One\n  - In|side\n- Two',
+      toggleList('number'),
+      '- One\n  1. In|side\n- Two',
+    ],
+    [
+      'turns numbers to bullets',
+      '3. One\n\n   More\n4. T|wo\n\nText\n\n7. Other',
+      toggleList('bullet'),
+      '- One\n\n  More\n- T|wo\n\nText\n\n7. Other',
+    ],
+    [
+      'adds a line to the list above',
+      '1. One\nT|wo',
+      toggleList('number'),
+      '1. One\n2. T|wo',
+    ],
+    [
+      'makes an item text, clear of the one above',
+      '1. One\n2. T|wo\n3. Three',
+      toggleList('number'),
+      '1. One\n\nT|wo\n1. Three',
+    ],
+    [
+      'moves a number in under the one above, and the rest up',
+      '1. One\n2. T|wo\n3. Three',
+      indentLines,
+      '1. One\n   1. T|wo\n2. Three',
+    ],
+    [
+      'moves a number out, and the rest down',
+      '1. One\n   1. T|wo\n2. Three',
+      outdent,
+      '1. One\n2. T|wo\n3. Three',
+    ],
+    [
+      'takes the kind of the list it’s moved to',
+      '1. One\n   - T|wo\n2. Three',
+      outdent,
+      '1. One\n2. T|wo\n3. Three',
+    ],
+    ['leaves the first item be', '- O|ne\n- Two', indentLines, '- O|ne\n- Two'],
+    [
+      'lines up under a longer number',
+      '9. One\n10. T|wo\n    - In',
+      toggleList('bullet'),
+      '- One\n- T|wo\n  - In',
+    ],
+    [
+      'leaves code and other lists alone',
+      '1. One\n1. Two\n\nText\n\n```\n1. a\n\n1. b\n```\n\n- T|hree',
+      toggleList('number'),
+      '1. One\n1. Two\n\nText\n\n```\n1. a\n\n1. b\n```\n\n1. T|hree',
+    ],
+  ]
+  it.each(lists)('%s', (_, before, command, after) => {
+    const { view, show } = editor(before)
+    command(view)
+    expect(show()).toBe(after)
+  })
+
+  it('knows which kind of list the cursor’s in', () => {
+    const list = (text: string) => activeFormats(editor(text).view.state).list
+    expect(list('- One\n  1. T|wo')).toBe('number')
+    expect(list('1. One\n   - T|wo')).toBe('bullet')
+    expect(list('T|wo')).toBe(null)
   })
 
   it('tabs in with two spaces, or indents the lines selected', () => {
