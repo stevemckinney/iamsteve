@@ -9,6 +9,7 @@ import {
   Label,
   Input,
   TextArea,
+  Text,
   FieldError,
   Button,
 } from 'react-aria-components'
@@ -226,8 +227,10 @@ const ContactForm = () => {
             onChange={(e) => handleMessageChange(e.target.value)}
           />
           <p className="text-sm text-ui-body opacity-80 leading-none mt-3">
-            Enter at least {MIN_WORD_COUNT} words. Currently used: {wordCount}{' '}
-            {wordCount === 1 ? 'word' : 'words'}.
+            <Text slot="description">
+              Enter at least {MIN_WORD_COUNT} words.
+            </Text>{' '}
+            Currently used: {wordCount} {wordCount === 1 ? 'word' : 'words'}.
           </p>
           <FieldError className={errorClass} />
         </TextField>
