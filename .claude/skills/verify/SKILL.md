@@ -20,7 +20,7 @@ Leave the second going in the background. The site’s at http://localhost:3000.
 node .claude/skills/verify/compare.cjs
 ```
 
-In about a minute it builds the site here and on main, and saves a picture of each page that isn’t the same, as a phone in the light and a desktop in the dark. Main’s is on the left. Look at every one, for what you didn’t mean to change. It draws only as many pages as show every class and every change, so for any others give it their paths, such as `/ /about`.
+In a minute or two it builds the site here and on main, and saves a picture of each page that isn’t the same, as a phone in the light and a desktop in the dark. Main’s is on the left. Look at every one, for what you didn’t mean to change. It draws only as many pages as show every class and every change, so for any others give it their paths, such as `/ /about`.
 
 ## Try
 
