@@ -61,6 +61,8 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
+To run the site and check a change to it, follow `.claude/skills/verify/SKILL.md`. For Write, that’s `write/.claude/skills/verify/SKILL.md`.
+
 ## 5. General coding
 
 - Use 2 spaces for indentation
