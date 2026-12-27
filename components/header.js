@@ -246,10 +246,14 @@ function Desktop({ pathname, categories }) {
 function Tabbar({ pathname }) {
   const tab = cn(
     'flex items-center gap-1 text-base font-ui lowercase leading-none relative',
-    // Icons only, so the padding keeps each tap target 48px wide
-    'max-lg:flex-1 max-lg:justify-center max-lg:px-3 max-lg:py-4',
+    'max-lg:justify-center max-lg:py-4',
     styles.link,
     styles.start
+  )
+  const surface = cn(
+    'max-lg:rounded-full max-lg:shadow-placed',
+    'max-lg:bg-white/80 dark:max-lg:bg-fern-1200/90',
+    'max-lg:backdrop-blur-sm max-lg:backdrop-brightness-100 max-lg:backdrop-contrast-100 max-lg:backdrop-saturate-150'
   )
 
   return (
@@ -259,15 +263,9 @@ function Tabbar({ pathname }) {
         // Layout
         'flex justify-between md:hidden',
         // Mobile positioning
-        'max-lg:fixed max-lg:left-1/2 max-lg:-translate-x-1/2 max-lg:z-100 isolate',
-        // Mobile spacing: six items have to fit a 360px screen
-        'max-lg:px-2 max-lg:gap-6',
-        // Mobile appearance
-        'max-lg:rounded-full max-lg:shadow-placed',
-        // Mobile background
-        'max-lg:bg-white/80 dark:max-lg:bg-fern-1200/90',
-        // Mobile backdrop
-        'max-lg:backdrop-blur-sm max-lg:backdrop-brightness-100 max-lg:backdrop-contrast-100 max-lg:backdrop-saturate-150',
+        'max-lg:fixed max-lg:inset-x-2 max-lg:mx-auto max-lg:w-fit max-lg:max-w-[calc(100%-1rem)] max-lg:z-100 isolate',
+        // Mobile spacing
+        'max-lg:gap-2',
         // Mobile transition
         'max-lg:transition-all max-lg:duration-200 max-lg:ease-out',
         styles.tabbar
@@ -275,11 +273,17 @@ function Tabbar({ pathname }) {
       id="tabbar"
       suppressHydrationWarning
     >
-      <ul className="flex justify-between max-lg:gap-1">
+      <ul
+        className={cn(
+          'flex justify-between min-w-0 max-lg:gap-1 max-lg:px-2',
+          surface
+        )}
+      >
         {tabbar.map((link) => {
           const isActive = isActiveLink(pathname, link.href)
           return (
-            <li key={link.href}>
+            // 48px wide, or a little less where a 320px screen needs it
+            <li key={link.href} className="max-lg:w-12 min-w-0">
               <Link
                 href={link.href}
                 aria-current={isActive ? 'page' : undefined}
@@ -301,16 +305,16 @@ function Tabbar({ pathname }) {
             </li>
           )
         })}
-        <li>
-          <Search
-            variant="tabbar"
-            className={cn(
-              tab,
-              'max-lg:text-fern-700 dark:max-lg:text-fern-400'
-            )}
-          />
-        </li>
       </ul>
+      <Search
+        variant="tabbar"
+        className={cn(
+          tab,
+          surface,
+          'max-lg:shrink-0 max-lg:px-4',
+          'max-lg:text-fern-700 dark:max-lg:text-fern-400'
+        )}
+      />
     </nav>
   )
 }
