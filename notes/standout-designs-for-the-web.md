@@ -44,6 +44,8 @@ The web and design tools can feel quite rigid if you let them, rather than the p
 
 It’s taking a step back to think what techniques I have at my disposal?
 
+I also reflect on this of past designs I was more expressive here. 
+
 ## Defaulting to a 12 column grid
 
 Another strong message throughout is looking beyond the 12 column grid. The means for tackling this is to use patterns as tools. I think if you’ve already got an established system around a 12 column grid it can be quite tricky to get away from that.
