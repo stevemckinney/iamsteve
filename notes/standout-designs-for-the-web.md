@@ -26,7 +26,9 @@ The book is centred around _Wheelman_, keeping with the original Hardboiled them
 >“I never think of personality as something sprinkled over a design like hundreds and thousands on a trifle, and I prefer to let personality develop throughout the design process.”
 > — Andy Clarke
 
-Designing with personality comes from doing the work. This is something that was a bit of a reminder to me. It’s easy to choose a colour palette and pick out the type you like based on looking. But doing this in isolation isn’t what works. I think this is the challenge of design system work: lots of decisions are made in isolation of the whole. I believe this will be more of a challenge as we work with AI more in the design process.
+Designing with personality comes from doing the work. This is something that was a bit of a reminder to me. It’s easy to choose a colour palette and pick out the type you like based on looking. But doing this in isolation isn’t what works. I think this is the challenge of design system work: lots of decisions are made in isolation of the whole. I believe this will be more of a challenge as we work with AI more in the design process. 
+
+The blank canvas is seen as the enemy usually but it’s with that blank canvas you reach your conclusions. 
 
 You have to start with something, then keep refining until you get it right. Picking a colour via a 80px square isn’t the same as seeing it fill up the space the size of a hero.
 
