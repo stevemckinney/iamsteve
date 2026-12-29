@@ -20,7 +20,7 @@ export function App() {
       {route.name === 'note' ? (
         <NoteScreen key={visit} route={route} />
       ) : (
-        <Notes />
+        <Notes kind={route.kind} />
       )}
     </RouterProvider>
   )

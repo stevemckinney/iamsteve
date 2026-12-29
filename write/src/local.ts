@@ -1,3 +1,4 @@
+import { kindOf, type Kind } from '../shared/kinds'
 import type { Branch, NoteData, Sent } from '../shared/types'
 
 // What’s typed is kept on the device as it changes, so a lapsed sign-in, a
@@ -56,9 +57,12 @@ export function readAllLocal(): Local[] {
   return all.sort((a, b) => b.edited - a.edited)
 }
 
-// Notes started here that haven’t reached GitHub yet
-export function localDrafts() {
+// Those of a kind started here that haven’t reached GitHub yet
+export function localDrafts(kind: Kind) {
   return readAllLocal().filter(
-    (local) => local.key.startsWith('new/') && (local.data.title || local.body)
+    (local) =>
+      /^(post\/)?new\//.test(local.key) &&
+      kindOf(local.key) === kind &&
+      (local.data.title || local.body)
   )
 }

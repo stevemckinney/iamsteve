@@ -8,13 +8,16 @@ import {
   GridListSection,
   Status,
 } from '@parchment/loupe/ui'
-import type { Note } from '../../shared/types'
+import { useEffect } from 'react'
+import { Link as AriaLink } from 'react-aria-components'
+import { kindOf, type Kind } from '../../shared/kinds'
+import type { Note, Post } from '../../shared/types'
 import { shortDate } from '../dates'
 import { localDrafts, readLocal, type Local } from '../local'
 import { useOnline } from '../offline'
-import { navigate, openNote } from '../router'
-import { addressOf, newAddress } from '../routes'
-import { loadNotes, useNotes } from '../store'
+import { navigate, openNote, switchList } from '../router'
+import { addressOf, listOf, newAddress } from '../routes'
+import { loadNotes, loadPosts, useNotes } from '../store'
 
 export interface Row {
   id: string
@@ -25,21 +28,37 @@ export interface Row {
   note?: string
 }
 
-export function Notes() {
-  const { list, error } = useNotes()
+const titles: Record<Kind, string> = { note: 'Notes', post: 'Blog' }
+
+export function Notes({ kind }: { kind: Kind }) {
+  const { list, posts, ...errors } = useNotes()
+  const isBlog = kind === 'post'
+  const error = errors.error ?? (isBlog ? errors.postsError : null)
   const online = useOnline()
-  const unsaved = localDrafts()
+  const unsaved = localDrafts(kind)
+  const published: (Note | Post)[] | undefined = isBlog
+    ? posts ?? undefined
+    : list?.live
+
+  // From GitHub, only once they’re looked at
+  useEffect(() => {
+    if (isBlog) void loadPosts()
+  }, [isBlog])
 
   // A copy here holds edits that haven’t reached GitHub. If GitHub’s changed
   // since it was taken, the note asks which to keep when it opens
-  const row = (note: Note): Row => {
+  const row = (note: Note | Post): Row => {
     const local = readLocal(note.path)
     return {
       id: note.path,
       address: addressOf(note),
       title: (local ? local.data.title : note.data.title) || 'Untitled',
       date: shortDate(local ? local.edited : note.data.date),
-      preview: firstLine(local ? local.body : note.body),
+      preview: local
+        ? firstLine(local.body)
+        : 'body' in note && !(isBlog && note.branch === 'main')
+        ? firstLine(note.body)
+        : note.data.summary ?? '',
       note: !local
         ? undefined
         : local.base?.sha !== note.sha
@@ -71,29 +90,51 @@ export function Notes() {
     ? {
         tone: 'warning' as const,
         title: 'You’re offline',
-        text: 'New notes stay on this device until you’re back.',
+        text: `New ${kind}s stay on this device until you’re back.`,
       }
     : {
         tone: 'danger' as const,
-        title: 'Couldn’t load your notes',
+        title: `Couldn’t load your ${kind}s`,
         text: error.message,
       }
 
-  const drafts = [...unsaved.map(localRow), ...(list?.drafts ?? []).map(row)]
-  const live = (list?.live ?? []).map(row)
+  const drafts = [
+    ...unsaved.map(localRow),
+    ...(list?.drafts ?? [])
+      .filter((note) => kindOf(note.path) === kind)
+      .map(row),
+  ]
+  const live = (published ?? []).map(row)
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),2rem)] md:px-10">
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <h1 className="text-title">Notes</h1>
+          {/* The title of each list is the way to the other */}
+          <nav aria-label="Lists" className="flex items-center gap-3">
+            {(['note', 'post'] as const).map((each) =>
+              each === kind ? (
+                <h1 key={each} className="text-title">
+                  {titles[each]}
+                </h1>
+              ) : (
+                <AriaLink
+                  key={each}
+                  onPress={() => switchList(listOf[each])}
+                  className="relative cursor-pointer rounded text-title text-muted outline-ink before:absolute before:-inset-x-1.5 before:-inset-y-2 data-hovered:text-ink data-focus-visible:outline-2 data-focus-visible:outline-offset-4"
+                >
+                  {titles[each]}
+                </AriaLink>
+              )
+            )}
+          </nav>
           {!online && <Status variant="badge">Offline</Status>}
         </div>
         <Button
           variant="primary"
           shape="full"
-          aria-label="New note"
-          onPress={() => navigate(newAddress())}
+          aria-label={`New ${kind}`}
+          onPress={() => navigate(newAddress(kind))}
         >
           <Plus />
         </Button>
@@ -108,7 +149,9 @@ export function Notes() {
               variant="secondary"
               size="small"
               onPress={() =>
-                error?.status === 401 ? location.reload() : loadNotes()
+                error?.status === 401
+                  ? location.reload()
+                  : Promise.all([loadNotes(), isBlog && loadPosts()])
               }
             >
               {error?.status === 401 ? 'Sign in again' : 'Try again'}
@@ -119,9 +162,10 @@ export function Notes() {
         </Alert>
       )}
 
-      {(list || unsaved.length > 0) && (
+      {drafts.length + live.length > 0 && (
         <GridList
-          aria-label="Notes"
+          key={kind}
+          aria-label={titles[kind]}
           onAction={(key) => openNote(String(key))}
           className="-mx-3 [--grid-list-item-padding-y:calc(var(--spacing)*2.5)]"
         >

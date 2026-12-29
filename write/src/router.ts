@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
-import { noteAddress } from './routes'
+import { listAddress, noteAddress } from './routes'
 
 const lastKey = 'write-last'
 
@@ -30,7 +30,7 @@ remember(location.pathname)
 let current = { path: location.pathname, visit: 0 }
 const listeners = new Set<() => void>()
 
-function emit(direction: 'forward' | 'back') {
+function emit(direction?: 'forward' | 'back') {
   const update = () => {
     const path = location.pathname
     const same = noteAddress(path) === noteAddress(current.path)
@@ -39,7 +39,7 @@ function emit(direction: 'forward' | 'back') {
     for (const listener of listeners) listener()
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!document.startViewTransition || reduced) return update()
+  if (!direction || !document.startViewTransition || reduced) return update()
   document.documentElement.dataset.direction = direction
   document.startViewTransition(() => flushSync(update))
 }
@@ -68,7 +68,14 @@ export function navigate(
 // so the phone’s own back gesture and the app’s agree
 export function goBack() {
   if (history.state?.fromList) history.back()
-  else navigate('/', 'back')
+  else navigate(listAddress(location.pathname), 'back')
+}
+
+// Between notes and posts, in place, as the two are side by side
+export function switchList(path: string) {
+  history.replaceState(null, '', path)
+  emit()
+  scrollTo(0, 0)
 }
 
 export function openNote(path: string) {
@@ -93,7 +100,7 @@ export function goUp(path: string) {
 // address is old by then
 export function leavePublished() {
   if (history.state?.further && history.state?.fromList) history.go(-2)
-  else navigate('/', 'back')
+  else navigate(listAddress(location.pathname), 'back')
 }
 
 // The address changes without the screen moving

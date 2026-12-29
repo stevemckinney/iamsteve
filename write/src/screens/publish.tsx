@@ -9,29 +9,40 @@ import { Alert, Button, Link } from '@parchment/loupe/ui'
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { diffWords } from 'diff'
 import { Input, TextArea, TextField } from 'react-aria-components'
-import type { Note, Proofread, Question, Suggestion } from '../../shared/types'
+import { siteFolder, type Kind } from '../../shared/kinds'
+import type {
+  Details,
+  Note,
+  Proofread,
+  Question,
+  Suggestion,
+} from '../../shared/types'
 import { Address } from '../address'
 import { api, type ApiError } from '../api'
 import { compare, summarise, type Block } from '../changes'
 import { checkBody } from '../check'
+import { imageSource } from '../editor/images'
 import { longDate } from '../dates'
 import { glass } from '../glass'
 import type { Phase } from '../publish-flow'
 
 interface Props {
   view: 'publish' | 'changes'
+  kind: Kind
   // A draft going live, or a live note’s changes
   mode: 'publish' | 'update'
   title: string
   slug: string
   liveSlug: string | null
-  summary?: string | null
+  details: Details
   body: string
   // The note as it is on the site, for an update
   live: Note | null
   phase: Phase
   online: boolean
   onPublish: (message: string) => void
+  // Opens a post’s details to change
+  onDetails: () => void
   // Takes one of Claude’s suggestions into the note
   onFix: (suggestion: Suggestion) => void
   onBack: () => void
@@ -48,14 +59,14 @@ type Check =
 // rows, a footer under each, and the one thing to do in a button at the foot.
 // It runs the same checks the Worker does first, so a problem shows here
 export function PublishScreen(props: Props) {
-  const { view, mode, title, body, live, phase } = props
+  const { view, kind, mode, title, body, live, phase } = props
   const [message, setMessage] = useState(
-    `${mode === 'update' ? 'Update' : 'Add'} note: ${title}`
+    `${mode === 'update' ? 'Update' : 'Add'} ${kind}: ${title}`
   )
   const [check, setCheck] = useState<Check>({ state: 'checking' })
   useEffect(() => {
     let current = true
-    checkBody(body).then(
+    checkBody(body, kind).then(
       () => current && setCheck({ state: 'ok' }),
       (error: ApiError) =>
         current &&
@@ -68,7 +79,7 @@ export function PublishScreen(props: Props) {
     return () => {
       current = false
     }
-  }, [body])
+  }, [body, kind])
   const blocks = useMemo(
     () => (live ? compare(live.body, body) : []),
     [live, body]
@@ -83,7 +94,15 @@ export function PublishScreen(props: Props) {
           <Button
             variant="ghost"
             aria-label={
-              view === 'changes' ? 'Publish' : done ? 'Notes' : 'Note'
+              view === 'changes'
+                ? 'Publish'
+                : kind === 'post'
+                ? done
+                  ? 'Blog'
+                  : 'Post'
+                : done
+                ? 'Notes'
+                : 'Note'
             }
             isDisabled={busy}
             onPress={view === 'publish' && done ? props.onDone : props.onBack}
@@ -123,11 +142,12 @@ export function PublishScreen(props: Props) {
 }
 
 function Summary({
+  kind,
   mode,
   title,
   slug,
   liveSlug,
-  summary,
+  details,
   body,
   live,
   phase,
@@ -137,6 +157,7 @@ function Summary({
   message,
   onMessage,
   onPublish,
+  onDetails,
   onFix,
   onChanges,
 }: Props & {
@@ -146,13 +167,16 @@ function Summary({
   onMessage: (message: string) => void
 }) {
   const messageId = useId()
+  const { summary } = details
   const started = phase.name !== 'ready' && phase.name !== 'offline'
   const moved = mode === 'update' && !!liveSlug && slug !== liveSlug
   const words = body.split(/\s+/).filter((word) => /\w/.test(word)).length
   const counts = summarise(blocks)
   const was = live?.data
   const url =
-    'result' in phase ? phase.result.url : `https://iamsteve.me/notes/${slug}`
+    'result' in phase
+      ? phase.result.url
+      : `https://iamsteve.me/${siteFolder[kind]}/${slug}`
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-7 px-4 pt-3 pb-36">
@@ -178,11 +202,11 @@ function Summary({
                 target="_blank"
                 className="[--link-underline-offset:0.25em]"
               >
-                <Address slug={slug} />
+                <Address kind={kind} slug={slug} />
                 <ArrowUpRight className="ms-1 inline-block align-[-0.2em] text-muted" />
               </Link>
             ) : (
-              <Address slug={slug} />
+              <Address kind={kind} slug={slug} />
             )}
           </div>
         </Row>
@@ -195,13 +219,15 @@ function Summary({
             </span>
           </Row>
         )}
-        <Row label="Summary">
-          <span
-            className={`line-clamp-2 text-end ${summary ? '' : 'text-muted'}`}
-          >
-            {summary || 'None'}
-          </span>
-        </Row>
+        {kind === 'note' && (
+          <Row label="Summary">
+            <span
+              className={`line-clamp-2 text-end ${summary ? '' : 'text-muted'}`}
+            >
+              {summary || 'None'}
+            </span>
+          </Row>
+        )}
         <Row label="Words">
           <span className="text-muted tabular-nums">
             {words.toLocaleString('en-GB')}
@@ -213,6 +239,13 @@ function Summary({
           </span>
         </Row>
       </Group>
+
+      {kind === 'post' && (
+        <PostDetails
+          details={details}
+          onPress={started ? undefined : onDetails}
+        />
+      )}
 
       {mode === 'update' && was && (
         <Group header="Changes">
@@ -226,12 +259,9 @@ function Summary({
               <span className="line-clamp-2 text-end">{summary || 'None'}</span>
             </Row>
           )}
+          {kind === 'post' && <DetailChanges was={was} now={details} />}
           {blocks.length ? (
-            <button
-              type="button"
-              onClick={onChanges}
-              className="flex min-h-11 w-full items-center justify-between gap-4 px-4 py-2.5 text-start text-body outline-ink focus-visible:outline-2 focus-visible:-outline-offset-2"
-            >
+            <button type="button" onClick={onChanges} className={pressable}>
               <span>Text</span>
               <span className="flex items-center gap-1 text-muted">
                 {[
@@ -258,8 +288,8 @@ function Summary({
         header={<span id={messageId}>Commit message</span>}
         footer={
           mode === 'update'
-            ? 'Updates the note on main through a pull request.'
-            : 'Adds the note to main through a pull request, and takes it off the drafts branch.'
+            ? `Updates the ${kind} on main through a pull request.`
+            : `Adds the ${kind} to main through a pull request, and takes it off the drafts branch.`
         }
       >
         <TextField
@@ -293,6 +323,87 @@ function Summary({
   )
 }
 
+const pressable =
+  'flex min-h-11 w-full items-center justify-between gap-4 px-4 py-2.5 text-start text-body outline-ink focus-visible:outline-2 focus-visible:-outline-offset-2'
+
+const imageName = (src?: string) => src?.replace(/^.*\//, '')
+
+// A post’s details, each a way into the sheet that changes them. What it can’t
+// go live without says so
+function PostDetails({
+  details,
+  onPress,
+}: {
+  details: Details
+  onPress?: () => void
+}) {
+  const { categories, summary, metadesc, large } = details
+  const rows = [
+    ['Category', categories?.join(', '), 'Needed'],
+    ['Summary', summary, 'Needed'],
+    ['Search description', metadesc, 'Same as the summary'],
+    [
+      'Featured image',
+      large && (
+        <img
+          key="image"
+          src={imageSource(large)}
+          alt={imageName(large)}
+          className="aspect-[1.6] h-10 rounded-sm bg-bleed/4 object-cover"
+        />
+      ),
+      'None',
+    ],
+  ] as const
+  return (
+    <Group header="Details">
+      {rows.map(([label, value, empty]) => {
+        const content = (
+          <span className={`text-end ${value ? '' : 'text-muted'}`}>
+            {value || empty}
+          </span>
+        )
+        return onPress ? (
+          <button
+            key={label}
+            type="button"
+            onClick={onPress}
+            className={pressable}
+          >
+            <span className="shrink-0">{label}</span>
+            <span className="flex min-w-0 items-center gap-1">
+              {content}
+              <ChevronRight className="shrink-0 text-muted" />
+            </span>
+          </button>
+        ) : (
+          <Row key={label} label={label}>
+            {content}
+          </Row>
+        )
+      })}
+    </Group>
+  )
+}
+
+// What’s changed in a live post’s details, beside its summary
+function DetailChanges({ was, now }: { was: Details; now: Details }) {
+  const rows = [
+    ['Category', was.categories?.join(', '), now.categories?.join(', ')],
+    ['Search description', was.metadesc, now.metadesc],
+    ['Featured image', imageName(was.large), imageName(now.large)],
+  ] as const
+  return rows
+    .filter(([, before, after]) => (before ?? '') !== (after ?? ''))
+    .map(([label, before, after]) => (
+      <Row key={label} label={label} was={before || 'None'}>
+        <span className="line-clamp-2 min-w-0 text-end [overflow-wrap:anywhere]">
+          {after || 'None'}
+        </span>
+      </Row>
+    ))
+}
+
 type Reading =
   | { state: 'idle' | 'reading' }
   | { state: 'read'; suggestions: Suggestion[] }
@@ -305,7 +416,7 @@ function Proofreading({
   summary,
   body,
   onFix,
-}: Pick<Props, 'title' | 'summary' | 'body' | 'onFix'>) {
+}: Proofread & Pick<Props, 'onFix'>) {
   const [reading, setReading] = useState<Reading>({ state: 'idle' })
   const [left, setLeft] = useState<Suggestion[]>([])
 
@@ -773,12 +884,20 @@ export function Row({
   children?: ReactNode
 }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-4 px-4 py-2.5 text-body">
+    <div
+      className={`flex min-h-11 items-center justify-between gap-4 px-4 py-2.5 text-body ${
+        was === undefined ? '' : '*:last:max-w-1/2 *:last:shrink-0'
+      }`}
+    >
       {label && (
-        <span className="flex shrink-0 flex-col">
+        <span
+          className={`flex flex-col ${
+            was === undefined ? 'shrink-0' : 'min-w-0'
+          }`}
+        >
           {label}
           {was !== undefined && (
-            <span className="text-label text-muted">
+            <span className="line-clamp-2 text-label text-muted">
               Was <span className="line-through">{was}</span>
             </span>
           )}

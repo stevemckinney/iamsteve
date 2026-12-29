@@ -88,7 +88,40 @@ const older: Note = {
   body: 'Brutalism came back as a stylesheet, and stayed as an attitude to defaults.',
 }
 
-export const list = { drafts: [draft, other], live: [live, older] }
+export const post: Note = {
+  path: 'posts/0178-optical-sizes-on-the-web.md',
+  branch: 'drafts',
+  sha: 'p1',
+  data: {
+    title: 'Optical sizes on the web',
+    date: '2026-12-02T10:00:00.000Z',
+    status: 'draft',
+    categories: ['Typography', 'CSS'],
+    summary: 'What font-optical-sizing does, and when to set it yourself.',
+    large: '/images/blog/0177-simple-analytics-featured-image.svg',
+    medium: '/images/blog/0177-simple-analytics-featured-image.svg',
+  },
+  body: 'A typeface drawn for a caption isn’t the one you’d want at the top of a poster.',
+}
+
+export const livePost: Note = {
+  ...post,
+  path: 'content/blog/0176-hanging-punctuation.md',
+  branch: 'main',
+  sha: 'q1',
+  data: {
+    ...post.data,
+    title: 'Hanging punctuation',
+    date: '2026-03-01T10:00:00.000Z',
+    status: 'open',
+    summary: 'Marks in the margin, and what browsers make of them.',
+    metadesc: 'How to hang punctuation in CSS, and where it works.',
+    large: undefined,
+    medium: undefined,
+  },
+}
+
+export const list = { drafts: [draft, other, post], live: [live, older] }
 
 // A copy on this device, with edits GitHub doesn’t have
 export const copy = (note: Note, sha = note.sha): Local => ({

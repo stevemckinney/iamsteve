@@ -1,6 +1,6 @@
 # Write
 
-The writing app for iamsteve.me’s notes, at `write.iamsteve.me`. It runs on Cloudflare as a Worker behind Cloudflare Access, apart from the site, which stays on Vercel. The page is React with Loupe’s components, and the Worker is the only part that talks to GitHub.
+The writing app for iamsteve.me’s notes and blog posts, at `write.iamsteve.me`. It runs on Cloudflare as a Worker behind Cloudflare Access, apart from the site, which stays on Vercel. The page is React with Loupe’s components, and the Worker is the only part that talks to GitHub.
 
 ## How it works
 
@@ -15,7 +15,20 @@ The writing app for iamsteve.me’s notes, at `write.iamsteve.me`. It runs on Cl
 - An edit to a live note waits for Publish changes, in the same menu, which goes through a pull request too. A new title moves the note to its new address.
 - A save that started from an older version of the file, because it changed on another device, asks which version to keep rather than overwriting it. A save that landed but whose answer was lost on a weak signal counts as this device’s own, so it neither asks nor starts the note twice.
 
-The address comes from the title, by the rule `scripts/process-notes.js` uses, as the Process notes action renames any note whose filename doesn’t match. Publishing stops at a line starting with `# ` outside fenced code, which the action strips, and at markup MDX can’t compile, such as a tag left open, which would stop the site’s build. Either way it says which line.
+## Posts
+
+Blog, beside Notes at the top, has the posts. They work as notes do, apart from these.
+
+- A draft is `posts/<number>-<slug>.md` on the `drafts` branch, as `/new-post` starts one, and goes live as `content/blog/<number>-<slug>.md`. It takes the next number free when it’s first saved, and another as it’s published only if its own has gone. Publishing moves `.current-post-id` on in the same pull request.
+- Details, in the ⋯ menu and on the way to publishing, has its category, summary, search description, address and featured image. It needs a category and a summary to go live.
+- The address comes from the title unless Details gives it one. Once it’s live it stays, whatever happens to the title, and unpublishing keeps it too.
+- Its images are `posts/images/…` on the `drafts` branch and `public/images/blog/…` on main. The featured one can be an SVG as well.
+- The list leaves out the text of the posts on the site, as all of it’s a megabyte, so each loads as it’s opened. One you haven’t opened isn’t there without a signal.
+- Only a post marked `open` or `unlisted` is listed as published. One in a folder of its own, as version 7’s is, isn’t listed.
+
+## Notes and their addresses
+
+A note’s address comes from the title, by the rule `scripts/process-notes.js` uses, as the Process notes action renames any note whose filename doesn’t match. Publishing stops at a line starting with `# ` outside fenced code, which the action strips, and at markup MDX can’t compile, such as a tag left open, which would stop the site’s build. Either way it says which line.
 
 ## Writing
 
@@ -39,7 +52,7 @@ pnpm install
 pnpm dev
 ```
 
-The dev server talks to a stand-in for GitHub, `worker/fake.ts`, which holds the site’s live notes and two sample drafts in memory. Nothing reaches the real repository, and restarting the server starts it afresh. A merge there goes live after nine seconds, to show the deploy.
+The dev server talks to a stand-in for GitHub, `worker/fake.ts`, which holds the site’s live notes and posts and three sample drafts in memory. Nothing reaches the real repository, and restarting the server starts it afresh. A merge there goes live after nine seconds, to show the deploy.
 
 `/workbench/` on the dev server has each step of the app on its own, from an empty list to a build that failed, and its components. Each is the app’s own screen in a frame, with the state it needs, so a change to one shows as it’s saved. A heading in the list shows all of its steps together. They’re listed in `workbench/steps.tsx`, so a new screen or state goes there, and the build leaves the folder out.
 
@@ -69,5 +82,5 @@ The icon is the pencil from the site’s icon set, green `#092E24` on `#FCF9F8` 
 - Access stops anyone else before a request reaches the Worker. The Worker checks the token Access adds as well, and that it’s yours, so a policy set too wide still lets no one else in.
 - The Worker answers only at `write.iamsteve.me`. Its workers.dev and preview addresses are off, as they’d sit outside Access.
 - The GitHub token is a Worker secret, never in the repo or the browser.
-- The Worker writes only `notes/*.md` and `images/notes/*` on the drafts branch, and `content/notes/*.md` and `public/images/notes/*` on main, and takes changes only as JSON from its own page.
+- The Worker writes only `notes/*.md`, `posts/*.md`, `images/notes/*` and `posts/images/*` on the drafts branch, and `content/notes/*.md`, `content/blog/*.md`, `public/images/notes/*`, `public/images/blog/*` and `.current-post-id` on main, and takes changes only as JSON from its own page.
 - It deploys from your machine, so nothing in the repo’s CI holds a Cloudflare token.

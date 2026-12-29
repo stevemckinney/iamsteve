@@ -4,6 +4,7 @@ import { Drawer } from '@parchment/loupe/ui'
 import type { Note, NoteInput } from '../shared/types'
 import { ApiError, type Published } from '../src/api'
 import { specs, type Found } from '../src/editor/components'
+import { DetailsSheet } from '../src/details-sheet'
 import { InsertSheet } from '../src/insert-sheet'
 import type { Local } from '../src/local'
 import type { Phase } from '../src/publish-flow'
@@ -12,6 +13,8 @@ import { parseRoute, addressOf } from '../src/routes'
 import { NoteScreen } from '../src/screens/note'
 import { Notes } from '../src/screens/notes'
 import { PublishScreen } from '../src/screens/publish'
+import { postSlug } from '../shared/details'
+import { kindOf } from '../shared/kinds'
 import { slugify } from '../shared/slug'
 import * as components from './components'
 import {
@@ -21,6 +24,8 @@ import {
   links,
   list,
   live,
+  livePost,
+  post,
   started,
   suggestions,
 } from './notes'
@@ -55,9 +60,15 @@ export interface Step {
 
 export const answers: Answers = {
   'GET /notes': list,
+  'GET /posts': [livePost],
+  'GET /posts/0176-hanging-punctuation.md': livePost,
   'GET /links': links,
   'PUT /drafts': (input: NoteInput): Note => ({
-    path: input.path ?? `notes/${slugify(input.data.title)}.md`,
+    path:
+      input.path ??
+      `${input.kind === 'post' ? 'posts/0179-' : 'notes/'}${slugify(
+        input.data.title
+      )}.md`,
     branch: 'drafts',
     sha: crypto.randomUUID(),
     data: input.data,
@@ -76,6 +87,7 @@ const note = (address: string) => {
   return route.name === 'note' ? <NoteScreen route={route} /> : null
 }
 const draftScreen = () => note(addressOf(draft))
+const postScreen = () => note(addressOf(post))
 const liveScreen = () => note(addressOf(live))
 
 const result: Published = {
@@ -101,13 +113,16 @@ function Publish({
   return (
     <PublishScreen
       view="publish"
+      kind={kindOf(from.path)}
+      details={{ ...from.data, summary: fields.summary }}
       mode={isLive ? 'update' : 'publish'}
-      slug={slugify(fields.title)}
+      slug={postSlug({ ...from.data, title: fields.title })}
       liveSlug={isLive ? 'a-button-is-a-promise' : null}
       live={isLive ? live : null}
       phase={{ name: 'ready' }}
       online
       onPublish={() => {}}
+      onDetails={() => {}}
       onFix={({ field, original, replacement }) =>
         setFields({
           ...fields,
@@ -117,7 +132,8 @@ function Publish({
       onBack={() => {}}
       onChanges={() => {}}
       onDone={() => {}}
-      {...fields}
+      title={fields.title}
+      body={fields.body}
       {...props}
     />
   )
@@ -154,43 +170,108 @@ export const groups: { name: string; steps: Step[] }[] = [
   {
     name: 'Notes',
     steps: [
-      { id: 'notes', name: 'Drafts and published', render: () => <Notes /> },
+      {
+        id: 'notes',
+        name: 'Drafts and published',
+        render: () => <Notes kind="note" />,
+      },
       {
         id: 'notes-copies',
         name: 'Edits not on GitHub',
         copies: [started, copy(draft, 'older'), copy(live)],
-        render: () => <Notes />,
+        render: () => <Notes kind="note" />,
       },
       {
         id: 'notes-empty',
         name: 'Empty',
         answers: { 'GET /notes': { drafts: [], live: [] } },
-        render: () => <Notes />,
+        render: () => <Notes kind="note" />,
       },
       {
         id: 'notes-loading',
         name: 'Loading',
         answers: { 'GET /notes': undefined },
-        render: () => <Notes />,
+        render: () => <Notes kind="note" />,
       },
       {
         id: 'notes-offline',
         name: 'Offline',
         offline: true,
         copies: [started],
-        render: () => <Notes />,
+        render: () => <Notes kind="note" />,
       },
       {
         id: 'notes-signed-out',
         name: 'Signed out',
         answers: { 'GET /notes': fail(401, 'Signed out') },
-        render: () => <Notes />,
+        render: () => <Notes kind="note" />,
       },
       {
         id: 'notes-failed',
         name: 'Couldn’t load',
         answers: { 'GET /notes': fail(502, 'GitHub isn’t answering') },
-        render: () => <Notes />,
+        render: () => <Notes kind="note" />,
+      },
+    ],
+  },
+  {
+    name: 'Blog',
+    steps: [
+      {
+        id: 'blog',
+        name: 'Drafts and live',
+        render: () => <Notes kind="post" />,
+      },
+      {
+        id: 'blog-loading',
+        name: 'Loading',
+        answers: { 'GET /notes': undefined, 'GET /posts': undefined },
+        render: () => <Notes kind="post" />,
+      },
+      {
+        id: 'blog-failed',
+        name: 'Couldn’t load',
+        answers: { 'GET /posts': fail(502, 'GitHub isn’t answering') },
+        render: () => <Notes kind="post" />,
+      },
+      { id: 'post-draft', name: 'Draft', render: postScreen },
+      {
+        id: 'post-details',
+        name: 'Details',
+        press: ['More', 'Details'],
+        render: postScreen,
+      },
+      {
+        id: 'post-missing',
+        name: 'Details needed to publish',
+        render: () => (
+          <DetailsSheet
+            isOpen
+            asked
+            data={{ title: '', date: '', status: 'draft' }}
+            title={post.data.title}
+            isLive={false}
+            onChange={() => {}}
+            uploadImage={async () => ''}
+            onClose={() => {}}
+          />
+        ),
+      },
+      {
+        id: 'post-live',
+        name: 'Live post',
+        render: () => note(addressOf(livePost)),
+      },
+      {
+        id: 'post-loading',
+        name: 'Live post, loading',
+        answers: { 'GET /posts/0176-hanging-punctuation.md': undefined },
+        render: () => note(addressOf(livePost)),
+      },
+      {
+        id: 'post-publish',
+        name: 'Publish',
+        render: () => <Publish from={post} />,
       },
     ],
   },

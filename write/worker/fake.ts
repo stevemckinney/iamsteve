@@ -180,6 +180,11 @@ export function fakeGitHub() {
       import: 'default',
       eager: true,
     }) as Record<string, string>
+    // A few of the posts’ pictures, for the ones at the top of the list
+    const pictures = import.meta.glob(
+      '../../public/images/blog/017*-featured-image*.svg',
+      { query: '?raw', import: 'default', eager: true }
+    ) as Record<string, string>
     const repo = new FakeRepo(
       {
         main: Object.fromEntries([
@@ -191,6 +196,11 @@ export function fakeGitHub() {
             `content/blog/${file.split('/').pop()}`,
             text,
           ]),
+          ...Object.entries(pictures).map(([file, text]) => [
+            `public/images/blog/${file.split('/').pop()}`,
+            text,
+          ]),
+          ['.current-post-id', '177\n'],
         ]),
         drafts: samples,
       },
@@ -226,6 +236,27 @@ status: draft
 
 A quick test of writing on the go, with an <Icon icon="pen" size={16} variant="none" /> inline.
 `,
+  // As /new-post leaves one
+  'posts/0178-optical-sizes-on-the-web.md': `---
+title: 'Optical sizes on the web'
+date: '2026-12-02T19:10:00.000Z'
+lastmod: '2026-12-02T19:10:00.000Z'
+theme: '#fcf9f8'
+tags: []
+categories: ['Typography']
+status: draft
+codepen: false
+twitter: false
+id: 178
+fileroot: optical-sizes-on-the-web
+---
+
+A typeface drawn for a headline falls apart in a caption, and one drawn for a caption looks heavy in a headline. Optical sizes are how type has dealt with that since it was cut in metal.
+
+## One axis, many sizes
+
+Variable fonts bring it back as an axis, \`opsz\`, and the browser sets it for you.
+`,
 }
 
 async function listFiles(repo: FakeRepo, query: string) {
@@ -236,11 +267,12 @@ async function listFiles(repo: FakeRepo, query: string) {
     const entries = []
     for (const [path, text] of files) {
       if (path.slice(0, path.lastIndexOf('/')) !== folder) continue
-      if (typeof text !== 'string') continue
+      const oid = await blobSha(text)
       entries.push({
         name: path.slice(folder.length + 1),
         type: 'blob',
-        object: { oid: await blobSha(text), text },
+        oid,
+        object: { oid, text: typeof text === 'string' ? text : null },
       })
     }
     return { entries }

@@ -1,5 +1,7 @@
-import { noteSchema } from '../../lib/content-schemas.mjs'
+import { noteSchema, postSchema } from '../../lib/content-schemas.mjs'
 import { findHeading } from '../../lib/note-heading.mjs'
+import { missingFrom, postSlug, sameDetails } from '../shared/details'
+import { kindOf, siteFolder, slugOf, type Kind } from '../shared/kinds'
 import { slugify } from '../shared/slug'
 import type {
   Branch,
@@ -9,6 +11,7 @@ import type {
   NoteData,
   NoteInput,
   NoteList,
+  Post,
 } from '../shared/types'
 import { read, tidy, write } from './frontmatter'
 import { decode, encode, GitHubError, type GitHub } from './github'
@@ -16,16 +19,19 @@ import { HttpError } from './http'
 import { carryImages, clearImages } from './images'
 
 const site = 'https://iamsteve.me'
-const folders: Record<Branch, string> = {
-  drafts: 'notes',
-  main: 'content/notes',
+const folders: Record<Kind, Record<Branch, string>> = {
+  note: { drafts: 'notes', main: 'content/notes' },
+  post: { drafts: 'posts', main: 'content/blog' },
 }
+// The last number a post took, which the Manage post IDs action keeps too
+const lastNumber = '.current-post-id'
 
 // Every draft and live note, with what’s written in them, in one request
 const listQuery = `query Notes($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
-    drafts: object(expression: "drafts:${folders.drafts}") { ...files }
-    live: object(expression: "main:${folders.main}") { ...files }
+    drafts: object(expression: "drafts:${folders.note.drafts}") { ...files }
+    posts: object(expression: "drafts:${folders.post.drafts}") { ...files }
+    live: object(expression: "main:${folders.note.main}") { ...files }
   }
 }
 fragment files on GitObject {
@@ -42,9 +48,9 @@ interface Tree {
 
 export async function listNotes(gh: GitHub): Promise<NoteList> {
   const { repository } = await gh.graphql<{
-    repository: { drafts: Tree | null; live: Tree | null }
+    repository: { drafts: Tree | null; posts: Tree | null; live: Tree | null }
   }>(listQuery)
-  const notes = (tree: Tree | null, branch: Branch) =>
+  const notes = (tree: Tree | null, branch: Branch, kind: Kind = 'note') =>
     (tree?.entries ?? [])
       .filter(
         (entry) =>
@@ -54,22 +60,73 @@ export async function listNotes(gh: GitHub): Promise<NoteList> {
       )
       .map((entry) =>
         toNote(
-          `${folders[branch]}/${entry.name}`,
+          `${folders[kind][branch]}/${entry.name}`,
           branch,
           entry.object!.oid,
           entry.object!.text!
         )
       )
-      .sort((a, b) => b.data.date.localeCompare(a.data.date))
   // The site shows a note only once it says it’s published, so a file on main
   // still marked a draft, such as a stray copy, isn’t live here either and
   // can’t be unpublished
   return {
-    drafts: notes(repository.drafts, 'drafts'),
-    live: notes(repository.live, 'main').filter(
-      (note) => note.data.status === 'published'
-    ),
+    drafts: [
+      ...notes(repository.drafts, 'drafts'),
+      ...notes(repository.posts, 'drafts', 'post'),
+    ].sort(newestFirst),
+    live: notes(repository.live, 'main')
+      .filter((note) => note.data.status === 'published')
+      .sort(newestFirst),
   }
+}
+
+const postsQuery = `query Posts($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) {
+    posts: object(expression: "main:${folders.post.main}") { ...files }
+  }
+}
+fragment files on GitObject {
+  ... on Tree { entries { name type object { ... on Blob { oid text } } } }
+}`
+
+// The posts on the site, by what the list shows of them. Their text is left
+// out, as all of it together is a megabyte
+export async function listPosts(gh: GitHub): Promise<Post[]> {
+  const { repository } = await gh.graphql<{
+    repository: { posts: Tree | null }
+  }>(postsQuery)
+  return (repository.posts?.entries ?? [])
+    .flatMap((entry): Post[] => {
+      const text = entry.object?.text
+      if (entry.type !== 'blob' || !entry.name.endsWith('.md') || !text)
+        return []
+      const path = `${folders.post.main}/${entry.name}`
+      const top = text.slice(0, text.indexOf('\n---', 4) + 4)
+      const { body: _, ...post } = toNote(path, 'main', entry.object!.oid, top)
+      const { title, date, status, summary } = post.data
+      return isOnSite(status)
+        ? [{ ...post, data: { title, date, status, summary } }]
+        : []
+    })
+    .sort(newestFirst)
+}
+
+export async function readPost(gh: GitHub, path: string): Promise<Note> {
+  const file = await getFile(gh, path, 'main')
+  const post = file && toNote(path, 'main', file.sha, file.text)
+  if (!post || !isOnSite(post.data.status)) {
+    throw new HttpError(404, 'This post isn’t on the site')
+  }
+  return post
+}
+
+// The site has an unlisted post at its address, and leaves it out of its lists
+function isOnSite(status: NoteData['status']) {
+  return status === 'open' || status === 'unlisted'
+}
+
+function newestFirst(a: Post, b: Post) {
+  return b.data.date.localeCompare(a.data.date)
 }
 
 // A new draft takes a name from its title, and keeps it as the title changes.
@@ -79,24 +136,20 @@ export async function saveDraft(
   input: NoteInput,
   message?: string
 ): Promise<Note> {
-  const data: NoteData = {
+  const kind = input.path ? kindOf(input.path) : input.kind ?? 'note'
+  const written: NoteData = {
     ...input.data,
     status: 'draft',
     date: input.data.date || new Date().toISOString(),
   }
-  const text = format(data, input.body)
-  const saved = (path: string, sha: string): Note => ({
-    path,
-    branch: 'drafts',
-    sha,
-    data,
-    body: read(text).body,
-  })
   // Over the file it replaces, if there is one, and without a commit when
   // that says the same already
-  const put = async (path: string, file?: { sha: string; text?: string }) =>
-    saved(
+  const put = async (path: string, file?: { sha: string; text?: string }) => {
+    const data = kind === 'post' ? completePost(written, path) : written
+    const text = format(kind, data, input.body)
+    return toNote(
       path,
+      'drafts',
       file?.text === text
         ? file.sha
         : await putFile(gh, {
@@ -106,9 +159,11 @@ export async function saveDraft(
             sha: file?.sha,
             message:
               message ??
-              `${file ? 'Update draft' : 'Start note'}: ${data.title}`,
-          })
+              `${file ? 'Update draft' : `Start ${kind}`}: ${data.title}`,
+          }),
+      text
     )
+  }
 
   if (input.path) {
     if (!input.sha) throw new HttpError(400, 'A saved draft needs its sha')
@@ -127,9 +182,31 @@ export async function saveDraft(
     throw conflictWith(input.path, 'drafts', current)
   }
 
-  const slug = slugify(data.title) || 'untitled'
+  const folder = folders[kind].drafts
+  const slug =
+    (kind === 'post' ? postSlug(written) : slugify(written.title)) || 'untitled'
+  let number = 0
+  if (kind === 'post') {
+    const [drafts, live] = await Promise.all([
+      listFiles(gh, folder, 'drafts'),
+      postNumbers(gh),
+    ])
+    // The same post, from a first save whose answer didn’t arrive. It has a
+    // number of its own by now, so it’s found by its address
+    for (const name of drafts.filter(
+      (name) => slugOf(`posts/${name}`) === slug
+    )) {
+      const existing = await getFile(gh, `${folder}/${name}`, 'drafts')
+      if (existing && isOurs(existing.text, input))
+        return put(`${folder}/${name}`, existing)
+    }
+    number = Math.max(live.last, ...drafts.map(numberOf)) + 1
+  }
   for (let n = 0; n < 20; n++) {
-    const path = `${folders.drafts}/${n ? `${slug}-${n + 1}` : slug}.md`
+    const path =
+      kind === 'post'
+        ? `${folder}/${pad(number + n)}-${slug}.md`
+        : `${folder}/${n ? `${slug}-${n + 1}` : slug}.md`
     try {
       return await put(path)
     } catch (error) {
@@ -165,34 +242,54 @@ export async function publishDraft(
   gh: GitHub,
   input: NoteInput
 ): Promise<Merge & { note: Note; warning?: string }> {
-  const slug = addressFor(input.data.title)
-  const path = `${folders.main}/${slug}.md`
-  checkHeadings(input.body)
+  const kind = input.path ? kindOf(input.path) : input.kind ?? 'note'
+  const slug = addressFor(kind, input.data)
+  check(kind, input)
 
   const draft = input.path ? await getFile(gh, input.path, 'drafts') : null
   if (draft && draft.sha !== input.sha && !isOurs(draft.text, input)) {
     throw conflictWith(input.path!, 'drafts', draft)
   }
+  const numbers = kind === 'post' ? await postNumbers(gh) : null
+  const data: NoteData = { ...input.data, ...stamp(kind) }
+  let path = `${folders.note.main}/${slug}.md`
+  if (numbers) {
+    // A post keeps its number, unless another went live with it first
+    const own = Number(data.id) || numberOf(input.path ?? '')
+    const taken = numbers.names.some((name) => numberOf(name) === own)
+    const id = own && !taken ? own : numbers.last + 1
+    const name = numbers.names.find(
+      (name) => slugOf(`${folders.post.main}/${name}`) === slug
+    )
+    path = `${folders.post.main}/${name ?? `${pad(id)}-${slug}.md`}`
+    Object.assign(data, completePost({ ...data, id, fileroot: slug }, path))
+    // The site’s own picture, for a link to the post when it’s shared
+    data.ogImage ||= '/opengraph-image.png'
+  }
   // Live already, with this note in it, means a publish went through but its
   // answer didn’t arrive. What’s left is to clear the draft
   const live = await getFile(gh, path, 'main')
-  if (live && !isOurs(live.text, input)) throw clash(slug)
+  if (live && !isOurs(live.text, input)) throw clash(kind, slug)
 
   let merge: Omit<Merge, 'url'> & { sha: string; text: string }
   let images: Awaited<ReturnType<typeof carryImages>> = []
   if (live) {
     merge = { commit: await mainHead(gh), sha: live.sha, text: live.text }
   } else {
-    const text = format(
-      { ...input.data, status: 'published', date: new Date().toISOString() },
-      input.body
-    )
-    images = await carryImages(gh, input.body)
+    const text = format(kind, data, input.body)
+    images = await carryImages(gh, text)
+    const files: FileChange[] = [{ path, text }, ...images.map(onMain)]
+    if (numbers && Number(data.id) > numbers.counted)
+      files.push({
+        path: lastNumber,
+        text: `${data.id}\n`,
+        sha: numbers.sha,
+      })
     const change = await mergeChange(gh, {
       branch: `write/publish-${slug}`,
-      title: input.message?.trim() || `Add note: ${input.data.title}`,
-      body: `Publishes ${site}/notes/${slug}.`,
-      files: [{ path, text }, ...images.map(onMain)],
+      title: input.message?.trim() || `Add ${kind}: ${data.title}`,
+      body: `Publishes ${urlOf(path)}.`,
+      files,
     })
     merge = { ...change, sha: change.shas[path], text }
   }
@@ -201,7 +298,7 @@ export async function publishDraft(
   if (draft && input.path) {
     try {
       await gh.request('DELETE', `/contents/${filePath(input.path)}`, {
-        message: `Remove published note: ${input.data.title}`,
+        message: `Remove published ${kind}: ${input.data.title}`,
         sha: draft.sha,
         branch: 'drafts',
       })
@@ -214,7 +311,7 @@ export async function publishDraft(
   return {
     commit: merge.commit,
     pr: merge.pr,
-    url: `${site}/notes/${slug}`,
+    url: urlOf(path),
     note: toNote(path, 'main', merge.sha, merge.text),
     warning,
   }
@@ -226,15 +323,16 @@ export async function unpublishNote(
   gh: GitHub,
   input: { path: string; sha: string }
 ): Promise<Merge & { note: Note }> {
-  const slug = input.path.replace(/^.*\/|\.md$/g, '')
-  const url = `${site}/notes/${slug}`
+  const kind = kindOf(input.path)
+  const slug = slugOf(input.path)
+  const url = urlOf(input.path)
   const live = await getFile(gh, input.path, 'main')
   if (!live) {
     // Off the site and back in the drafts already, from an unpublish whose
     // answer didn’t arrive
-    const path = `${folders.drafts}/${slug}.md`
+    const path = input.path.replace(folders[kind].main, folders[kind].drafts)
     const draft = await getFile(gh, path, 'drafts')
-    if (!draft) throw new HttpError(404, 'This note isn’t live any more')
+    if (!draft) throw new HttpError(404, `This ${kind} isn’t live any more`)
     return {
       commit: await mainHead(gh),
       url,
@@ -245,22 +343,50 @@ export async function unpublishNote(
 
   // A second try finds the draft the first one made, rather than another
   const note = toNote(input.path, 'main', live.sha, live.text)
-  const draft = await saveDraft(
-    gh,
-    { data: { ...note.data, status: 'draft' }, body: note.body },
-    `Return note to drafts: ${note.data.title}`
-  )
+  const draft = await returnDraft(gh, kind, note)
   const merge = await mergeChange(gh, {
     branch: `write/unpublish-${slug}`,
-    title: `Unpublish note: ${note.data.title}`,
+    title: `Unpublish ${kind}: ${note.data.title}`,
     body: `Takes ${url} off the site. It’s back on the drafts branch as \`${draft.path}\`.`,
     files: [{ path: input.path, sha: live.sha }],
   })
   return { commit: merge.commit, pr: merge.pr, url, note: draft }
 }
 
+// A post goes back under the number and address it has, so it keeps both if
+// it’s published again
+async function returnDraft(gh: GitHub, kind: Kind, note: Note) {
+  const message = `Return ${kind} to drafts: ${note.data.title}`
+  if (kind === 'note') {
+    const data: NoteData = { ...note.data, status: 'draft' }
+    return saveDraft(gh, { data, body: note.body }, message)
+  }
+  const path = note.path.replace(folders.post.main, folders.post.drafts)
+  const text = format(
+    kind,
+    { ...note.data, status: 'draft', fileroot: slugOf(note.path) },
+    note.body
+  )
+  const existing = await getFile(gh, path, 'drafts')
+  if (existing && !isOurs(existing.text, note)) {
+    throw new HttpError(409, `There’s another draft at ${path}`)
+  }
+  const sha =
+    existing?.text === text
+      ? existing.sha
+      : await putFile(gh, {
+          path,
+          branch: 'drafts',
+          text,
+          sha: existing?.sha,
+          message,
+        })
+  return toNote(path, 'drafts', sha, text)
+}
+
 // An edit to a live note goes through a pull request too. A new title means a
-// new address, so the file moves with it
+// new address, so the file moves with it. A post stays at the address it has,
+// as others link to it
 export async function updateNote(
   gh: GitHub,
   input: NoteInput
@@ -268,9 +394,13 @@ export async function updateNote(
   if (!input.path || !input.sha) {
     throw new HttpError(400, 'An update needs the live note’s path and sha')
   }
-  const slug = addressFor(input.data.title)
-  const path = `${folders.main}/${slug}.md`
-  checkHeadings(input.body)
+  const kind = kindOf(input.path)
+  const path =
+    kind === 'post'
+      ? input.path
+      : `${folders.note.main}/${addressFor(kind, input.data)}.md`
+  const slug = slugOf(path)
+  check(kind, input)
 
   const live = await getFile(gh, input.path, 'main')
   const target = path === input.path ? live : await getFile(gh, path, 'main')
@@ -279,39 +409,40 @@ export async function updateNote(
   if (target && isOurs(target.text, input) && (path === input.path || !live)) {
     return {
       commit: await mainHead(gh),
-      url: `${site}/notes/${slug}`,
+      url: urlOf(path),
       note: toNote(path, 'main', target.sha, target.text),
     }
   }
-  if (!live) throw new HttpError(404, 'This note isn’t live any more')
+  if (!live) throw new HttpError(404, `This ${kind} isn’t live any more`)
   if (live.sha !== input.sha) throw conflictWith(input.path, 'main', live)
-  if (target && path !== input.path) throw clash(slug)
+  if (target && path !== input.path) throw clash(kind, slug)
 
   const before = read(live.text).data
   const data: NoteData = {
     ...input.data,
-    status: 'published',
+    ...stamp(kind),
+    status: toNote(path, 'main', live.sha, live.text).data.status,
     date: typeof before.date === 'string' ? before.date : input.data.date,
   }
-  const text = format(data, input.body)
+  const text = format(kind, data, input.body)
   const files: FileChange[] = [
     { path, text, sha: path === input.path ? live.sha : undefined },
   ]
   if (path !== input.path) files.push({ path: input.path, sha: live.sha })
-  const images = await carryImages(gh, input.body)
+  const images = await carryImages(gh, text)
   files.push(...images.map(onMain))
 
   const merge = await mergeChange(gh, {
     branch: `write/update-${slug}`,
-    title: input.message?.trim() || `Update note: ${data.title}`,
-    body: `Updates ${site}/notes/${slug}.`,
+    title: input.message?.trim() || `Update ${kind}: ${data.title}`,
+    body: `Updates ${urlOf(path)}.`,
     files,
   })
   await clearImages(gh, images)
   return {
     commit: merge.commit,
     pr: merge.pr,
-    url: `${site}/notes/${slug}`,
+    url: urlOf(path),
     note: toNote(path, 'main', merge.shas[path], text),
   }
 }
@@ -454,6 +585,20 @@ async function getFile(gh: GitHub, path: string, branch: string) {
   }
 }
 
+// The names of a folder’s Markdown files, and of its folders
+async function listFiles(gh: GitHub, folder: string, branch: Branch) {
+  try {
+    const entries = await gh.request<{ name: string }[]>(
+      'GET',
+      `/contents/${folder}?ref=${branch}`
+    )
+    return entries.map(({ name }) => name)
+  } catch (error) {
+    if (error instanceof GitHubError && error.status === 404) return []
+    throw error
+  }
+}
+
 async function putFile(
   gh: GitHub,
   file: {
@@ -488,16 +633,71 @@ function conflictWith(
   branch: Branch,
   current: { sha: string; text: string } | null
 ) {
-  return new HttpError(409, 'This note changed on another device', {
+  return new HttpError(409, `This ${kindOf(path)} changed on another device`, {
     current: current ? toNote(path, branch, current.sha, current.text) : null,
   })
 }
 
-function clash(slug: string) {
+function clash(kind: Kind, slug: string) {
   return new HttpError(
     409,
-    `A live note already has the address /notes/${slug}. A different title gives this one its own`
+    `A live ${kind} already has the address /${siteFolder[kind]}/${slug}. ${
+      kind === 'post'
+        ? 'Give this one its own in Details'
+        : 'A different title gives this one its own'
+    }`
   )
+}
+
+function urlOf(path: string) {
+  return `${site}/${siteFolder[kindOf(path)]}/${slugOf(path)}`
+}
+
+// What going live says of a note or post, and when
+function stamp(kind: Kind) {
+  const date = new Date().toISOString()
+  return kind === 'post'
+    ? { status: 'open' as const, date, lastmod: date }
+    : { status: 'published' as const, date }
+}
+
+// The posts on main and the highest number any has had. The counter has
+// fallen behind the files before, so it’s whichever is higher
+async function postNumbers(gh: GitHub) {
+  const [names, counter] = await Promise.all([
+    listFiles(gh, folders.post.main, 'main'),
+    getFile(gh, lastNumber, 'main'),
+  ])
+  const counted = parseInt(counter?.text ?? '') || 0
+  return {
+    names,
+    counted,
+    sha: counter?.sha,
+    last: Math.max(counted, ...names.map(numberOf)),
+  }
+}
+
+function numberOf(file: string) {
+  return Number(file.match(/(?:^|\/)(\d{4})-[^/]*$/)?.[1] ?? 0)
+}
+
+function pad(number: number) {
+  return String(number).padStart(4, '0')
+}
+
+// What /new-post writes at the top of a post, for one started here, and
+// whatever the site’s build needs that one written by hand left out
+function completePost(data: NoteData, path: string): NoteData {
+  return {
+    theme: '#fcf9f8',
+    tags: [],
+    codepen: false,
+    twitter: false,
+    ...data,
+    lastmod: data.lastmod || data.date,
+    categories: data.categories ?? [],
+    id: numberOf(path) || data.id,
+  }
 }
 
 function isStale(error: unknown) {
@@ -509,14 +709,25 @@ function isStale(error: unknown) {
 function isOurs(text: string, input: NoteInput) {
   const { data, body } = read(text)
   return [
-    { title: input.data.title, body: input.body },
+    { title: input.data.title, body: input.body, details: input.data },
     ...(input.sent ?? []),
-  ].some((sent) => sent.title === data.title && tidy(sent.body) === body)
+  ].some(
+    (sent) =>
+      sent.title === data.title &&
+      tidy(sent.body) === body &&
+      (!sent.details || sameDetails(sent.details, data))
+  )
+}
+
+const statuses: Record<Kind, NoteData['status'][]> = {
+  note: ['published'],
+  post: ['open', 'unlisted', 'closed'],
 }
 
 function toNote(path: string, branch: Branch, sha: string, text: string): Note {
   const { data, body } = read(text)
-  const name = path.replace(/^.*\/|\.md$/g, '')
+  const name = slugOf(path)
+  const status = data.status as NoteData['status']
   return {
     path,
     branch,
@@ -525,14 +736,14 @@ function toNote(path: string, branch: Branch, sha: string, text: string): Note {
       ...data,
       title: typeof data.title === 'string' ? data.title : name,
       date: typeof data.date === 'string' ? data.date : '',
-      status: data.status === 'published' ? 'published' : 'draft',
+      status: statuses[kindOf(path)].includes(status) ? status : 'draft',
     },
     body,
   }
 }
 
-function addressFor(title: string) {
-  const slug = slugify(title)
+function addressFor(kind: Kind, data: NoteData) {
+  const slug = kind === 'post' ? postSlug(data) : slugify(data.title)
   if (!slug) {
     throw new HttpError(
       422,
@@ -540,6 +751,17 @@ function addressFor(title: string) {
     )
   }
   return slug
+}
+
+function check(kind: Kind, input: NoteInput) {
+  if (kind === 'note') return checkHeadings(input.body)
+  const missing = missingFrom(input.data)
+  if (missing.category || missing.summary) {
+    throw new HttpError(
+      422,
+      'A post needs a category and a summary before it goes on the site'
+    )
+  }
 }
 
 // The Process notes action takes the first line starting with “# ” out of a
@@ -557,13 +779,20 @@ function checkHeadings(body: string) {
 }
 
 // The same schema the build uses, so a note the app writes can’t fail it
-function format(data: NoteData, body: string) {
-  if (!data.title?.trim()) throw new HttpError(422, 'A note needs a title')
-  const result = noteSchema.safeParse({ ...data, content: body })
+function format(kind: Kind, data: NoteData, body: string) {
+  if (!data.title?.trim()) throw new HttpError(422, `A ${kind} needs a title`)
+  const schema = kind === 'post' ? postSchema : noteSchema
+  // An empty detail is left out of the file, so it’s left out here
+  const result = schema.safeParse({
+    ...Object.fromEntries(
+      Object.entries(data).filter(([, value]) => value !== '')
+    ),
+    content: body,
+  })
   if (!result.success) {
     throw new HttpError(
       422,
-      `The site wouldn’t build with this note: ${result.error.issues
+      `The site wouldn’t build with this ${kind}: ${result.error.issues
         .map(
           (issue: { path: PropertyKey[]; message: string }) =>
             `${issue.path.join('.')} ${issue.message}`
@@ -571,7 +800,7 @@ function format(data: NoteData, body: string) {
         .join(', ')}`
     )
   }
-  return write(data, body)
+  return write(data, body, kind)
 }
 
 // A new file on main, without the sha it has on the drafts branch

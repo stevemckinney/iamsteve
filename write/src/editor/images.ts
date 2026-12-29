@@ -24,21 +24,24 @@ const images = Facet.define<Images, Images | null>({
 })
 
 // An image on a line of its own, at its address on the site
-const line = /^!\[([^\]]*)\]\(\/images\/notes\/([\w-]+\.\w+)\)\s*$/
+const line = /^!\[([^\]]*)\]\((\/images\/(?:notes|blog)\/[\w@.-]+\.\w+)\)\s*$/
+
+// Where the app shows an image from, by its address on the site. A note’s are
+// at /api/images and a post’s at /api/images/blog
+export function imageSource(src: string) {
+  return src.replace(/^\/images\/(notes\/)?/, '/api/images/')
+}
 
 class Preview extends WidgetType {
-  constructor(
-    readonly file: string,
-    readonly alt: string
-  ) {
+  constructor(readonly src: string, readonly alt: string) {
     super()
   }
   eq(other: Preview) {
-    return other.file === this.file && other.alt === this.alt
+    return other.src === this.src && other.alt === this.alt
   }
   toDOM() {
     const img = document.createElement('img')
-    img.src = `/api/images/${this.file}`
+    img.src = imageSource(this.src)
     img.alt = this.alt
     img.className = 'cm-image'
     return img

@@ -1,12 +1,30 @@
+import type { Kind } from './kinds'
+
 // Drafts live on the drafts branch as notes/<file>.md, and live notes on main
-// as content/notes/<slug>.md, the same split /new-note and /publish use
+// as content/notes/<slug>.md, the same split /new-note and /publish use. A
+// post is posts/<number>-<slug>.md, then content/blog/<number>-<slug>.md
 export type Branch = 'drafts' | 'main'
 
-export interface NoteData {
+// What’s said about a note or post beside its title and text. A note only has
+// a summary
+export interface Details {
+  summary?: string | null
+  // For search engines, which get the summary without it
+  metadesc?: string
+  categories?: string[]
+  // The featured image, on the post and on its cards
+  large?: string
+  medium?: string
+}
+
+export interface NoteData extends Details {
   title: string
   date: string
-  status: 'draft' | 'published'
-  summary?: string | null
+  // A note’s published, and a post’s open, or unlisted when it’s only there
+  // for those with its address
+  status: 'draft' | 'published' | 'open' | 'unlisted' | 'closed'
+  // A post’s address, when it isn’t the one its title makes
+  fileroot?: string
   [key: string]: unknown
 }
 
@@ -28,6 +46,11 @@ export interface Link {
   date: string
 }
 
+// A post on the site, as the list shows it. Its text loads as it opens, as all
+// of them together are a megabyte
+export type Post = Omit<Note, 'body'>
+
+// Drafts of both kinds, and the notes on the site
 export interface NoteList {
   drafts: Note[]
   live: Note[]
@@ -36,6 +59,8 @@ export interface NoteList {
 // What the app sends to save or publish: the note as it is now, and the file
 // it started from, if it has one yet
 export interface NoteInput {
+  // Which it is, for one with no file yet
+  kind?: Kind
   path?: string
   sha?: string
   data: NoteData
@@ -52,6 +77,7 @@ export interface NoteInput {
 export interface Sent {
   title: string
   body: string
+  details?: Details
 }
 
 export interface Merge {
