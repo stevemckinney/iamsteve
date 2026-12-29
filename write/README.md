@@ -71,6 +71,8 @@ Once, in this order, so the address is never open:
 5. Create a fine-grained GitHub token for `stevemckinney/iamsteve` only: Contents and Pull requests to read and write, and Deployments to read.
 6. Deploy with `pnpm run deploy`, after `pnpm exec wrangler login` the first time. Then store the token with `pnpm exec wrangler secret put GITHUB_TOKEN`, and the email address on your GitHub account with `pnpm exec wrangler secret put ACCESS_EMAIL`. The Worker answers that address alone, and as a secret it stays out of this public repository. Proofreading needs an Anthropic API key, stored with `pnpm exec wrangler secret put ANTHROPIC_API_KEY`.
 
+Cloudflare can deploy it as well, for when you’re away from your machine. The Worker’s Build settings have a trigger, “Only when Steve asks”, which checks, builds and deploys `main`. It watches a branch that doesn’t exist, `only-when-asked`, so a push never starts it: it’s started through Cloudflare’s API. It reads Loupe with a GitHub token of its own, `LOUPE_GITHUB_TOKEN` in the build’s variables, which runs out after a year.
+
 On the iPhone, open the address in Safari and add it to the Home Screen. The site’s typefaces come from its Adobe Fonts kit, which needs `write.iamsteve.me` in its web project’s domains; until then the app uses the system’s.
 
 ## Icons
@@ -83,4 +85,4 @@ The icon is the pencil from the site’s icon set, green `#092E24` on `#FCF9F8` 
 - The Worker answers only at `write.iamsteve.me`. Its workers.dev and preview addresses are off, as they’d sit outside Access.
 - The GitHub token is a Worker secret, never in the repo or the browser.
 - The Worker writes only `notes/*.md`, `posts/*.md`, `images/notes/*` and `posts/images/*` on the drafts branch, and `content/notes/*.md`, `content/blog/*.md`, `public/images/notes/*`, `public/images/blog/*` and `.current-post-id` on main, and takes changes only as JSON from its own page.
-- It deploys from your machine, so nothing in the repo’s CI holds a Cloudflare token.
+- It deploys from your machine, or from Cloudflare when a build’s started there, so nothing on GitHub holds a Cloudflare token.
