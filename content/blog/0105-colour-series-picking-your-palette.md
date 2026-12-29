@@ -4,11 +4,11 @@ date: '2015-12-15T07:28:00+00:00'
 lastmod: '2018-03-07T13:17:26+00:00'
 summary: 'Part one of the colour series. Colour theory is only a starting point — this post walks through what to actually consider when picking a 5-colour palette for a project.'
 metadesc: 'How to choose an effective colour for your website project. From colours that represent your project to ones that help readability.'
-theme: '#f9f3f1'
+theme: '#024b3d'
 tags: ['Design']
 categories: ['Design']
-large: /images/blog/colour-series-featured-image-large.svg
-medium: /images/blog/colour-series-featured-image-medium.svg
+large: '/images/blog/colour-swatches-featured-image.svg'
+medium: '/images/blog/colour-swatches-featured-image-medium.svg'
 ogImage: '/opengraph-image.png'
 status: 'open'
 id: 105

@@ -4,12 +4,12 @@ date: '2016-08-16T06:30:00+00:00'
 lastmod: '2017-10-13T19:12:59+00:00'
 summary: 'A collection of websites using tab bar-style navigation as an alternative to the hamburger. Engagement improves when apps move away from hidden navigation.'
 metadesc: 'A list of website inspiration to move away from the traditional approach of the hamburger menu. Lots of iOS tab bar style examples.'
-theme: '#edf7f3'
+theme: '#bee0d6'
 tags: ['Design']
 categories: ['Design']
 images: ['/images/blog/hamburger-alternatives-featured-image1.png']
-large: '/images/blog/hamburger-alternatives-featured-image1.png'
-medium: '/images/blog/hamburger-alternatives-featured-image-medium1.png'
+large: '/images/blog/hamburger-alternatives-featured-image.svg'
+medium: '/images/blog/hamburger-alternatives-featured-image-medium.svg'
 ogImage: '/opengraph-image.png'
 status: 'open'
 id: 139
