@@ -38,7 +38,7 @@ That’s at http://localhost:4173. Open it, reload it, then lose the signal and 
 
 ## Before you push
 
-Run `pnpm typecheck`, `pnpm test` and `pnpm build`, which take ten seconds between them. Then stop there. Merging doesn’t put Write live, as Steve does that from their Mac. Never run `pnpm run deploy` unless they’ve asked you to.
+Run `pnpm typecheck`, `pnpm test` and `pnpm build`, which take ten seconds between them. Then stop there. Merging doesn’t put Write live. Never run `pnpm run deploy`, or start its build on Cloudflare, unless Steve’s asked you to.
 
 ## Easily mistaken
 
