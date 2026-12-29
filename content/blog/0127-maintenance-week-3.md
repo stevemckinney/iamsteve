@@ -4,7 +4,7 @@ date: '2016-05-24T06:30:00+00:00'
 lastmod: '2017-02-09T07:33:13+00:00'
 summary: 'Maintenance week #3 — fixing bugs, updating grammar, improving older posts, and adding featured images. A rundown of what was done this week.'
 metadesc: 'Maintenance weeks are where detail website tasks, instead of a regular post. I spend time fixing bugs, updating grammar and posts in general, as well as adding featured images.'
-theme: '#f7c5a8'
+theme: '#fcf9f8'
 tags: ['Website']
 categories: ['Website']
 images: ['/images/blog/maintenance-week-featured-image@2x.png']
