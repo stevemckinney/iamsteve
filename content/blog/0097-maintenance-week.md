@@ -4,7 +4,7 @@ date: '2015-10-20T06:30:00+00:00'
 lastmod: '2017-02-09T07:32:48+00:00'
 summary: 'The first maintenance week — going back to refine and update older posts rather than writing something new. A list of what was changed and why.'
 metadesc: 'When you have an active blog, this is something you have to do as articles can become out of date or new information becomes available.'
-theme: '#fcf9f8'
+theme: '#fff8e2'
 tags: ['Website']
 categories: ['Website']
 images: ['/images/blog/maintenance-week-featured-image@2x.png']

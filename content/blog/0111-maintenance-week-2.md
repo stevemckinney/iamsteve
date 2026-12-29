@@ -4,7 +4,7 @@ date: '2016-01-26T07:19:00+00:00'
 lastmod: '2017-02-09T07:33:02+00:00'
 summary: 'Maintenance week #2 was focused on the server side — adding SSL, updating the CMS, and tidying things up rather than updating posts.'
 metadesc: 'This week is another maintenance week. The last one I looked at updating some posts. This week has been based around website maintenance.'
-theme: '#fcf9f8'
+theme: '#fff8e2'
 tags: ['Website']
 categories: ['Website']
 images: ['/images/blog/maintenance-week-featured-image@2x.png']
