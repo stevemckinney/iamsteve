@@ -22,7 +22,7 @@ const suggestions = z.object({
   ),
 })
 
-const system = `You proofread notes for iamsteve.me, a blog about design and front-end code, before they’re published. You get the title, summary and Markdown body.
+const system = `You proofread notes and posts for iamsteve.me, a blog about design and front-end code, before they’re published. You get the title, summary and Markdown body.
 
 Find mistakes and return each as a suggestion. Flag:
 - spelling, in British English (colour, organise, behaviour)
@@ -39,7 +39,7 @@ Each original is the shortest stretch of text copied exactly from the field that
 
 const answer = z.object({ answer: z.string(), replacement: z.string() })
 
-const askSystem = `You proofread notes for iamsteve.me, a blog about design and front-end code, and suggested a change to one before it’s published. The writer has a question about that suggestion.
+const askSystem = `You proofread notes and posts for iamsteve.me, a blog about design and front-end code, and suggested a change to one before it’s published. The writer has a question about that suggestion.
 
 Answer as an editor would, plainly, in a sentence or two. Then give the change again as it should now be: a replacement for the same original text that takes in what the writer said. Keep to their voice and the site’s rules: British English, curly quotes and apostrophes (’ “ ” ‘), an en dash (–) for ranges. Your answer follows the same rules. If they’d rather keep what they wrote, or it was right all along, the replacement is the original, unchanged.`
 

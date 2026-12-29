@@ -16,12 +16,20 @@ import {
   Status,
 } from '@parchment/loupe/ui'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import {
+  detailsOf,
+  missingFrom,
+  postSlug,
+  sameDetails,
+} from '../../shared/details'
+import { kindOf, siteFolder, slugOf, type Kind } from '../../shared/kinds'
 import { slugify } from '../../shared/slug'
 import type { Note, NoteData, Sent, Suggestion } from '../../shared/types'
 import { longDate } from '../dates'
 import { glass } from '../glass'
 import { api, ApiError, type Published } from '../api'
 import { checkBody } from '../check'
+import { DetailsSheet, type Change } from '../details-sheet'
 import {
   findComponent,
   writeComponent,
@@ -54,52 +62,60 @@ import {
   replacePath,
 } from '../router'
 import { holdNote, useOnline } from '../offline'
-import { addressOf, noteAddress, type Route } from '../routes'
-import { findNote, replaceNote, useNotes } from '../store'
+import { addressOf, listOf, noteAddress, type Route } from '../routes'
+import { findNote, isLivePost, openPost, replaceNote, useNotes } from '../store'
 import { PublishScreen } from './publish'
 
 type NoteRoute = Extract<Route, { name: 'note' }>
 
 export function NoteScreen({ route }: { route: NoteRoute }) {
-  const { list, error } = useNotes()
+  const notes = useNotes()
+  const { path } = route
+  const kind = kindOf(route.key)
   // The note it opened with. Once open, the screen stays on it as it moves,
   // from a new note to a draft and from a draft to the site
   const [opened, setOpened] = useState<{
     remote: Note | null | undefined
   } | null>(null)
+  // A post on the site loads by itself, as it’s opened
+  const [openError, setOpenError] = useState<ApiError | null>(null)
+  useEffect(() => {
+    if (path && isLivePost(path)) openPost(path).catch(setOpenError)
+    // Only the one it opened on, as the screen keeps hold of it from there
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   if (opened) return <Writer route={route} remote={opened.remote} />
 
   // A saved note waits for the list, so it opens on what GitHub has and saves
   // to the same file. Only if the list can’t load does a copy kept here open
   // without it
+  const onBlog = path && isLivePost(path)
+  const loaded = onBlog ? path in notes.opened : notes.list
+  const error = onBlog ? openError : notes.error
   const local = readLocal(route.key)
-  if (route.path && !list && !(error && local)) {
+  if (path && !loaded && !(error && local)) {
     return (
-      <Frame>
+      <Frame kind={kind}>
         {error ? (
-          <Alert tone="danger" title="Couldn’t load this note">
+          <Alert tone="danger" title={`Couldn’t load this ${kind}`}>
             {error.message}
           </Alert>
         ) : (
           <ProgressBar
             isIndeterminate
-            aria-label="Loading the note"
+            aria-label={`Loading the ${kind}`}
             className="mt-10"
           />
         )}
       </Frame>
     )
   }
-  const remote = !route.path
-    ? null
-    : list
-    ? findNote(route.path) ?? null
-    : undefined
-  if (route.path && list && !remote && !local) {
+  const remote = !path ? null : loaded ? findNote(path) ?? null : undefined
+  if (path && loaded && !remote && !local) {
     return (
-      <Frame>
+      <Frame kind={kind}>
         <p className="mt-10 text-body text-muted">
-          This note isn’t here any more.
+          This {kind} isn’t here any more.
         </p>
       </Frame>
     )
@@ -108,16 +124,16 @@ export function NoteScreen({ route }: { route: NoteRoute }) {
   return null
 }
 
-function Frame({ children }: { children: React.ReactNode }) {
+function Frame({ kind, children }: { kind: Kind; children: React.ReactNode }) {
   return (
     <main className="mx-auto max-w-2xl px-4 pt-[max(env(safe-area-inset-top),1rem)] md:px-10">
       <Link
-        href="/"
+        href={listOf[kind]}
         routerOptions={{ back: true }}
         className="[--link-underline:transparent] flex items-center gap-1 text-control"
       >
         <ChevronLeft />
-        Notes
+        {kind === 'post' ? 'Blog' : 'Notes'}
       </Link>
       {children}
     </main>
@@ -189,7 +205,9 @@ function begin(route: NoteRoute, remote: Note | null | undefined): Start {
     local &&
     remote &&
     local.data.title === remote.data.title &&
-    local.body === remote.body
+    local.body === remote.body &&
+    sameDetails(local.data, remote.data) &&
+    (local.data.fileroot ?? '') === (remote.data.fileroot ?? '')
   ) {
     clearLocal(route.key)
     local = null
@@ -233,6 +251,8 @@ function Writer({
   route: NoteRoute
   remote: Note | null | undefined
 }) {
+  const kind = kindOf(route.key)
+  const isPost = kind === 'post'
   const [start] = useState(() => begin(route, remote))
   const [base, setBaseState] = useState<Note | null>(start.base)
   const [title, setTitleState] = useState(start.data.title)
@@ -261,6 +281,8 @@ function Writer({
   } | null>(null)
   const [unpublishing, setUnpublishing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  // A post’s details, open to look at or because Publish needs one of them
+  const [detailing, setDetailing] = useState<'open' | 'asked' | null>(null)
   const [imageProblem, setImageProblem] = useState<string | null>(null)
   const picker = useRef<HTMLInputElement>(null)
   // For a change made from the publish screen, which reads the note’s refs
@@ -318,8 +340,10 @@ function Writer({
   }, [showing])
 
   const isLive = base?.branch === 'main'
-  const slug = slugify(title)
-  const liveSlug = isLive ? base!.path.replace(/^.*\/|\.md$/g, '') : null
+  const liveSlug = isLive ? slugOf(base!.path) : null
+  const slug = !isPost
+    ? slugify(title)
+    : liveSlug ?? postSlug({ title, fileroot: data.current.fileroot })
 
   function setConflict(note: Note | null | undefined) {
     conflictRef.current = note
@@ -376,11 +400,16 @@ function Writer({
     if (!titleRef.current.trim()) return setStatus('untitled')
     const sent = version.current
     const first = !baseRef.current
-    const attempt = { title: titleRef.current, body: body.current }
+    const attempt: Sent = {
+      title: titleRef.current,
+      body: body.current,
+      details: detailsOf(data.current),
+    }
     const run = (async () => {
       setStatus('saving')
       try {
         const note = await api.save({
+          kind,
           path: baseRef.current?.path,
           sha: baseRef.current?.sha,
           data: { ...data.current, title: attempt.title },
@@ -389,7 +418,12 @@ function Writer({
         })
         unanswered.current = []
         replaceNote(baseRef.current, note)
-        data.current = { ...note.data, title: titleRef.current }
+        data.current = {
+          ...note.data,
+          ...detailsOf(data.current),
+          fileroot: data.current.fileroot,
+          title: titleRef.current,
+        }
         setBase(note)
         saved.current = sent
         if (first) {
@@ -496,15 +530,12 @@ function Writer({
       return editTitle(titleRef.current.replace(original, () => replacement))
     }
     if (field === 'summary') {
-      data.current = {
-        ...data.current,
+      return editDetails({
         summary: (data.current.summary ?? '').replace(
           original,
           () => replacement
         ),
-      }
-      changed()
-      return refresh()
+      })
     }
     const at = body.current.indexOf(original)
     if (at < 0 || !view.current) return
@@ -512,6 +543,12 @@ function Writer({
       changes: { from: at, to: at + original.length, insert: replacement },
       userEvent: 'input.proofread',
     })
+    refresh()
+  }
+
+  function editDetails(change: Change) {
+    data.current = { ...data.current, ...change }
+    changed()
     refresh()
   }
 
@@ -578,6 +615,7 @@ function Writer({
       throw new Error(`${file.name} is over 10MB`)
     }
     const { src } = await api.image({
+      kind,
       name: slugify(titleRef.current).slice(0, 60) || 'image',
       type: file.type,
       data: await toBase64(file),
@@ -594,8 +632,9 @@ function Writer({
 
   async function send(mode: 'publish' | 'update', message: string) {
     const note = await settle()
-    await checkBody(body.current)
+    await checkBody(body.current, kind)
     const input = {
+      kind,
       path: note?.path,
       sha: note?.sha,
       data: { ...data.current, title: titleRef.current },
@@ -618,7 +657,11 @@ function Writer({
     replaceNote(baseRef.current, result.note)
     clearLocal(key.current)
     rekey(result.note.path)
-    data.current = { ...result.note.data, title: titleRef.current }
+    data.current = {
+      ...result.note.data,
+      ...detailsOf(data.current),
+      title: titleRef.current,
+    }
     unanswered.current = []
     setBase(result.note)
     // On the publish screen, its address follows the note’s new one
@@ -741,6 +784,11 @@ function Writer({
     afterKeyboard(() => setInserting({ spec, editing }))
   }
 
+  function openDetails() {
+    if (isTouch) hideKeyboard()
+    afterKeyboard(() => setDetailing('open'))
+  }
+
   // On a phone, undo and redo take the title’s place in the header while the
   // keyboard’s up, as there isn’t the room for both
   const isWriting = useKeyboardUp()
@@ -762,16 +810,21 @@ function Writer({
   const publishScreen = route.view !== 'note' && (
     <PublishScreen
       view={route.view}
+      kind={kind}
       mode={started ? publishMode.current : isLive ? 'update' : 'publish'}
       title={title}
       slug={slug}
       liveSlug={liveSlug}
-      summary={data.current.summary}
+      details={data.current}
       body={body.current}
       live={started ? publishedFrom.current : isLive ? base : null}
       phase={publishing.phase}
       online={online}
+      onDetails={() => setDetailing('open')}
       onPublish={(message) => {
+        const missing = missingFrom(data.current)
+        if (isPost && (missing.category || missing.summary))
+          return setDetailing('asked')
         publishMode.current = isLive ? 'update' : 'publish'
         publishedFrom.current = isLive ? base : null
         void publishing.start(() => send(publishMode.current, message))
@@ -794,6 +847,18 @@ function Writer({
   return (
     <>
       {publishScreen}
+      {isPost && (
+        <DetailsSheet
+          isOpen={detailing !== null}
+          asked={detailing === 'asked'}
+          data={data.current}
+          title={title}
+          isLive={isLive}
+          onChange={editDetails}
+          uploadImage={uploadImage}
+          onClose={() => setDetailing(null)}
+        />
+      )}
       <div
         ref={frame}
         hidden={route.view !== 'note'}
@@ -816,9 +881,9 @@ function Writer({
             <div className="mx-auto grid max-w-3xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2 md:px-6">
               <div className="flex items-center gap-2">
                 <Link
-                  href="/"
+                  href={listOf[kind]}
                   routerOptions={{ back: true }}
-                  aria-label="Notes"
+                  aria-label={isPost ? 'Blog' : 'Notes'}
                   className={`[--link-underline:transparent] grid size-11 place-items-center rounded-full text-control ${glass}`}
                 >
                   <ChevronLeft />
@@ -869,9 +934,12 @@ function Writer({
                           <MenuSeparator />
                         </>
                       )}
+                      {isPost && (
+                        <MenuItem onAction={openDetails}>Details</MenuItem>
+                      )}
                       {isLive && (
                         <MenuItem
-                          href={`https://iamsteve.me/notes/${liveSlug}`}
+                          href={`https://iamsteve.me/${siteFolder[kind]}/${liveSlug}`}
                           target="_blank"
                         >
                           Open on iamsteve.me
@@ -1083,8 +1151,8 @@ function Writer({
           <Dialog>
             <DialogHeading>
               {conflict
-                ? 'This note changed on another device'
-                : 'This note was moved or deleted on another device'}
+                ? `This ${kind} changed on another device`
+                : `This ${kind} was moved or deleted on another device`}
             </DialogHeading>
             <p className="mt-2 text-body">
               {conflict

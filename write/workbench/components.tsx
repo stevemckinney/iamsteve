@@ -129,7 +129,7 @@ export function Rows() {
     <Page>
       <Group header="Header" footer="A footer, for what the rows mean.">
         <Row>
-          <Address slug="hanging-punctuation-in-a-text-field" />
+          <Address kind="note" slug="hanging-punctuation-in-a-text-field" />
         </Row>
         <Row label="Words">
           <span className="text-muted tabular-nums">1,204</span>

@@ -5,7 +5,9 @@ import {
   deleteDraft,
   findDeploy,
   listNotes,
+  listPosts,
   publishDraft,
+  readPost,
   saveDraft,
   unpublishNote,
   updateNote,
@@ -16,11 +18,13 @@ import type { Proofreader } from './proofread'
 import { findTweet } from './tweet'
 
 // Only these files, so nothing the app sends can reach the rest of the repo
-const draftPath = z.string().regex(/^notes\/[^/\\]+\.md$/)
-const livePath = z.string().regex(/^content\/notes\/[^/\\]+\.md$/)
+const draftPath = z.string().regex(/^(notes|posts)\/[^/\\]+\.md$/)
+const livePath = z.string().regex(/^content\/(notes|blog)\/[^/\\]+\.md$/)
+const kind = z.enum(['note', 'post'])
 const sha = z.string().regex(/^[0-9a-f]{40}$/)
 // Up to 10MB of image, which base64 makes a third bigger
 const image = z.object({
+  kind: kind.optional().default('note'),
   name: z.string().regex(/^[a-z0-9-]{1,80}$/),
   type: z.enum(Object.keys(types) as [ImageType, ...ImageType[]]),
   data: z
@@ -28,21 +32,42 @@ const image = z.object({
     .max(14_000_000)
     .regex(/^[A-Za-z0-9+/]+=*$/),
 })
-const imageFile = /^\/api\/images\/([\w-]+\.(png|jpg|gif|webp|avif))$/
+const imageFile =
+  /^\/api\/images\/(blog\/)?([\w@.-]+\.(png|jpe?g|gif|webp|avif|svg))$/
+const postFile = /^\/api\/posts\/([^/]+\.md)$/
+
+const details = z.object({
+  summary: z.string().nullable().optional(),
+  metadesc: z.string().optional(),
+  categories: z.array(z.string()).optional(),
+  large: z.string().optional(),
+  medium: z.string().optional(),
+})
 
 const data = z.looseObject({
+  ...details.shape,
   title: z.string(),
   date: z.string().optional().default(''),
-  status: z.enum(['draft', 'published']).optional().default('draft'),
-  summary: z.string().nullable().optional(),
+  status: z
+    .enum(['draft', 'published', 'open', 'unlisted', 'closed'])
+    .optional()
+    .default('draft'),
+  fileroot: z.string().optional(),
 })
 const draftInput = z.object({
+  kind: kind.optional(),
   path: draftPath.optional(),
   sha: sha.optional(),
   data,
   body: z.string(),
   sent: z
-    .array(z.object({ title: z.string(), body: z.string() }))
+    .array(
+      z.object({
+        title: z.string(),
+        body: z.string(),
+        details: details.optional(),
+      })
+    )
     .max(5)
     .optional(),
   message: z.string().max(200).optional(),
@@ -55,7 +80,7 @@ const liveInput = z.object({
   message: z.string().max(200).optional(),
 })
 
-// What Claude proofreads: the note as it stands
+// What Claude proofreads: the note or post as it stands
 const note = z.object({
   title: z.string().max(300),
   summary: z.string().max(1000).nullable().optional(),
@@ -73,6 +98,8 @@ export async function handle(
     switch (`${request.method} ${url.pathname}`) {
       case 'GET /api/notes':
         return json(await listNotes(gh))
+      case 'GET /api/posts':
+        return json(await listPosts(gh))
       case 'GET /api/links':
         return json(await listLinks(gh))
       case 'GET /api/tweet':
@@ -136,15 +163,30 @@ export async function handle(
     }
     const file = url.pathname.match(imageFile)
     if (request.method === 'GET' && file) {
-      const found = await findImage(gh, file[1])
-      const type = Object.entries(types).find(([, ext]) => ext === file[2])!
+      const [, blog, name, extension] = file
+      const found = await findImage(gh, blog ? 'post' : 'note', name)
+      const type = Object.entries(types).find(
+        ([, ext]) => ext === extension.replace('jpeg', 'jpg')
+      )!
       return new Response(found.body, {
         headers: {
           'Content-Type': type[0],
-          // Named for what’s in it, so it never changes
-          'Cache-Control': 'private, max-age=31536000, immutable',
+          // One the app named is for what’s in it, so it never changes. One
+          // named by hand can
+          'Cache-Control': /-[0-9a-f]{8}\.\w+$/.test(name)
+            ? 'private, max-age=31536000, immutable'
+            : 'private, max-age=60',
+          // An SVG opened by itself can’t run anything as the app
+          'Content-Security-Policy':
+            "default-src 'none'; style-src 'unsafe-inline'; sandbox",
         },
       })
+    }
+    const post = url.pathname.match(postFile)
+    if (request.method === 'GET' && post) {
+      const name = decodeURIComponent(post[1])
+      if (/[/\\]/.test(name)) throw new HttpError(400, 'Not a post')
+      return json(await readPost(gh, `content/blog/${name}`))
     }
     const deploy = url.pathname.match(/^\/api\/deploys\/([0-9a-f]{40})$/)
     if (request.method === 'GET' && deploy) {

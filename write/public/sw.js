@@ -1,7 +1,7 @@
 // Lets the app open without a signal.
 //
-// It keeps the page and its files from the first visit. Pages and the list of
-// notes come from the network first, so Cloudflare Access can still ask to
+// It keeps the page and its files from the first visit. Pages, the lists of
+// notes and posts, and the posts opened come from the network first, so Cloudflare Access can still ask to
 // sign in, and from the cache only when there’s no network, or for a page,
 // when the network’s taken three seconds without answering. The built files
 // in /assets have a hash in their names, so a cached one is never out of date
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     // Every address is the same page, which works out the route itself
     event.respondWith(fromNetwork(request, new Request('/'), 3000))
-  } else if (url.pathname === '/api/notes') {
+  } else if (/^\/api\/(notes|posts)(\/|$)/.test(url.pathname)) {
     event.respondWith(fromNetwork(request, request))
   } else if (url.pathname.startsWith('/assets/')) {
     event.respondWith(fromCache(request))

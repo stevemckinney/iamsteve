@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { kindOf } from '../shared/kinds'
 import { api, ApiError } from './api'
 import { clearLocal, readAllLocal, readLocal } from './local'
 import { replaceNote } from './store'
@@ -51,6 +52,7 @@ export function syncDrafts() {
       if (!local.data.title.trim()) continue
       try {
         const note = await api.save({
+          kind: kindOf(local.key),
           path: local.base?.path,
           sha: local.base?.sha,
           data: local.data,

@@ -6,10 +6,12 @@ import type {
   Note,
   NoteInput,
   NoteList,
+  Post,
   Proofread,
   Question,
   Suggestion,
 } from '../shared/types'
+import type { Kind } from '../shared/kinds'
 import type { Tweet } from '../shared/tweet'
 
 export class ApiError extends Error {
@@ -77,6 +79,12 @@ function queue<T>(send: () => Promise<T>) {
 
 export const api = {
   list: () => call<NoteList>('GET', '/notes'),
+  posts: () => call<Post[]>('GET', '/posts'),
+  post: (path: string) =>
+    call<Note>(
+      'GET',
+      `/posts/${encodeURIComponent(path.replace(/^.*\//, ''))}`
+    ),
   links: () => call<Link[]>('GET', '/links'),
   save: (input: NoteInput) => queue(() => call<Note>('PUT', '/drafts', input)),
   remove: (note: { path: string; sha: string; title?: string }) =>
@@ -87,7 +95,7 @@ export const api = {
     queue(() => call<Published>('POST', '/unpublish', note)),
   update: (input: NoteInput) =>
     queue(() => call<Published>('PUT', '/live', input)),
-  image: (input: { name: string; type: string; data: string }) =>
+  image: (input: { kind: Kind; name: string; type: string; data: string }) =>
     queue(() => call<{ src: string }>('POST', '/images', input)),
   proofread: (input: Proofread) =>
     call<{ suggestions: Suggestion[] }>('POST', '/proofread', input),

@@ -1,8 +1,30 @@
 import { parse, stringify } from 'yaml'
+import type { Kind } from '../shared/kinds'
 
-// The order /new-note writes them in. Anything else a note has keeps its
+// The order /new-note and /new-post write them in. Anything else keeps its
 // place after these
-const order = ['title', 'date', 'status', 'summary']
+const orders = {
+  note: ['title', 'date', 'status', 'summary'],
+  post: [
+    'title',
+    'date',
+    'lastmod',
+    'summary',
+    'metadesc',
+    'theme',
+    'tags',
+    'categories',
+    'images',
+    'large',
+    'medium',
+    'ogImage',
+    'status',
+    'codepen',
+    'twitter',
+    'id',
+    'fileroot',
+  ],
+}
 
 export function read(text: string) {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/)
@@ -37,7 +59,12 @@ function parseData(yaml: string): Record<string, unknown> {
 
 // Written as /new-note writes a note, and as Prettier leaves one: single
 // quotes, with a straight quote inside doubled, and status bare
-export function write(data: Record<string, unknown>, body: string) {
+export function write(
+  data: Record<string, unknown>,
+  body: string,
+  kind: Kind = 'note'
+) {
+  const order = orders[kind]
   const keys = [
     ...order.filter((key) => key in data),
     ...Object.keys(data).filter((key) => !order.includes(key)),
@@ -48,10 +75,10 @@ export function write(data: Record<string, unknown>, body: string) {
     // An empty value stays as it was written, such as a summary to fill in
     if (value === null) return `${key}:`
     if (typeof value === 'string') {
-      return key === 'status'
-        ? `${key}: ${value}`
-        : `${key}: '${value.replace(/\s*\r?\n\s*/g, ' ').replace(/'/g, "''")}'`
+      return key === 'status' ? `${key}: ${value}` : `${key}: ${quote(value)}`
     }
+    if (Array.isArray(value) && value.every((item) => typeof item === 'string'))
+      return `${key}: [${value.map(quote).join(', ')}]`
     if (typeof value === 'number' || typeof value === 'boolean') {
       return `${key}: ${value}`
     }
@@ -59,6 +86,10 @@ export function write(data: Record<string, unknown>, body: string) {
   })
   const text = tidy(body)
   return `---\n${lines.join('\n')}\n---\n${text ? `\n${text}\n` : ''}`
+}
+
+function quote(text: string) {
+  return `'${text.replace(/\s*\r?\n\s*/g, ' ').replace(/'/g, "''")}'`
 }
 
 // The blank line after the frontmatter and the file’s last newline belong to

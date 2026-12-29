@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check a change to Write, the app for writing notes, by writing, losing the signal and publishing on its stand-in for GitHub, and trying to break it. Use before shipping any change in write/, or to a file of the site’s that it’s made from, but not for words alone.
+description: Check a change to Write, the app for writing notes and posts, by writing, losing the signal and publishing on its stand-in for GitHub, and trying to break it. Use before shipping any change in write/, or to a file of the site’s that it’s made from, but not for words alone.
 ---
 
 Steve writes here on a phone, wherever they are, so the worst it can do is lose words. Neither Vercel nor GitHub builds this folder, so nothing’s checked for you. Use what you changed as they would, then try to break it. A small change only needs the parts that could prove it wrong.
@@ -12,7 +12,7 @@ pnpm install
 pnpm dev
 ```
 
-Leave the second going in the background. The app’s at http://localhost:5173, on a stand-in for GitHub with two sample drafts and the site’s own notes, so nothing you do reaches the real one. Each step of the app is also at `/workbench/` by itself, and `README.md` says how it should all behave.
+Leave the second going in the background. The app’s at http://localhost:5173, on a stand-in for GitHub with three sample drafts and the site’s own notes and posts, so nothing you do reaches the real one. Each step of the app is also at `/workbench/` by itself, and `README.md` says how it should all behave.
 
 ## Try
 
@@ -22,6 +22,7 @@ Leave the second going in the background. The app’s at http://localhost:5173, 
 - Type, and straight away close the tab, reload, or lose the signal. Lose it and go back to the list, too. Every word should be there when you’re back, and in http://localhost:5173/api/notes a few seconds after there’s a signal.
 - The same note open in two browsers, as if on two devices, and changed in both. It should ask which to keep.
 - Publish a draft, change it now it’s live and publish that, then unpublish it. A merge takes nine seconds to go live here.
+- The same with a post, under Blog, with its Details: leave out its summary, and give it an address and a featured image.
 - Paste an image, and type a list, a quote and `[[`. Then only a keyboard, and Safari’s engine, which is `webkit2gtk-driver` from apt where there’s no Safari.
 
 ## With no signal

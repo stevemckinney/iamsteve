@@ -87,6 +87,6 @@ describe('components', () => {
     const found = findComponent(text, text.indexOf('Sunsets'))!
     expect(found.values.props).toEqual(values.props)
     expect(found.values.text).toBe(values.text)
-    await expect(checkBody(text)).resolves.toBeUndefined()
+    await expect(checkBody(text, 'note')).resolves.toBeUndefined()
   })
 })

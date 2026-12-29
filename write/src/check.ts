@@ -1,14 +1,15 @@
 import { findHeading } from '../../lib/note-heading.mjs'
+import type { Kind } from '../shared/kinds'
 import { ApiError } from './api'
 
 // The site builds notes with MDX, which stops at markup it can’t read, such
 // as a tag left open or a curly quote round a prop, and with it the whole
 // site’s build. So a note is compiled here before it goes to main. Loaded
 // only to publish, as MDX’s compiler outweighs the rest of the app
-export async function checkBody(body: string) {
+export async function checkBody(body: string, kind: Kind) {
   // The same rule the Worker holds a note to, here so it shows before
-  // anything is sent
-  const heading = findHeading(body)
+  // anything is sent. A post keeps such a line
+  const heading = kind === 'note' && findHeading(body)
   if (heading) {
     const line = body.slice(0, heading.start).split('\n').length
     throw new ApiError(
@@ -20,7 +21,7 @@ export async function checkBody(body: string) {
   try {
     mdx = await Promise.all([import('@mdx-js/mdx'), import('remark-gfm')])
   } catch {
-    throw new ApiError(0, 'Can’t reach the app’s server to check the note')
+    throw new ApiError(0, 'Can’t reach the app’s server to check it')
   }
   const [{ compile }, { default: remarkGfm }] = mdx
   try {

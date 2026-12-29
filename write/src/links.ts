@@ -1,6 +1,7 @@
+import { kindOf, siteFolder, slugOf } from '../shared/kinds'
 import type { Link } from '../shared/types'
 import { api } from './api'
-import { currentList } from './store'
+import { currentList, currentPosts } from './store'
 
 // The site’s posts and notes, loaded the first time a note links to one and
 // kept on the device, so linking works without a signal too
@@ -32,17 +33,20 @@ function load() {
   return pending
 }
 
-// With the notes published since the site’s list loaded, which the app
-// already knows of
+// With those published since the site’s list loaded, which the app already
+// knows of
 export async function findLinks(): Promise<Link[]> {
   if (!saved.length) await load()
   else void load()
-  const live = (currentList()?.live ?? []).map(
-    (note): Link => ({
-      kind: 'note',
-      title: note.data.title,
-      url: `/notes/${note.path.replace(/^.*\/|\.md$/g, '')}`,
-      date: note.data.date,
+  const posts = (currentPosts() ?? []).filter(
+    (post) => post.data.status === 'open'
+  )
+  const live = [...(currentList()?.live ?? []), ...posts].map(
+    ({ path, data }): Link => ({
+      kind: kindOf(path),
+      title: data.title,
+      url: `/${siteFolder[kindOf(path)]}/${slugOf(path)}`,
+      date: data.date,
     })
   )
   const urls = new Set(live.map((link) => link.url))
