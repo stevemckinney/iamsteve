@@ -74,7 +74,7 @@ There’s lots we can do to design the content.
 I particularly liked this message and it was another reminder 
 
 
-## How do you apply this to ‘product design’
+## How do you apply this to a ‘fixed setting’
 
 Andy’s perspective is more of a client based approach, where you’ll be working with new people a lot.
 
