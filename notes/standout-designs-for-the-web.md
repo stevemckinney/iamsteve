@@ -76,6 +76,6 @@ I particularly liked this message and it was another reminder
 
 ## How do you apply this to a ‘fixed setting’
 
-Andy’s perspective is more of a client based approach, where you’ll be working in new spaces.
+Andy’s perspective is more of a client based approach, where you’ll be working in new spaces more frequently. 
 
 The one thing that really challenges is me is the ‘SaaS’ website how you may have specific expectations in the audience and uncovering those to represent. A product should be opinionated and think there’s more to life than enterprise boringness. Too
