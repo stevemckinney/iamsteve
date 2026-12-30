@@ -1093,11 +1093,11 @@ function Writer({
               autoFocus={!base && !title}
               enterKeyHint="next"
               autoCapitalize="sentences"
-              // The site’s sizes for a note’s title. Its lines are tight, so
-              // there’s room below for a descender, which the field would
-              // cut off, taken from the space after it. Its address is on the
-              // publish screen
-              className="mt-4 mb-[calc(1.5rem-0.2em)] block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-[3rem]/[0.9167] font-bold tracking-[-0.03125em] text-ink outline-none pb-[0.2em] [field-sizing:content] placeholder:text-muted md:text-[4rem]/[0.875] lg:text-[5.5rem]/[0.818] lg:tracking-[-0.034em]"
+              // The size of iOS’s large titles, and a little more on a
+              // computer. Its lines are tight, so there’s room below for a
+              // descender, which the field would cut off, taken from the space
+              // after it. Its address is on the publish screen
+              className="mt-3 mb-[calc(1rem-0.2em)] block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-[2.125rem]/[1.1] font-bold tracking-[-0.02em] text-ink outline-none pb-[0.2em] [field-sizing:content] placeholder:text-muted md:text-[2.5rem]/[1.1]"
             />
 
             {problem && (
