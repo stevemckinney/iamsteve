@@ -1,12 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app'
+import { settle } from './moved'
 import { syncDrafts } from './offline'
 import { loadNotes, refreshPosts } from './store'
 import './app.css'
 
 // The list loads, then anything written without a signal goes to GitHub
-void loadNotes().then(syncDrafts)
+void loadNotes().then(syncDrafts).then(settle)
 
 // Back from another app, or another device, the list catches up
 document.addEventListener('visibilitychange', () => {

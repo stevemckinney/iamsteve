@@ -61,7 +61,7 @@ For multi-step tasks, state a brief plan:
 
 Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
 
-To run the site and check a change to it, follow `.claude/skills/verify/SKILL.md`. For Write, that’s `write/.claude/skills/verify/SKILL.md`.
+To run the site and check a change to it, follow `.claude/skills/verify/SKILL.md`. For Bureau, the writing app in `write/`, that’s `write/.claude/skills/verify/SKILL.md`.
 
 ## 5. General coding
 
@@ -141,7 +141,7 @@ MUST use the correct quote. For contractions you should use a curly quote (this 
 
 SVG icons are served as one sprite. Source SVGs live in `public/icon/16/`, `public/icon/24/` and `public/icon/social/`. Run `pnpm icons` after adding or changing any SVG — this regenerates `public/icons.svg`.
 
-An icon has the same drawing in `16` and `24`, where it’s at `scale(1.5)`. The sprite holds one of them for every size, and Write’s icon picker reads both.
+An icon has the same drawing in `16` and `24`, where it’s at `scale(1.5)`. The sprite holds one of them for every size, and Bureau’s icon picker reads both.
 
 Use the `Icon` component:
 

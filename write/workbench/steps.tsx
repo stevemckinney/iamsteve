@@ -8,6 +8,7 @@ import { DetailsSheet } from '../src/details-sheet'
 import { InsertSheet } from '../src/insert-sheet'
 import type { Local } from '../src/local'
 import type { Phase } from '../src/publish-flow'
+import { Moved } from '../src/moved'
 import { UnpublishSteps } from '../src/publish-sheet'
 import { parseRoute, addressOf } from '../src/routes'
 import { NoteScreen } from '../src/screens/note'
@@ -211,6 +212,11 @@ export const groups: { name: string; steps: Step[] }[] = [
         name: 'Couldn’t load',
         answers: { 'GET /notes': fail(502, 'GitHub isn’t answering') },
         render: () => <Notes kind="note" />,
+      },
+      {
+        id: 'moved',
+        name: 'At its old address',
+        render: () => <Moved ready />,
       },
     ],
   },

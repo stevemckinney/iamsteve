@@ -306,11 +306,11 @@ describe('notes', () => {
 
 describe('api', () => {
   const request = (path: string, init: RequestInit = {}) =>
-    new Request(`https://write.iamsteve.me${path}`, {
+    new Request(`https://bureau.iamsteve.me${path}`, {
       ...init,
       headers: {
         'Content-Type': 'application/json',
-        Origin: 'https://write.iamsteve.me',
+        Origin: 'https://bureau.iamsteve.me',
         ...init.headers,
       },
     })
@@ -409,11 +409,11 @@ describe('api', () => {
 
 describe('images', () => {
   const request = (path: string, init: RequestInit = {}) =>
-    new Request(`https://write.iamsteve.me${path}`, {
+    new Request(`https://bureau.iamsteve.me${path}`, {
       ...init,
       headers: {
         'Content-Type': 'application/json',
-        Origin: 'https://write.iamsteve.me',
+        Origin: 'https://bureau.iamsteve.me',
       },
     })
   // Bytes that aren’t text, as an image’s are
@@ -535,7 +535,7 @@ describe('access', () => {
       .setAudience('aud')
       .setExpirationTime('1h')
       .sign(privateKey)
-    return new Request('https://write.iamsteve.me/api/notes', {
+    return new Request('https://bureau.iamsteve.me/api/notes', {
       headers: { 'Cf-Access-Jwt-Assertion': token },
     })
   }

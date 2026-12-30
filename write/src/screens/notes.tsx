@@ -14,6 +14,7 @@ import { kindOf, type Kind } from '../../shared/kinds'
 import type { Note, Post } from '../../shared/types'
 import { shortDate } from '../dates'
 import { localDrafts, readLocal, type Local } from '../local'
+import { MovedAlert } from '../moved'
 import { useOnline } from '../offline'
 import { navigate, openNote, switchList } from '../router'
 import { addressOf, listOf, newAddress } from '../routes'
@@ -161,6 +162,7 @@ export function Notes({ kind }: { kind: Kind }) {
           {problem.text}
         </Alert>
       )}
+      {!problem && <MovedAlert />}
 
       {drafts.length + live.length > 0 && (
         <GridList

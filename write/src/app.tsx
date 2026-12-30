@@ -1,4 +1,5 @@
 import { RouterProvider } from 'react-aria-components'
+import { Moved, useMove } from './moved'
 import { goBack, navigate, useLocation } from './router'
 import { parseRoute } from './routes'
 import { NoteScreen } from './screens/note'
@@ -13,6 +14,8 @@ declare module 'react-aria-components' {
 export function App() {
   const { path, visit } = useLocation()
   const route = parseRoute(path)
+  const move = useMove()
+  if (move !== 'stay') return <Moved ready={move === 'go'} />
   return (
     <RouterProvider
       navigate={(href, options) => (options?.back ? goBack() : navigate(href))}

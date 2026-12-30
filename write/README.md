@@ -1,6 +1,6 @@
-# Write
+# Bureau
 
-The writing app for iamsteve.me’s notes and blog posts, at `write.iamsteve.me`. It runs on Cloudflare as a Worker behind Cloudflare Access, apart from the site, which stays on Vercel. The page is React with Loupe’s components, and the Worker is the only part that talks to GitHub.
+The writing app for iamsteve.me’s notes and blog posts, at `bureau.iamsteve.me`. It runs on Cloudflare as a Worker behind Cloudflare Access, apart from the site, which stays on Vercel. The page is React with Loupe’s components, and the Worker is the only part that talks to GitHub.
 
 ## How it works
 
@@ -14,6 +14,10 @@ The writing app for iamsteve.me’s notes and blog posts, at `write.iamsteve.me`
 - Unpublish, in the ⋯ menu of a live note, takes it back to the drafts branch through a pull request the same way.
 - An edit to a live note waits for Publish changes, in the same menu, which goes through a pull request too. A new title moves the note to its new address.
 - A save that started from an older version of the file, because it changed on another device, asks which version to keep rather than overwriting it. A save that landed but whose answer was lost on a weak signal counts as this device’s own, so it neither asks nor starts the note twice.
+
+## Its old address
+
+It was called Write, at `write.iamsteve.me`. What’s typed is kept by address, so the old one can’t just redirect. It sends what’s kept there to GitHub first, and stays open while there’s anything GitHub can’t take yet, such as edits to a live note or a note with no title. Then it sends you on, or from a Home Screen says to add Bureau in its place. That’s `src/moved.tsx`, and once no device opens the old address, it and the second route in `wrangler.jsonc` can go. The folder and the Worker are still named `write`: a Worker can’t be renamed without setting up its secrets and Access again.
 
 ## Posts
 
@@ -66,23 +70,23 @@ Once, in this order, so the address is never open:
 
 1. In Cloudflare, turn on Zero Trust on the free plan and pick a team name.
 2. On GitHub, create an OAuth app with `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback` as its callback URL. Add it in Zero Trust as a GitHub login method.
-3. In Zero Trust, add a self-hosted Access application for `write.iamsteve.me`, with a policy that allows only your GitHub account. A month’s session means signing in about once a month.
+3. In Zero Trust, add a self-hosted Access application for `bureau.iamsteve.me`, and any other address in `wrangler.jsonc`, with a policy that allows only your GitHub account. A month’s session means signing in about once a month.
 4. Put the team’s address and the application’s audience tag in `ACCESS_TEAM` and `ACCESS_AUD` in `wrangler.jsonc`. Neither is secret.
 5. Create a fine-grained GitHub token for `stevemckinney/iamsteve` only: Contents and Pull requests to read and write, and Deployments to read.
 6. Deploy with `pnpm run deploy`, after `pnpm exec wrangler login` the first time. Then store the token with `pnpm exec wrangler secret put GITHUB_TOKEN`, and the email address on your GitHub account with `pnpm exec wrangler secret put ACCESS_EMAIL`. The Worker answers that address alone, and as a secret it stays out of this public repository. Proofreading needs an Anthropic API key, stored with `pnpm exec wrangler secret put ANTHROPIC_API_KEY`.
 
 Cloudflare can deploy it as well, for when you’re away from your machine. The Worker’s Build settings have a trigger, “Only when Steve asks”, which checks, builds and deploys `main`. It watches a branch that doesn’t exist, `only-when-asked`, so a push never starts it: it’s started through Cloudflare’s API. It reads Loupe with a GitHub token of its own, `LOUPE_GITHUB_TOKEN` in the build’s variables, which runs out after a year.
 
-On the iPhone, open the address in Safari and add it to the Home Screen. The site’s typefaces come from its Adobe Fonts kit, which needs `write.iamsteve.me` in its web project’s domains; until then the app uses the system’s.
+On the iPhone, open the address in Safari and add it to the Home Screen. The site’s typefaces come from its Adobe Fonts kit, which answers at any address.
 
 ## Icons
 
-The icon is the pencil from the site’s icon set, green `#092E24` on `#FCF9F8` to match iamsteve.me’s own. Its source is `icon-write.icon` in Icon Composer. The PNG icons come from its iOS Default export, set on `#FCF9F8` so iOS can round the corners itself. The SVG artwork is `icon/write-icon.svg`, with `icon/write-icon-16.svg` drawn for the 16px favicon; `icon.svg`, the maskable icon and the 32 and 48px favicons are rendered from those. All six live in `public/`: `favicon.ico`, `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`.
+The icon is the pencil from Loupe’s illustrations, on the same pale gradient as iamsteve.me’s own. `public/icon.svg` is the drawing on that, from `#FEFBFA` to `#EFEBEA`, and `public/tab.svg` is the pencil alone, for a browser’s tab. The PNGs iOS uses keep the light edge Icon Composer gave the icon before, and are square, as iOS rounds the corners itself. The maskable one is at 86%, as Android can crop it to a circle.
 
 ## Security
 
 - Access stops anyone else before a request reaches the Worker. The Worker checks the token Access adds as well, and that it’s yours, so a policy set too wide still lets no one else in.
-- The Worker answers only at `write.iamsteve.me`. Its workers.dev and preview addresses are off, as they’d sit outside Access.
+- The Worker answers only at `bureau.iamsteve.me` and its old address. Its workers.dev and preview addresses are off, as they’d sit outside Access.
 - The GitHub token is a Worker secret, never in the repo or the browser.
 - The Worker writes only `notes/*.md`, `posts/*.md`, `images/notes/*` and `posts/images/*` on the drafts branch, and `content/notes/*.md`, `content/blog/*.md`, `public/images/notes/*`, `public/images/blog/*` and `.current-post-id` on main, and takes changes only as JSON from its own page.
 - It deploys from your machine, or from Cloudflare when a build’s started there, so nothing on GitHub holds a Cloudflare token.

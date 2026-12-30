@@ -2,7 +2,7 @@
    components use, from this site’s own palette in primitives.css, under the
    same names, so fern-1100 here is fern-1100 there. The roles follow the
    site’s tokens in theme.css where it has one: ink is its heading, ground its
-   canvas, the primary its dandelion buttons. Write imports it after
+   canvas, the primary its dandelion buttons. Bureau imports it after
    @parchment/loupe/base.css, which is Loupe without Parchment’s brand. Its
    roles are parchment.css’s, so a role Loupe adds goes here too */
 @layer base {
