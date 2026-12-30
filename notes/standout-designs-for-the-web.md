@@ -78,4 +78,4 @@ I particularly liked this message and it was another reminder
 
 Andy’s perspective is more of a client based approach, where you’ll be working in new spaces more frequently. In a more in house role, you’ll find the brand and direction more strongly defined.
 
-I believe this should be looking at the expectations in the audience as well as the brand itself. There’s too much of a drive in SaaS to follow Linear or Vercel which is why we end up with the enterprise design style. I think there’s more to it where Tines, Posthog and
+I believe this should be looking at the expectations in the audience as well as the brand itself. There’s too much of a drive in SaaS to follow Linear or Vercel which is why we end up with the enterprise design style. I think there’s more to it where Tines, Posthog and say Mistral have something
