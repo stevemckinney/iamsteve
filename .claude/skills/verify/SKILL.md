@@ -33,7 +33,7 @@ What pictures can’t show:
 
 ## Before you push
 
-Build Write, whatever you changed. It’s made from files out here, such as `css/brand.css`, the icons and `lib/note-heading.mjs`, and neither Vercel nor GitHub builds it:
+Build Bureau, in `write/`, whatever you changed. It’s made from files out here, such as `css/brand.css`, the icons and `lib/note-heading.mjs`, and neither Vercel nor GitHub builds it:
 
 ```sh
 cd write && pnpm install && pnpm typecheck && pnpm test && pnpm build

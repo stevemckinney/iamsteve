@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check a change to Write, the app for writing notes and posts, by writing, losing the signal and publishing on its stand-in for GitHub, and trying to break it. Use before shipping any change in write/, or to a file of the site’s that it’s made from, but not for words alone.
+description: Check a change to Bureau, the app for writing notes and posts, by writing, losing the signal and publishing on its stand-in for GitHub, and trying to break it. Use before shipping any change in write/, or to a file of the site’s that it’s made from, but not for words alone.
 ---
 
 Steve writes here on a phone, wherever they are, so the worst it can do is lose words. Neither Vercel nor GitHub builds this folder, so nothing’s checked for you. Use what you changed as they would, then try to break it. A small change only needs the parts that could prove it wrong.
@@ -38,7 +38,7 @@ That’s at http://localhost:4173. Open it, reload it, then lose the signal and 
 
 ## Before you push
 
-Run `pnpm typecheck`, `pnpm test` and `pnpm build`, which take ten seconds between them. Then stop there. Merging doesn’t put Write live. Never run `pnpm run deploy`, or start its build on Cloudflare, unless Steve’s asked you to.
+Run `pnpm typecheck`, `pnpm test` and `pnpm build`, which take ten seconds between them. Then stop there. Merging doesn’t put Bureau live. Never run `pnpm run deploy`, or start its build on Cloudflare, unless Steve’s asked you to.
 
 ## Easily mistaken
 
@@ -48,4 +48,4 @@ Run `pnpm typecheck`, `pnpm test` and `pnpm build`, which take ten seconds betwe
 
 ## Say
 
-What you did and what it showed, with the pictures. There’s no preview of Write, so they’re all Steve has to go by. Say what you couldn’t try, such as a real iPhone, and that it isn’t live yet. If something here is wrong, or you needed a trick that isn’t here, put it right in the same pull request.
+What you did and what it showed, with the pictures. There’s no preview of Bureau, so they’re all Steve has to go by. Say what you couldn’t try, such as a real iPhone, and that it isn’t live yet. If something here is wrong, or you needed a trick that isn’t here, put it right in the same pull request.
