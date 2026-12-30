@@ -78,4 +78,4 @@ I particularly liked this message and it was another reminder
 
 Andy’s perspective is more of a client based approach, where you’ll be working in new spaces more frequently. In a more in house role, you’ll find the brand and direction more strongly defined.
 
-The one thing that really challenges is me is the ‘SaaS’ website how you may have specific expectations in the audience and uncovering those to represent. A product should be opinionated and think there’s more to life than enterprise boringness. Too
+I believe this should be going back to howThe one thing that really challenges is me is the ‘SaaS’ website how you may have specific expectations in the audience and uncovering those to represent. A product should be opinionated and think there’s more to life than enterprise boringness. Too
