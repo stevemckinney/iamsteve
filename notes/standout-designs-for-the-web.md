@@ -71,7 +71,7 @@ There’s lots we can do to design the content.
 
 ## Getting to know the client
 
-I particularly liked this message and it was another reminder 
+I particularly liked this message, it’
 
 
 ## How do you apply this to a ‘fixed setting’
