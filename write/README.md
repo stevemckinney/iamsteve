@@ -81,7 +81,7 @@ On the iPhone, open the address in Safari and add it to the Home Screen. The sit
 
 ## Icons
 
-The icon is a bureau, drawn in the house style of Loupe’s illustrations: modelled in Blender and traced to SVG. `public/icon.svg` is the drawing on its cream, `#FFF1CF`, and `public/tab.svg` is the desk alone, for a browser’s tab. The PNGs and `favicon.ico` are rendered from those two, square, as iOS rounds the corners itself. The maskable one is at 86%, as Android can crop it to a circle.
+The icon is the pencil from Loupe’s illustrations, on the same pale gradient as iamsteve.me’s own. `public/icon.svg` is the drawing on that, from `#FEFBFA` to `#EFEBEA`, and `public/tab.svg` is the pencil alone, for a browser’s tab. The PNGs iOS uses keep the light edge Icon Composer gave the icon before, and are square, as iOS rounds the corners itself. The maskable one is at 86%, as Android can crop it to a circle.
 
 ## Security
 
