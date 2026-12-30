@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { kindOf, kinds } from '../shared/kinds'
 import type { Note } from '../shared/types'
 import { api, ApiError, type Published } from './api'
 
@@ -17,8 +18,8 @@ interface Options {
   onConflict: (current: Note | null) => void
 }
 
-// Sends a note to main through a pull request, then watches Vercel deploy
-// it. It stops watching once whatever started it has gone
+// Sends a note to main through a pull request, then watches for it
+// to go live. It stops watching once whatever started it has gone
 export function usePublish({ onDone, onConflict }: Options) {
   const [phase, setPhase] = useState<Phase>({ name: 'ready' })
   const watching = useRef(true)
@@ -51,10 +52,12 @@ export function usePublish({ onDone, onConflict }: Options) {
     }
     onDone(result)
     setPhase({ name: 'deploying', result })
-    // Vercel builds main once the merge lands, and reports back to GitHub
+    // The site’s built from main once the merge lands
     for (let tries = 0; tries < 120 && watching.current; tries++) {
       await new Promise((resolve) => setTimeout(resolve, 3000))
-      const deploy = await api.deploy(result.commit).catch(() => null)
+      const deploy = await api
+        .deploy(result.commit, kinds[kindOf(result.note.path)].site)
+        .catch(() => null)
       if (deploy?.state === 'live') return setPhase({ name: 'live', result })
       if (deploy?.state === 'failed')
         return setPhase({ name: 'failed', result, logs: deploy.url })

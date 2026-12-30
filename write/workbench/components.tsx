@@ -67,6 +67,7 @@ function useEditor(initial: string) {
   const [component, setComponent] = useState<Found | null>(null)
   const editor = (
     <Editor
+      kind="note"
       initial={initial}
       viewRef={ref}
       onChange={() => {}}
@@ -113,6 +114,7 @@ export function Bar() {
     <div className="relative h-dvh">
       <main className="mx-auto max-w-2xl p-5">{editor}</main>
       <KeyboardBar
+        kind="note"
         view={view}
         formats={formats ?? plain}
         component={component}
@@ -175,7 +177,7 @@ export function Phases({ result, logs }: { result: Published; logs: string }) {
   return (
     <Page>
       {phases.map((phase) => (
-        <Progress key={phase.name} phase={phase} />
+        <Progress kind="note" key={phase.name} phase={phase} />
       ))}
     </Page>
   )

@@ -70,6 +70,11 @@ export function createClient(
         query,
         variables: { owner, name },
       })
+      // A private repository the token hasn’t been given looks as if it isn’t
+      // there
+      if (data?.errors?.[0]?.type === 'NOT_FOUND') {
+        throw new GitHubError(403, `it can’t open ${repo}`)
+      }
       if (data?.errors?.length) {
         throw new GitHubError(502, data.errors[0].message)
       }

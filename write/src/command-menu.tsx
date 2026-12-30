@@ -1,6 +1,7 @@
 import { Command, Component } from '@parchment/loupe/icons'
 import { Button, Popover, SearchField } from '@parchment/loupe/ui'
 import type { ReactNode } from 'react'
+import { siteOf, type Kind } from '../shared/kinds'
 import {
   Autocomplete,
   Dialog,
@@ -21,6 +22,7 @@ import type { Formats } from './editor/format'
 // Everything the bar does and more, as iA Writer’s command menu has it.
 // Typing finds a command, such as “css” for a CSS block
 export function CommandMenu({
+  kind,
   isOpen,
   onOpenChange,
   formats,
@@ -28,6 +30,7 @@ export function CommandMenu({
   onFocus,
   className,
 }: {
+  kind: Kind
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   formats: Formats
@@ -63,8 +66,8 @@ export function CommandMenu({
       <Section title="List">
         <ListItems formats={formats} />
       </Section>
-      <Section title="Components">
-        <ComponentItems />
+      <Section title={siteOf(kind).components ? 'Components' : 'Insert'}>
+        <ComponentItems kind={kind} />
       </Section>
       <Section title="Code block">
         <CodeBlockItems formats={formats} />
@@ -75,9 +78,11 @@ export function CommandMenu({
 
 // The site’s components, each opening the sheet to set it up
 export function ComponentMenu({
+  kind,
   onAction,
   className,
 }: {
+  kind: Kind
   onAction: (key: string) => void
   className: string
 }) {
@@ -96,7 +101,7 @@ export function ComponentMenu({
         </Button>
       }
     >
-      <ComponentItems />
+      <ComponentItems kind={kind} />
     </SearchMenu>
   )
 }

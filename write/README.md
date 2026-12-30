@@ -1,12 +1,12 @@
 # Bureau
 
-The writing app for iamsteve.me’s notes and blog posts, at `bureau.iamsteve.me`. It runs on Cloudflare as a Worker behind Cloudflare Access, apart from the site, which stays on Vercel. The page is React with Loupe’s components, and the Worker is the only part that talks to GitHub.
+The writing app for iamsteve.me’s notes and blog posts, and parchment.studio’s guides, at `bureau.iamsteve.me`. It runs on Cloudflare as a Worker behind Cloudflare Access, apart from both sites. The page is React with Loupe’s components, and the Worker is the only part that talks to GitHub.
 
 ## How it works
 
 - A draft is `notes/<name>.md` on the `drafts` branch, the same file iA Writer opens, so a note can start in either and finish in the other. The app saves it a few seconds after typing stops, and when it goes to the background.
 - What’s typed is kept on the device as well, so a lapsed sign-in or a dropped signal never loses any of it.
-- It opens on the note you were last in, or on the list if you left it there, as Notes does.
+- It opens on the note you were last in, or on the list if you left it there, as Notes does. That’s how it opens on the site you used last, too.
 - It works without a signal once it’s been opened with one, with the notes it last loaded. What you write offline, new notes included, goes to GitHub when the connection comes back, and a note that changed on another device meanwhile asks which version to keep. Publishing waits for a connection. The service worker takes pages from the network first, so Access can still ask you to sign in.
 - Before publishing, Claude can proofread the note in British English. Each suggestion can be fixed, ignored, or asked about in your own words, and Claude answers under it and redraws the change, which Fix then takes.
 - Publish, in the ⋯ menu of a draft, does what `/publish` does once you’ve confirmed: a branch off main with `content/notes/<slug>.md`, a pull request, a squash merge, and the draft off the drafts branch. Then it watches Vercel’s deploy until the note is live, and the button becomes a Live badge that opens it on the site.
@@ -18,6 +18,21 @@ The writing app for iamsteve.me’s notes and blog posts, at `bureau.iamsteve.me
 ## Its old address
 
 It was called Write, at `write.iamsteve.me`. What’s typed is kept by address, so the old one can’t just redirect. It sends what’s kept there to GitHub first, and stays open while there’s anything GitHub can’t take yet, such as edits to a live note or a note with no title. Then it sends you on, or from a Home Screen says to add Bureau in its place. That’s `src/moved.tsx`, and once no device opens the old address, it and the second route in `wrangler.jsonc` can go. The folder and the Worker are still named `write`: a Worker can’t be renamed without setting up its secrets and Access again.
+
+## Sites
+
+The mark at the top left says whose writing the list has, and switches to another site’s. `shared/kinds.ts` has an entry for each site, with its repository, and one for each kind of writing, with its folders and addresses. No two kinds share a folder, so a copy kept on the device never clashes with another site’s.
+
+Until it’s published, a draft can move to another site from its ⋯ menu. It’s saved there, with its images, before it’s taken off the first. A link to a page on the site it’s leaving gets that site’s address in front. A guide has no place for a post’s categories, search description or featured image, so moving a post that has them asks first.
+
+## Guides
+
+Guides are on parchment.studio, in its own repository, `stevemckinney/parchment`. They work as notes do, apart from these.
+
+- A draft is `guides/<name>.md` on that repository’s `drafts` branch, and goes live as `src/content/guides/<slug>.md`. Images are `images/guides/…`, then `public/images/guides/…`.
+- Details, in the ⋯ menu, has its summary, which the list of guides shows.
+- The site is Markdown alone, with none of iamsteve.me’s components, so Bureau doesn’t offer them there and publishing stops at one.
+- Cloudflare builds it, and doesn’t tell GitHub in a way a token can read. The site says which commit it’s built from at `/commit.txt`, and that’s how Bureau knows a guide is live. It can’t tell a build that failed from one that’s slow, so after six minutes it says it’s taking longer than usual.
 
 ## Posts
 
@@ -56,7 +71,7 @@ pnpm install
 pnpm dev
 ```
 
-The dev server talks to a stand-in for GitHub, `worker/fake.ts`, which holds the site’s live notes and posts and three sample drafts in memory. Nothing reaches the real repository, and restarting the server starts it afresh. A merge there goes live after nine seconds, to show the deploy.
+The dev server talks to a stand-in for GitHub, `worker/fake.ts`, which holds iamsteve.me’s live notes and posts, two made-up guides and three sample drafts in memory. Nothing reaches the real repository, and restarting the server starts it afresh. A merge there goes live after nine seconds, to show the deploy.
 
 `/workbench/` on the dev server has each step of the app on its own, from an empty list to a build that failed, and its components. Each is the app’s own screen in a frame, with the state it needs, so a change to one shows as it’s saved. A heading in the list shows all of its steps together. They’re listed in `workbench/steps.tsx`, so a new screen or state goes there, and the build leaves the folder out.
 
@@ -72,7 +87,7 @@ Once, in this order, so the address is never open:
 2. On GitHub, create an OAuth app with `https://<team>.cloudflareaccess.com/cdn-cgi/access/callback` as its callback URL. Add it in Zero Trust as a GitHub login method.
 3. In Zero Trust, add a self-hosted Access application for `bureau.iamsteve.me`, and any other address in `wrangler.jsonc`, with a policy that allows only your GitHub account. A month’s session means signing in about once a month.
 4. Put the team’s address and the application’s audience tag in `ACCESS_TEAM` and `ACCESS_AUD` in `wrangler.jsonc`. Neither is secret.
-5. Create a fine-grained GitHub token for `stevemckinney/iamsteve` only: Contents and Pull requests to read and write, and Deployments to read.
+5. Create a fine-grained GitHub token for `stevemckinney/iamsteve` and `stevemckinney/parchment` only: Contents and Pull requests to read and write, and Deployments to read. Each needs a `drafts` branch, which its host leaves out of its builds.
 6. Deploy with `pnpm run deploy`, after `pnpm exec wrangler login` the first time. Then store the token with `pnpm exec wrangler secret put GITHUB_TOKEN`, and the email address on your GitHub account with `pnpm exec wrangler secret put ACCESS_EMAIL`. The Worker answers that address alone, and as a secret it stays out of this public repository. Proofreading needs an Anthropic API key, stored with `pnpm exec wrangler secret put ANTHROPIC_API_KEY`.
 
 Cloudflare can deploy it as well, for when you’re away from your machine. The Worker’s Build settings have a trigger, “Only when Steve asks”, which checks, builds and deploys `main`. It watches a branch that doesn’t exist, `only-when-asked`, so a push never starts it: it’s started through Cloudflare’s API. It reads Loupe with a GitHub token of its own, `LOUPE_GITHUB_TOKEN` in the build’s variables, which runs out after a year.
@@ -88,5 +103,5 @@ The icon is the pencil from Loupe’s illustrations, on the same pale gradient a
 - Access stops anyone else before a request reaches the Worker. The Worker checks the token Access adds as well, and that it’s yours, so a policy set too wide still lets no one else in.
 - The Worker answers only at `bureau.iamsteve.me` and its old address. Its workers.dev and preview addresses are off, as they’d sit outside Access.
 - The GitHub token is a Worker secret, never in the repo or the browser.
-- The Worker writes only `notes/*.md`, `posts/*.md`, `images/notes/*` and `posts/images/*` on the drafts branch, and `content/notes/*.md`, `content/blog/*.md`, `public/images/notes/*`, `public/images/blog/*` and `.current-post-id` on main, and takes changes only as JSON from its own page.
+- In `iamsteve`, the Worker writes only `notes/*.md`, `posts/*.md`, `images/notes/*` and `posts/images/*` on the drafts branch, and `content/notes/*.md`, `content/blog/*.md`, `public/images/notes/*`, `public/images/blog/*` and `.current-post-id` on main. In `parchment`, it’s `guides/*.md` and `images/guides/*` on the drafts branch, and `src/content/guides/*.md` and `public/images/guides/*` on main. It takes changes only as JSON from its own page.
 - It deploys from your machine, or from Cloudflare when a build’s started there, so nothing on GitHub holds a Cloudflare token.

@@ -215,7 +215,7 @@ describe('posts', () => {
             data: btoa(type),
           }),
         }),
-        gh
+        () => gh
       )
       return ((await response.json()) as { src: string }).src
     }
@@ -237,7 +237,7 @@ describe('posts', () => {
   it('answers with one only from the site’s own posts', async () => {
     const { gh } = setup()
     const get = (path: string) =>
-      handle(new Request(`https://bureau.iamsteve.me/api${path}`), gh)
+      handle(new Request(`https://bureau.iamsteve.me/api${path}`), () => gh)
     expect((await get('/posts/0176-hanging-punctuation.md')).status).toBe(200)
     expect((await get('/posts/..%2F..%2Fpackage.json')).status).not.toBe(200)
   })

@@ -1,6 +1,7 @@
 import { Alert, Button, Link, ProgressBar } from '@parchment/loupe/ui'
 import { useSyncExternalStore } from 'react'
 import { readAllLocal } from './local'
+import { siteIn } from './routes'
 import { currentList, useNotes } from './store'
 
 const address = 'https://bureau.iamsteve.me'
@@ -46,7 +47,8 @@ export function leftHere() {
 export function settle() {
   if (!old || move !== 'wait') return
   // With no list, there’s no signal or sign-in to move with
-  if (!currentList() || leftHere().length) return set('stay')
+  if (!currentList(siteIn(location.pathname)) || leftHere().length)
+    return set('stay')
   // From the Home Screen or the Dock it would open in a browser over this,
   // so there it says what to do instead
   const installed =
@@ -82,7 +84,7 @@ export function Moved({ ready }: { ready: boolean }) {
 // Over the lists at the old address, while something’s keeping it open
 export function MovedAlert() {
   // Drawn again as notes are saved or published
-  useNotes()
+  useNotes('iamsteve')
   if (!old) return null
   const titles = leftHere()
   return (

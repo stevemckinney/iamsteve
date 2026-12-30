@@ -2,11 +2,12 @@ import type { Kind } from './kinds'
 
 // Drafts live on the drafts branch as notes/<file>.md, and live notes on main
 // as content/notes/<slug>.md, the same split /new-note and /publish use. A
-// post is posts/<number>-<slug>.md, then content/blog/<number>-<slug>.md
+// post is posts/<number>-<slug>.md, then content/blog/<number>-<slug>.md. The
+// folders of each kind are in kinds.ts
 export type Branch = 'drafts' | 'main'
 
-// What’s said about a note or post beside its title and text. A note only has
-// a summary
+// What’s said about a note or post beside its title and text. A note or
+// guide only has a summary
 export interface Details {
   summary?: string | null
   // For search engines, which get the summary without it
@@ -20,7 +21,7 @@ export interface Details {
 export interface NoteData extends Details {
   title: string
   date: string
-  // A note’s published, and a post’s open, or unlisted when it’s only there
+  // A note or guide’s published, and a post’s open, or unlisted when it’s only there
   // for those with its address
   status: 'draft' | 'published' | 'open' | 'unlisted' | 'closed'
   // A post’s address, when it isn’t the one its title makes
@@ -38,9 +39,9 @@ export interface Note {
   body: string
 }
 
-// A post or note on the site, by the address a note links to it with
+// Something on the site, by the address another links to it with
 export interface Link {
-  kind: 'post' | 'note'
+  kind: Kind
   title: string
   url: string
   date: string
@@ -82,7 +83,7 @@ export interface Sent {
 
 export interface Merge {
   url: string
-  // The commit on main to watch Vercel deploy
+  // The commit on main to watch go live
   commit: string
   // Not there when the change had gone through already, from an earlier try
   // whose answer didn’t arrive
@@ -99,6 +100,8 @@ export interface Conflict {
 }
 
 export interface Proofread {
+  // Which it is, so Claude knows the site it’s for
+  kind?: Kind
   title: string
   summary?: string | null
   body: string

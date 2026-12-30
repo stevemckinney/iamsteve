@@ -1,7 +1,8 @@
-// A stand-in for the parts of GitHub’s API the app uses, holding a repository
-// in memory. The dev server and the tests talk to it, so nothing they do
+// A stand-in for the parts of GitHub’s API the app uses, holding each site’s
+// repository in memory. The dev server and the tests talk to it, so nothing they do
 // reaches the real repository
-import { createClient, decode, encode, type GitHub } from './github'
+import { sites, type SiteId } from '../shared/kinds'
+import { createClient, decode, encode } from './github'
 
 // Text, or an image’s bytes
 type Files = Map<string, string | Uint8Array>
@@ -70,7 +71,8 @@ export function fakeFetch(repo: FakeRepo): typeof fetch {
 
     if (url.pathname === '/graphql') return listFiles(repo, body.query)
 
-    const route = url.pathname.replace(/^\/repos\/[^/]+\/[^/]+/, '')
+    const [, name = '', route = ''] =
+      url.pathname.match(/^\/repos\/([^/]+\/[^/]+)(.*)$/) ?? []
     const method = request.method
 
     const content = route.match(/^\/contents\/(.+)$/)
@@ -131,11 +133,21 @@ export function fakeFetch(repo: FakeRepo): typeof fetch {
       })
       return respond(201, {
         number,
-        html_url: `https://github.com/stevemckinney/iamsteve/pull/${number}`,
+        html_url: `https://github.com/${name}/pull/${number}`,
       })
     }
     const merge = route.match(/^\/pulls\/(\d+)\/merge$/)
     if (merge && method === 'PUT') return mergePull(repo, Number(merge[1]))
+
+    // Commits on main go in the order they’re deployed
+    const compare = route.match(/^\/compare\/(\w+)\.\.\.(\w+)$/)
+    if (compare && method === 'GET') {
+      const [base, head] = [compare[1], compare[2]].map((sha) =>
+        repo.deployments.findIndex((deployment) => deployment.sha === sha)
+      )
+      if (base < 0 || head < 0) return notFound()
+      return respond(200, { status: head > base ? 'ahead' : 'behind' })
+    }
 
     if (route === '/deployments' && method === 'GET') {
       const sha = url.searchParams.get('sha')
@@ -164,51 +176,103 @@ export function fakeFetch(repo: FakeRepo): typeof fetch {
   }
 }
 
-// One shared repository for the dev server, with the site’s posts and live
-// notes on main and a couple of drafts
-let shared: Promise<GitHub> | undefined
+// One shared repository for each site on the dev server
+const shared: Partial<Record<SiteId, FakeRepo>> = {}
+const devOptions = { deployTime: 9000, busyMerges: 1 }
 
-export function fakeGitHub() {
-  shared ??= (async () => {
-    const live = import.meta.glob('../../content/notes/*.md', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }) as Record<string, string>
-    const posts = import.meta.glob('../../content/blog/*.md', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    }) as Record<string, string>
-    // A few of the posts’ pictures, for the ones at the top of the list
-    const pictures = import.meta.glob(
-      '../../public/images/blog/017*-featured-image*.svg',
-      { query: '?raw', import: 'default', eager: true }
-    ) as Record<string, string>
-    const repo = new FakeRepo(
-      {
-        main: Object.fromEntries([
-          ...Object.entries(live).map(([file, text]) => [
-            `content/notes/${file.split('/').pop()}`,
-            text,
-          ]),
-          ...Object.entries(posts).map(([file, text]) => [
-            `content/blog/${file.split('/').pop()}`,
-            text,
-          ]),
-          ...Object.entries(pictures).map(([file, text]) => [
-            `public/images/blog/${file.split('/').pop()}`,
-            text,
-          ]),
-          ['.current-post-id', '177\n'],
+function repoFor(site: SiteId) {
+  return (shared[site] ??= site === 'parchment' ? studio() : blog())
+}
+
+export function fakeGitHub(site: SiteId) {
+  return createClient('fake', sites[site].repo, fakeFetch(repoFor(site)))
+}
+
+// The studio’s site, which says which commit it’s from once that’s had time to
+// build
+export async function siteFrom(repo: FakeRepo) {
+  const built = repo.deployments.filter(
+    ({ created }) => Date.now() - created >= repo.deployTime
+  )
+  const latest = built.at(-1)
+  return latest ? new Response(`${latest.sha}\n`) : notFound()
+}
+
+export const fakeSite: typeof fetch = () => siteFrom(repoFor('parchment'))
+
+// The blog’s posts and live notes on main, and a couple of drafts
+function blog() {
+  const live = import.meta.glob('../../content/notes/*.md', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }) as Record<string, string>
+  const posts = import.meta.glob('../../content/blog/*.md', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }) as Record<string, string>
+  // A few of the posts’ pictures, for the ones at the top of the list
+  const pictures = import.meta.glob(
+    '../../public/images/blog/017*-featured-image*.svg',
+    { query: '?raw', import: 'default', eager: true }
+  ) as Record<string, string>
+  return new FakeRepo(
+    {
+      main: Object.fromEntries([
+        ...Object.entries(live).map(([file, text]) => [
+          `content/notes/${file.split('/').pop()}`,
+          text,
         ]),
-        drafts: samples,
+        ...Object.entries(posts).map(([file, text]) => [
+          `content/blog/${file.split('/').pop()}`,
+          text,
+        ]),
+        ...Object.entries(pictures).map(([file, text]) => [
+          `public/images/blog/${file.split('/').pop()}`,
+          text,
+        ]),
+        ['.current-post-id', '177\n'],
+      ]),
+      drafts: samples,
+    },
+    devOptions
+  )
+}
+
+// The studio’s is a repository of its own, so its guides are made up here
+function studio() {
+  return new FakeRepo(
+    {
+      main: {
+        'src/content/guides/choosing-a-domain-name.md': `---
+title: 'Choosing a domain name'
+date: '2026-12-10T09:00:00.000Z'
+status: published
+summary: 'What makes a good one, and what to do when it’s taken.'
+---
+
+A domain name is one of the few parts of a website that’s hard to change later.
+`,
       },
-      { deployTime: 9000, busyMerges: 1 }
-    )
-    return createClient('fake', 'stevemckinney/iamsteve', fakeFetch(repo))
-  })()
-  return shared
+      drafts: {
+        'guides/what-to-have-ready.md': `---
+title: 'What to have ready before a website project'
+date: '2026-12-20T09:00:00.000Z'
+status: draft
+summary: 'The few things worth gathering before the first call.'
+---
+
+You don’t need a brief to start. A few things do make the first conversation more useful.
+
+- Who the site is for
+- What you’d like them to do
+- Anything you already have, such as a logo or photos
+`,
+      },
+    },
+    devOptions
+  )
 }
 
 const samples = {

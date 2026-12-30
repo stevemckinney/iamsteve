@@ -14,7 +14,7 @@ document.title = step.name
 device.offline = !!step.offline
 device.answers = { ...answers, ...step.answers }
 step.copies?.forEach(writeLocal)
-void loadNotes()
+void loadNotes('iamsteve')
 
 const typing = step.keyboard && isPhone
 createRoot(document.getElementById('root')!).render(

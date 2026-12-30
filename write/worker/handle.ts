@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { kindOf, kinds, sites, type Kind, type SiteId } from '../shared/kinds'
+import type { Branch } from '../shared/types'
 import type { GitHub } from './github'
 import { failure, HttpError, json } from './http'
 import {
@@ -18,9 +20,18 @@ import type { Proofreader } from './proofread'
 import { findTweet } from './tweet'
 
 // Only these files, so nothing the app sends can reach the rest of the repo
-const draftPath = z.string().regex(/^(notes|posts)\/[^/\\]+\.md$/)
-const livePath = z.string().regex(/^content\/(notes|blog)\/[^/\\]+\.md$/)
-const kind = z.enum(['note', 'post'])
+const pathIn = (branch: Branch) =>
+  z.string().regex(
+    new RegExp(
+      `^(${Object.values(kinds)
+        .map(({ files }) => files[branch])
+        .join('|')})/[^/\\\\]+\\.md$`
+    )
+  )
+const draftPath = pathIn('drafts')
+const livePath = pathIn('main')
+const kind = z.enum(Object.keys(kinds) as [Kind, ...Kind[]])
+const siteId = z.enum(Object.keys(sites) as [SiteId, ...SiteId[]])
 const sha = z.string().regex(/^[0-9a-f]{40}$/)
 // Up to 10MB of image, which base64 makes a third bigger
 const image = z.object({
@@ -33,7 +44,7 @@ const image = z.object({
     .regex(/^[A-Za-z0-9+/]+=*$/),
 })
 const imageFile =
-  /^\/api\/images\/(blog\/)?([\w@.-]+\.(png|jpe?g|gif|webp|avif|svg))$/
+  /^\/api\/images\/(?:(blog|guides)\/)?([\w@.-]+\.(png|jpe?g|gif|webp|avif|svg))$/
 const postFile = /^\/api\/posts\/([^/]+\.md)$/
 
 const details = z.object({
@@ -80,8 +91,9 @@ const liveInput = z.object({
   message: z.string().max(200).optional(),
 })
 
-// What Claude proofreads: the note or post as it stands
+// What Claude proofreads, as it stands
 const note = z.object({
+  kind: kind.optional(),
   title: z.string().max(300),
   summary: z.string().max(1000).nullable().optional(),
   body: z.string().max(100_000),
@@ -89,45 +101,52 @@ const note = z.object({
 
 export async function handle(
   request: Request,
-  gh: GitHub,
-  proofreader: Proofreader | null = null
+  github: (site: SiteId) => GitHub,
+  proofreader: Proofreader | null = null,
+  fetcher?: typeof fetch
 ) {
   const url = new URL(request.url)
+  // To the repository of what’s being changed
+  const send = async <T extends { path?: string; kind?: Kind }, R>(
+    run: (gh: GitHub, input: T) => Promise<R>,
+    schema: z.ZodType<T>
+  ) => {
+    const input = await read(request, schema)
+    const kind = input.path ? kindOf(input.path) : input.kind ?? 'note'
+    return run(github(kinds[kind].site), input)
+  }
   try {
+    const asked = siteId.safeParse(url.searchParams.get('site') ?? 'iamsteve')
+    if (!asked.success) throw new HttpError(400, 'Not one of the sites')
+    const site = asked.data
     if (request.method !== 'GET') checkRequest(request, url)
     switch (`${request.method} ${url.pathname}`) {
       case 'GET /api/notes':
-        return json(await listNotes(gh))
+        return json(await listNotes(github(site), site))
       case 'GET /api/posts':
-        return json(await listPosts(gh))
+        return json(await listPosts(github('iamsteve')))
       case 'GET /api/links':
-        return json(await listLinks(gh))
+        return json(await listLinks(github(site), site))
       case 'GET /api/tweet':
         return json(await findTweet(url.searchParams.get('url') ?? ''))
       case 'PUT /api/drafts':
-        return json(await saveDraft(gh, await read(request, draftInput)))
+        return json(await send(saveDraft, draftInput))
       case 'DELETE /api/drafts':
-        await deleteDraft(
-          gh,
-          await read(
-            request,
-            z.object({ path: draftPath, sha, title: z.string().optional() })
-          )
+        await send(
+          deleteDraft,
+          z.object({ path: draftPath, sha, title: z.string().optional() })
         )
         return json({ deleted: true })
       case 'POST /api/publish':
-        return json(await publishDraft(gh, await read(request, draftInput)))
+        return json(await send(publishDraft, draftInput))
       case 'POST /api/unpublish':
         return json(
-          await unpublishNote(
-            gh,
-            await read(request, z.object({ path: livePath, sha }))
-          )
+          await send(unpublishNote, z.object({ path: livePath, sha }))
         )
       case 'PUT /api/live':
-        return json(await updateNote(gh, await read(request, liveInput)))
+        return json(await send(updateNote, liveInput))
       case 'POST /api/images':
-        return json(await uploadImage(gh, await read(request, image)))
+        return json(await send(uploadImage, image))
       case 'POST /api/proofread':
       case 'POST /api/proofread/ask': {
         if (!proofreader) {
@@ -163,8 +182,10 @@ export async function handle(
     }
     const file = url.pathname.match(imageFile)
     if (request.method === 'GET' && file) {
-      const [, blog, name, extension] = file
-      const found = await findImage(gh, blog ? 'post' : 'note', name)
+      const [, folder, name, extension] = file
+      const kind =
+        folder === 'blog' ? 'post' : folder === 'guides' ? 'guide' : 'note'
+      const found = await findImage(github(kinds[kind].site), kind, name)
       const type = Object.entries(types).find(
         ([, ext]) => ext === extension.replace('jpeg', 'jpg')
       )!
@@ -186,11 +207,13 @@ export async function handle(
     if (request.method === 'GET' && post) {
       const name = decodeURIComponent(post[1])
       if (/[/\\]/.test(name)) throw new HttpError(400, 'Not a post')
-      return json(await readPost(gh, `content/blog/${name}`))
+      return json(
+        await readPost(github('iamsteve'), `${kinds.post.files.main}/${name}`)
+      )
     }
     const deploy = url.pathname.match(/^\/api\/deploys\/([0-9a-f]{40})$/)
     if (request.method === 'GET' && deploy) {
-      return json(await findDeploy(gh, deploy[1]))
+      return json(await findDeploy(github(site), deploy[1], site, fetcher))
     }
     return json({ error: 'Not found' }, 404)
   } catch (error) {

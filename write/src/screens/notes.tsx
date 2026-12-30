@@ -10,15 +10,16 @@ import {
 } from '@parchment/loupe/ui'
 import { useEffect } from 'react'
 import { Link as AriaLink } from 'react-aria-components'
-import { kindOf, type Kind } from '../../shared/kinds'
+import { kindOf, kinds, kindsOf, type Kind } from '../../shared/kinds'
 import type { Note, Post } from '../../shared/types'
 import { shortDate } from '../dates'
 import { localDrafts, readLocal, type Local } from '../local'
 import { MovedAlert } from '../moved'
 import { useOnline } from '../offline'
-import { navigate, openNote, switchList } from '../router'
+import { navigate, openNote, switchTo } from '../router'
 import { addressOf, listOf, newAddress } from '../routes'
-import { loadNotes, loadPosts, useNotes } from '../store'
+import { SiteMenu } from '../site-menu'
+import { currentList, loadNotes, loadPosts, useNotes } from '../store'
 
 export interface Row {
   id: string
@@ -29,10 +30,9 @@ export interface Row {
   note?: string
 }
 
-const titles: Record<Kind, string> = { note: 'Notes', post: 'Blog' }
-
 export function Notes({ kind }: { kind: Kind }) {
-  const { list, posts, ...errors } = useNotes()
+  const { site, title } = kinds[kind]
+  const { list, posts, ...errors } = useNotes(site)
   const isBlog = kind === 'post'
   const error = errors.error ?? (isBlog ? errors.postsError : null)
   const online = useOnline()
@@ -41,7 +41,10 @@ export function Notes({ kind }: { kind: Kind }) {
     ? posts ?? undefined
     : list?.live
 
-  // From GitHub, only once they’re looked at
+  // From GitHub, only once they’re looked at.
+  useEffect(() => {
+    if (!currentList(site)) void loadNotes(site)
+  }, [site])
   useEffect(() => {
     if (isBlog) void loadPosts()
   }, [isBlog])
@@ -111,20 +114,21 @@ export function Notes({ kind }: { kind: Kind }) {
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),2rem)] md:px-10">
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
+          <SiteMenu site={site} />
           {/* The title of each list is the way to the other */}
           <nav aria-label="Lists" className="flex items-center gap-3">
-            {(['note', 'post'] as const).map((each) =>
+            {kindsOf(site).map((each) =>
               each === kind ? (
                 <h1 key={each} className="text-title">
-                  {titles[each]}
+                  {title}
                 </h1>
               ) : (
                 <AriaLink
                   key={each}
-                  onPress={() => switchList(listOf[each])}
+                  onPress={() => switchTo(listOf[each])}
                   className="relative cursor-pointer rounded text-title text-muted outline-ink before:absolute before:-inset-x-1.5 before:-inset-y-2 data-hovered:text-ink data-focus-visible:outline-2 data-focus-visible:outline-offset-4"
                 >
-                  {titles[each]}
+                  {kinds[each].title}
                 </AriaLink>
               )
             )}
@@ -152,7 +156,7 @@ export function Notes({ kind }: { kind: Kind }) {
               onPress={() =>
                 error?.status === 401
                   ? location.reload()
-                  : Promise.all([loadNotes(), isBlog && loadPosts()])
+                  : Promise.all([loadNotes(site), isBlog && loadPosts()])
               }
             >
               {error?.status === 401 ? 'Sign in again' : 'Try again'}
@@ -167,7 +171,7 @@ export function Notes({ kind }: { kind: Kind }) {
       {drafts.length + live.length > 0 && (
         <GridList
           key={kind}
-          aria-label={titles[kind]}
+          aria-label={title}
           onAction={(key) => openNote(String(key))}
           className="-mx-3 [--grid-list-item-padding-y:calc(var(--spacing)*2.5)]"
         >

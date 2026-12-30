@@ -3,6 +3,7 @@ import {
   Bold,
   ChevronLeftForwardslashChevronRight,
   Curlybraces,
+  DocImage,
   Italic,
   Link as LinkIcon,
   ListBullet,
@@ -16,6 +17,7 @@ import {
   Toolbar,
 } from '@parchment/loupe/ui'
 import { useCallback, useRef, useState } from 'react'
+import { siteOf } from '../shared/kinds'
 import { CommandMenu, ComponentMenu } from './command-menu'
 import { runCommand, useCommandKey, type Commands } from './commands'
 import type { Found } from './editor/components'
@@ -49,7 +51,7 @@ export function KeyboardBar(props: BarProps) {
 
 // A computer’s, with the room for each format
 function FormatBar({ formats, component, onEdit, ...commands }: BarProps) {
-  const { view } = commands
+  const { kind, view, onImage } = commands
   // A menu gives focus back to its button as it closes, after a command is
   // chosen, so the button passes it on to the note
   const chosen = useRef(false)
@@ -74,6 +76,7 @@ function FormatBar({ formats, component, onEdit, ...commands }: BarProps) {
     <div className="pointer-events-none absolute inset-x-0 bottom-4 z-40 mx-auto flex max-w-3xl px-3 md:px-6">
       <Toolbar aria-label="Formatting" className={surface}>
         <CommandMenu
+          kind={kind}
           isOpen={isOpen}
           onOpenChange={setOpen}
           formats={formats}
@@ -193,10 +196,17 @@ function FormatBar({ formats, component, onEdit, ...commands }: BarProps) {
         <Mark label="Code" pressed={formats.code} onPress={run(toggleCode)}>
           <ChevronLeftForwardslashChevronRight />
         </Mark>
-        <ComponentMenu
-          onAction={(key) => runCommand(key, commands)}
-          className={mark}
-        />
+        {siteOf(kind).components ? (
+          <ComponentMenu
+            kind={kind}
+            onAction={(key) => runCommand(key, commands)}
+            className={mark}
+          />
+        ) : (
+          <Mark label="Image" onPress={onImage}>
+            <DocImage />
+          </Mark>
+        )}
       </Toolbar>
     </div>
   )

@@ -1,12 +1,19 @@
+import { kinds, kindsOf, slugOf, type Kind, type SiteId } from '../shared/kinds'
 import type { Link } from '../shared/types'
 import { read } from './frontmatter'
 import type { GitHub } from './github'
 
-// Every post and note on the site, in one request, for a note to link to
-const linksQuery = `query Links($owner: String!, $name: String!) {
+// Everything on the site, in one request, to link to
+const linksQuery = (
+  site: SiteId
+) => `query Links($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
-    posts: object(expression: "main:content/blog") { ...files }
-    notes: object(expression: "main:content/notes") { ...files }
+    ${kindsOf(site)
+      .map(
+        (kind) =>
+          `${kind}: object(expression: "main:${kinds[kind].files.main}") { ...files }`
+      )
+      .join('\n    ')}
   }
 }
 fragment files on GitObject {
@@ -21,36 +28,40 @@ interface Tree {
   }[]
 }
 
-// What the site shows: a post once it’s open, and a note once it’s
-// published. A post’s address drops the number its file starts with
-const kinds = {
-  post: { status: 'open', base: '/blog/', name: /^\d{4}-|\.md$/g },
-  note: { status: 'published', base: '/notes/', name: /\.md$/g },
-} as const
+// What the site shows: a post once it’s open, and the rest once they’re
+// published
+const shown: Record<Kind, string> = {
+  note: 'published',
+  post: 'open',
+  guide: 'published',
+}
 
-export async function listLinks(gh: GitHub): Promise<Link[]> {
+export async function listLinks(
+  gh: GitHub,
+  site: SiteId = 'iamsteve'
+): Promise<Link[]> {
   const { repository } = await gh.graphql<{
-    repository: { posts: Tree | null; notes: Tree | null }
-  }>(linksQuery)
-  const links = (tree: Tree | null, kind: Link['kind']) =>
-    (tree?.entries ?? []).flatMap((entry): Link[] => {
-      const text = entry.object?.text
-      if (entry.type !== 'blob' || !entry.name.endsWith('.md') || !text)
-        return []
-      const { data } = read(text.slice(0, text.indexOf('\n---', 4) + 4))
-      const { status, base, name } = kinds[kind]
-      if (data.status !== status || typeof data.title !== 'string') return []
-      return [
-        {
-          kind,
-          title: data.title,
-          url: base + entry.name.replace(name, ''),
-          date: typeof data.date === 'string' ? data.date : '',
-        },
-      ]
-    })
-  return [
-    ...links(repository.posts, 'post'),
-    ...links(repository.notes, 'note'),
-  ].sort((a, b) => b.date.localeCompare(a.date))
+    repository: Partial<Record<Kind, Tree | null>>
+  }>(linksQuery(site))
+  return kindsOf(site)
+    .flatMap((kind) =>
+      (repository[kind]?.entries ?? []).flatMap((entry): Link[] => {
+        const text = entry.object?.text
+        if (entry.type !== 'blob' || !entry.name.endsWith('.md') || !text)
+          return []
+        const { data } = read(text.slice(0, text.indexOf('\n---', 4) + 4))
+        if (data.status !== shown[kind] || typeof data.title !== 'string')
+          return []
+        const path = `${kinds[kind].files.main}/${entry.name}`
+        return [
+          {
+            kind,
+            title: data.title,
+            url: `/${kinds[kind].address}/${slugOf(path)}`,
+            date: typeof data.date === 'string' ? data.date : '',
+          },
+        ]
+      })
+    )
+    .sort((a, b) => b.date.localeCompare(a.date))
 }

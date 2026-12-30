@@ -23,6 +23,7 @@ Leave the second going in the background. The app’s at http://localhost:5173, 
 - The same note open in two browsers, as if on two devices, and changed in both. It should ask which to keep.
 - Publish a draft, change it now it’s live and publish that, then unpublish it. A merge takes nine seconds to go live here.
 - The same with a post, under Blog, with its Details: leave out its summary, and give it an address and a featured image.
+- The same with a guide, on the other site in the menu at the top left, then move a draft from one site to the other and back.
 - Paste an image, and type a list, a quote and `[[`. Then only a keyboard, and Safari’s engine, which is `webkit2gtk-driver` from apt where there’s no Safari.
 
 ## With no signal
