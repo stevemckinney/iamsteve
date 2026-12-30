@@ -15,6 +15,10 @@ import NewsletterForm from '@/components/newsletter-form'
 import CodePen from '@/components/codepen'
 import { components as sharedComponents } from '@/components/mdx'
 import BentoGridShell from '@/components/posts/0175-bento-grid/lazy'
+import {
+  SerifHero,
+  SerifLetters,
+} from '@/components/posts/0178-instrument-serif/lazy'
 
 const Prose = ({ children }) => {
   return <div className="prose">{children}</div>
@@ -310,6 +314,8 @@ const postComponents = {
   Blockquote,
   Images,
   BentoGridShell,
+  SerifHero,
+  SerifLetters,
   CodePen,
   LinkFigma: (props) => (
     <Link

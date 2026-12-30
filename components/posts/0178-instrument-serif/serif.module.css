@@ -1,0 +1,21 @@
+/**
+ * Cut down from the full font on GitHub to Latin letters, numbers and
+ * punctuation, about 10 KB each. The one Google Fonts serves has no ss01, the
+ * other a, c, d, e and g.
+ */
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('./instrument-serif.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  src: url('./instrument-serif-italic.woff2') format('woff2');
+  font-display: swap;
+}
+
+.serif {
+  font-family: 'Instrument Serif', serif;
+}
