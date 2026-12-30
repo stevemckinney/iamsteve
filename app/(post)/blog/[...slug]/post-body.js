@@ -13,7 +13,6 @@ import Category from '@/components/category'
 import Badge from '@/components/badge'
 import PageTitle from '@/components/page-title'
 import Icon from '@/components/icon'
-import Link from '@/components/link'
 import Newsletter from '@/components/newsletter'
 import { PostLayoutFrame } from '@/components/post'
 import FragmentLinks from '@/components/fragment-links'
@@ -155,12 +154,7 @@ export default function PostBody({ post, showViews = true, banner = null }) {
           </Badge>
         </>
       }
-      afterContent={
-        <>
-          <Support />
-          <NextPosts post={post} />
-        </>
-      }
+      afterContent={<NextPosts post={post} />}
     >
       {post.twitter === true && (
         <Script
@@ -264,27 +258,5 @@ export function PostImage({ post }) {
         </div>
       )}
     </>
-  )
-}
-
-export function Support() {
-  return (
-    <aside className="xl:row-span-1 bg-surface-02 dark:bg-surface shadow-[0_0_0_1px_var(--color-white)] dark:shadow-[0_0_0_1px_var(--color-surface-02)] rounded-lg flex flex-row flex-wrap content-center items-center gap-4 justify-between p-8 lg:-mx-8 col-content lg:col-start-6 xl:col-start-7 xl:col-span-8">
-      <p className="p-0 m-0 text-base text-ui-body flex flex-col">
-        <strong className="text-heading font-bold">
-          Enjoying the reading experience?
-        </strong>{' '}
-        There’s no ads, tracking or cookie banners, so your support is valued
-      </p>
-      <Link
-        href={siteMetadata.bmc}
-        className="flex shrink-0 grow-0 self-start flex-row rounded-sm items-center gap-2 text-base font-ui lowercase transition duration-200 mt-1 pl-6 pr-5 py-2 bg-surface shadow-reduced hover:opacity-70"
-      >
-        Buy me a coffee
-        <span className="flex shrink-0 grow-0 items-center justify-center">
-          <Icon icon="bmc" />
-        </span>
-      </Link>
-    </aside>
   )
 }
