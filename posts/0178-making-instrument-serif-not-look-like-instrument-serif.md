@@ -11,4 +11,4 @@ twitter: false
 id: 178
 ---
 
-Different typefaces gain popularity for various reasons but Instrument Serif is one that has become a bit of a joke due to Claude’s over reliance on it.
+Different typefaces gain popularity for various reasons but Instrument Serif is one that has become a bit of a joke due to Claude’s overreliance on it.
