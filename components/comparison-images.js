@@ -94,6 +94,10 @@ const ComparisonImages = ({
         {images.map((image, index) => {
           const imageProps = image?.props || {}
           const active = activeIndex === index
+          const fade = cn(
+            'transition-opacity duration-300 ease-out motion-reduce:transition-none',
+            active ? 'opacity-100' : 'opacity-0 delay-300 duration-0'
+          )
           return (
             <div
               key={index}
@@ -104,18 +108,22 @@ const ComparisonImages = ({
               className={cn('col-start-1 row-start-1', active && 'z-1')}
             >
               {/* The outgoing image holds until the incoming one is opaque, so nothing shows through mid-fade */}
-              <Image
-                {...imageProps}
-                alt={
-                  imageProps.alt ||
-                  `${description} - ${validOptions[index]?.label || ''} state`
-                }
-                className={cn(
-                  'w-full object-contain transition-opacity duration-300 ease-out motion-reduce:transition-none',
-                  active ? 'opacity-100' : 'opacity-0 delay-300 duration-0',
-                  imageProps.className
-                )}
-              />
+              {imageProps.src ? (
+                <Image
+                  {...imageProps}
+                  alt={
+                    imageProps.alt ||
+                    `${description} - ${validOptions[index]?.label || ''} state`
+                  }
+                  className={cn(
+                    'w-full object-contain',
+                    fade,
+                    imageProps.className
+                  )}
+                />
+              ) : (
+                <div className={cn('h-full', fade)}>{image}</div>
+              )}
             </div>
           )
         })}
