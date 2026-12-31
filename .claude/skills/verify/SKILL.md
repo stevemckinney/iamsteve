@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check a change to iamsteve.me by using the site, comparing how it looks with main, and trying to break it. Use before shipping any change to how a page or a component looks or works, but not for words alone, such as a note or a post. The writing app in write/ has its own.
+description: Check a change to iamsteve.me by using the site, comparing how it looks with main, and trying to break it. Use before shipping any change to how a page or a component looks or works, but not for words alone, such as a note or a post.
 ---
 
 Merging to main puts the site live, and there are no tests. A clean-up in December passed every check and still lost the calendar icon, some rounded corners and a page’s title. So use what you changed as a visitor would, then try to break it. A small change only needs the parts that could prove it wrong.
@@ -33,11 +33,7 @@ What pictures can’t show:
 
 ## Before you push
 
-Build Bureau, in `write/`, whatever you changed. It’s made from files out here, such as `css/brand.css`, the icons and `lib/note-heading.mjs`, and neither Vercel nor GitHub builds it:
-
-```sh
-cd write && pnpm install && pnpm typecheck && pnpm test && pnpm build
-```
+Bureau, the writing app, has a repository of its own and a copy of `lib/note-heading.mjs`, `lib/content-schemas.mjs`, `content/categories.js` and the icons in `public/icon/16` and `24`. If you changed one, say that Bureau needs a fresh copy.
 
 ## Easily mistaken
 
