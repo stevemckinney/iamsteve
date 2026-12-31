@@ -24,10 +24,11 @@ const images = Facet.define<Images, Images | null>({
 })
 
 // An image on a line of its own, at its address on the site
-const line = /^!\[([^\]]*)\]\((\/images\/(?:notes|blog)\/[\w@.-]+\.\w+)\)\s*$/
+const line =
+  /^!\[([^\]]*)\]\((\/images\/(?:notes|blog|guides)\/[\w@.-]+\.\w+)\)\s*$/
 
 // Where the app shows an image from, by its address on the site. A note’s are
-// at /api/images and a post’s at /api/images/blog
+// at /api/images, and the rest are in a folder there, such as blog
 export function imageSource(src: string) {
   return src.replace(/^\/images\/(notes\/)?/, '/api/images/')
 }

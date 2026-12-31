@@ -1,9 +1,9 @@
-import { kindOf, type Kind } from '../shared/kinds'
+import { kindOf, kinds, type Kind, type SiteId } from '../shared/kinds'
 import type { Note } from '../shared/types'
 
 // /draft/<name> for notes/<name>.md on the drafts branch, /live/<slug> for
 // content/notes/<slug>.md on main, and /new/<id> for one not saved yet. A
-// post’s are the same after /post, for posts/ and content/blog/. Each has
+// post’s are the same after /post, and a guide’s after /guide. Each has
 // /publish after it for the screen that publishes it, and /publish/changes for
 // what an update changes
 export type View = 'note' | 'publish' | 'changes'
@@ -13,28 +13,46 @@ export type Route =
   | { name: 'note'; key: string; path: string | null; view: View }
 
 // Where each kind’s list is
-export const listOf: Record<Kind, string> = { note: '/', post: '/blog' }
+export const listOf: Record<Kind, string> = {
+  note: '/',
+  post: '/blog',
+  guide: '/guides',
+}
 
-// The list a note or post, or the list itself, belongs to
+function kindIn(pathname: string): Kind {
+  if (/^\/(post\/|blog)/.test(pathname)) return 'post'
+  if (/^\/guides?(\/|$)/.test(pathname)) return 'guide'
+  return 'note'
+}
+
+// The list that an address, or the list itself, belongs to
 export function listAddress(pathname: string) {
-  return /^\/(post\/|blog)/.test(pathname) ? listOf.post : listOf.note
+  return listOf[kindIn(pathname)]
+}
+
+export function siteIn(pathname: string): SiteId {
+  return kinds[kindIn(pathname)].site
+}
+
+// Before a note’s place in its address
+const prefix: Record<Kind, string> = {
+  note: '',
+  post: 'post/',
+  guide: 'guide/',
 }
 
 export function parseRoute(pathname: string): Route {
-  const [, post = '', place, name, publish, changes] =
+  const [, before = '', place, name, publish, changes] =
     pathname.match(
-      /^\/(post\/)?(draft|live|new)\/([^/]+)(?:\/(publish)(?:\/(changes))?)?\/?$/
+      /^\/(post\/|guide\/)?(draft|live|new)\/([^/]+)(?:\/(publish)(?:\/(changes))?)?\/?$/
     ) ?? []
-  if (!place)
-    return { name: 'list', kind: pathname === listOf.post ? 'post' : 'note' }
+  if (!place) return { name: 'list', kind: kindIn(pathname) }
   const view: View = changes ? 'changes' : publish ? 'publish' : 'note'
   const file = decodeURIComponent(name)
   if (place === 'new')
-    return { name: 'note', key: `${post}new/${file}`, path: null, view }
-  const folder = post
-    ? { draft: 'posts', live: 'content/blog' }
-    : { draft: 'notes', live: 'content/notes' }
-  const path = `${folder[place as 'draft' | 'live']}/${file}.md`
+    return { name: 'note', key: `${before}new/${file}`, path: null, view }
+  const { files } = kinds[kindIn(pathname)]
+  const path = `${place === 'live' ? files.main : files.drafts}/${file}.md`
   return { name: 'note', key: path, path, view }
 }
 
@@ -45,12 +63,10 @@ export function noteAddress(pathname: string) {
 
 export function addressOf(note: Pick<Note, 'path' | 'branch'>) {
   const name = encodeURIComponent(note.path.replace(/^.*\/|\.md$/g, ''))
-  const post = kindOf(note.path) === 'post' ? '/post' : ''
-  return `${post}/${note.branch === 'main' ? 'live' : 'draft'}/${name}`
+  const before = prefix[kindOf(note.path)]
+  return `/${before}${note.branch === 'main' ? 'live' : 'draft'}/${name}`
 }
 
 export function newAddress(kind: Kind) {
-  return `${kind === 'post' ? '/post' : ''}/new/${crypto
-    .randomUUID()
-    .slice(0, 8)}`
+  return `/${prefix[kind]}new/${crypto.randomUUID().slice(0, 8)}`
 }

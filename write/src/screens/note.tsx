@@ -22,10 +22,20 @@ import {
   postSlug,
   sameDetails,
 } from '../../shared/details'
-import { kindOf, siteFolder, slugOf, type Kind } from '../../shared/kinds'
+import {
+  kindOf,
+  kinds,
+  kindsOf,
+  siteOf,
+  sites,
+  slugOf,
+  type Kind,
+  type SiteId,
+} from '../../shared/kinds'
 import { slugify } from '../../shared/slug'
 import type { Note, NoteData, Sent, Suggestion } from '../../shared/types'
 import { longDate } from '../dates'
+import { toBase64 } from '../files'
 import { glass } from '../glass'
 import { api, ApiError, type Published } from '../api'
 import { checkBody } from '../check'
@@ -52,6 +62,8 @@ import {
 } from '../keyboard'
 import { KeyboardBar } from '../keyboard-bar'
 import { clearLocal, readLocal, writeLocal } from '../local'
+import { copyDraft, leavesBehind } from '../move'
+import { MoveDialog, type Moving } from '../move-dialog'
 import { usePublish } from '../publish-flow'
 import { UnpublishSheet } from '../publish-sheet'
 import {
@@ -60,18 +72,28 @@ import {
   leavePublished,
   openFurther,
   replacePath,
+  switchTo,
 } from '../router'
 import { holdNote, useOnline } from '../offline'
 import { addressOf, listOf, noteAddress, type Route } from '../routes'
-import { findNote, isLivePost, openPost, replaceNote, useNotes } from '../store'
+import {
+  currentList,
+  findNote,
+  isLivePost,
+  loadNotes,
+  openPost,
+  replaceNote,
+  useNotes,
+} from '../store'
 import { PublishScreen } from './publish'
 
 type NoteRoute = Extract<Route, { name: 'note' }>
 
 export function NoteScreen({ route }: { route: NoteRoute }) {
-  const notes = useNotes()
   const { path } = route
   const kind = kindOf(route.key)
+  const { site } = kinds[kind]
+  const notes = useNotes(site)
   // The note it opened with. Once open, the screen stays on it as it moves,
   // from a new note to a draft and from a draft to the site
   const [opened, setOpened] = useState<{
@@ -81,6 +103,7 @@ export function NoteScreen({ route }: { route: NoteRoute }) {
   const [openError, setOpenError] = useState<ApiError | null>(null)
   useEffect(() => {
     if (path && isLivePost(path)) openPost(path).catch(setOpenError)
+    if (!currentList(site)) void loadNotes(site)
     // Only the one it opened on, as the screen keeps hold of it from there
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -133,7 +156,7 @@ function Frame({ kind, children }: { kind: Kind; children: React.ReactNode }) {
         className="[--link-underline:transparent] flex items-center gap-1 text-control"
       >
         <ChevronLeft />
-        {kind === 'post' ? 'Blog' : 'Notes'}
+        {kinds[kind].title}
       </Link>
       {children}
     </main>
@@ -281,6 +304,7 @@ function Writer({
   } | null>(null)
   const [unpublishing, setUnpublishing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [moving, setMoving] = useState<Moving | null>(null)
   // A post’s details, open to look at or because Publish needs one of them
   const [detailing, setDetailing] = useState<'open' | 'asked' | null>(null)
   const [imageProblem, setImageProblem] = useState<string | null>(null)
@@ -712,6 +736,40 @@ function Writer({
     }
   }
 
+  // To another site’s drafts. The copy there is saved before this one goes
+  async function move(to: Kind) {
+    setMoving({ to, step: 'moving' })
+    await settle()
+    const from = baseRef.current!
+    let copied: Note | undefined
+    try {
+      copied = await copyDraft(kind, to, {
+        data: { ...data.current, title: titleRef.current },
+        body: body.current,
+      })
+      replaceNote(null, copied)
+      await api.remove({
+        path: from.path,
+        sha: from.sha,
+        title: titleRef.current,
+      })
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error)
+      return setMoving({
+        to,
+        step: 'failed',
+        message: copied
+          ? `It’s in ${kinds[to].title} now, but couldn’t be taken out of ${kinds[kind].title}. ${reason}`
+          : reason,
+      })
+    }
+    window.clearTimeout(timers.current.local)
+    version.current = saved.current
+    replaceNote(from, null)
+    clearLocal(key.current)
+    switchTo(addressOf(copied))
+  }
+
   function keepMine() {
     const current = conflict
     setConflict(undefined)
@@ -847,8 +905,9 @@ function Writer({
   return (
     <>
       {publishScreen}
-      {isPost && (
+      {kind !== 'note' && (
         <DetailsSheet
+          kind={kind}
           isOpen={detailing !== null}
           asked={detailing === 'asked'}
           data={data.current}
@@ -883,7 +942,7 @@ function Writer({
                 <Link
                   href={listOf[kind]}
                   routerOptions={{ back: true }}
-                  aria-label={isPost ? 'Blog' : 'Notes'}
+                  aria-label={kinds[kind].title}
                   className={`[--link-underline:transparent] grid size-11 place-items-center rounded-full text-control ${glass}`}
                 >
                   <ChevronLeft />
@@ -934,25 +993,45 @@ function Writer({
                           <MenuSeparator />
                         </>
                       )}
-                      {isPost && (
+                      {kind !== 'note' && (
                         <MenuItem onAction={openDetails}>Details</MenuItem>
                       )}
                       {isLive && (
                         <MenuItem
-                          href={`https://iamsteve.me/${siteFolder[kind]}/${liveSlug}`}
+                          href={`${siteOf(kind).url}/${
+                            kinds[kind].address
+                          }/${liveSlug}`}
                           target="_blank"
                         >
-                          Open on iamsteve.me
+                          {`Open on ${siteOf(kind).name}`}
                         </MenuItem>
                       )}
                       {base && (
                         <MenuItem
-                          href={`https://github.com/stevemckinney/iamsteve/blob/${base.branch}/${base.path}`}
+                          href={`https://github.com/${siteOf(kind).repo}/blob/${
+                            base.branch
+                          }/${base.path}`}
                           target="_blank"
                         >
                           Open on GitHub
                         </MenuItem>
                       )}
+                      {base &&
+                        !isLive &&
+                        online &&
+                        title.trim() &&
+                        elsewhere(kind).map((to) => (
+                          <MenuItem
+                            key={to}
+                            onAction={() =>
+                              leavesBehind(data.current, to)
+                                ? setMoving({ to, step: 'asking' })
+                                : void move(to)
+                            }
+                          >
+                            {`Move to ${kinds[to].title}`}
+                          </MenuItem>
+                        ))}
                       {isLive && status === 'changed' && !start.unsure && (
                         <MenuItem
                           onAction={() => takeVersion(baseRef.current!)}
@@ -1014,11 +1093,11 @@ function Writer({
               autoFocus={!base && !title}
               enterKeyHint="next"
               autoCapitalize="sentences"
-              // The site’s sizes for a note’s title. Its lines are tight, so
-              // there’s room below for a descender, which the field would
-              // cut off, taken from the space after it. Its address is on the
-              // publish screen
-              className="mt-4 mb-[calc(1.5rem-0.2em)] block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-[3rem]/[0.9167] font-bold tracking-[-0.03125em] text-ink outline-none pb-[0.2em] [field-sizing:content] placeholder:text-muted md:text-[4rem]/[0.875] lg:text-[5.5rem]/[0.818] lg:tracking-[-0.034em]"
+              // The size of iOS’s large titles, and a little more on a
+              // computer. Its lines are tight, so there’s room below for a
+              // descender, which the field would cut off, taken from the space
+              // after it. Its address is on the publish screen
+              className="mt-3 mb-[calc(1rem-0.2em)] block w-full resize-none bg-transparent font-(family-name:--typeface-display) text-[2.125rem]/[1.1] font-bold tracking-[-0.02em] text-ink outline-none pb-[0.2em] [field-sizing:content] placeholder:text-muted md:text-[2.5rem]/[1.1]"
             />
 
             {problem && (
@@ -1066,6 +1145,7 @@ function Writer({
             )}
 
             <Editor
+              kind={kind}
               initial={start.body}
               viewRef={view}
               onChange={(text) => {
@@ -1105,6 +1185,7 @@ function Writer({
         />
 
         <KeyboardBar
+          kind={kind}
           view={view.current}
           formats={formats}
           component={component}
@@ -1123,11 +1204,19 @@ function Writer({
 
         <UnpublishSheet
           isOpen={unpublishing}
+          kind={kind}
           title={title}
           run={unpublish}
           onDone={(result) => published(result, 'unpublish')}
           onConflict={onConflict}
           onClose={() => setUnpublishing(false)}
+        />
+
+        <MoveDialog
+          moving={moving}
+          title={title}
+          onMove={(to) => void move(to)}
+          onClose={() => setMoving(null)}
         />
 
         <Modal isOpen={deleting} onOpenChange={setDeleting} isDismissable>
@@ -1191,21 +1280,18 @@ function Writer({
   )
 }
 
+// What a draft can be on the other sites
+const elsewhere = (kind: Kind) =>
+  (Object.keys(sites) as SiteId[])
+    .filter((site) => site !== kinds[kind].site)
+    .flatMap(kindsOf)
+
 // A long title wraps onto more lines. CSS’s field-sizing does it where the
 // browser has it, and this where it hasn’t
 function fit(field: HTMLTextAreaElement | null) {
   if (!field || CSS.supports('field-sizing', 'content')) return
   field.style.height = 'auto'
   field.style.height = `${field.scrollHeight}px`
-}
-
-function toBase64(file: File) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result).split(',')[1])
-    reader.onerror = () => reject(new Error(`Couldn’t read ${file.name}`))
-    reader.readAsDataURL(file)
-  })
 }
 
 // A component that stands on its own goes on lines of its own, with a blank

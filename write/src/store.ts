@@ -1,12 +1,17 @@
 import { useSyncExternalStore } from 'react'
+import { kindOf, kinds, type SiteId } from '../shared/kinds'
 import type { Note, NoteList, Post } from '../shared/types'
 import { api, ApiError } from './api'
 
-// The notes on GitHub, loaded once and kept up to date as the app changes them
-interface State {
+// A site’s drafts and notes on GitHub, loaded once and kept up to date as the
+// app changes them
+interface Lists {
   list: NoteList | null
   error: ApiError | null
-  loading: boolean
+}
+
+interface State {
+  sites: Record<SiteId, Lists>
   // The posts on the site, loaded the first time they’re looked at
   posts: Post[] | null
   postsError: ApiError | null
@@ -15,9 +20,10 @@ interface State {
 }
 
 let state: State = {
-  list: null,
-  error: null,
-  loading: false,
+  sites: {
+    iamsteve: { list: null, error: null },
+    parchment: { list: null, error: null },
+  },
   posts: null,
   postsError: null,
   opened: {},
@@ -29,29 +35,37 @@ function set(next: Partial<State>) {
   for (const listener of listeners) listener()
 }
 
-export function useNotes() {
-  return useSyncExternalStore(
+function setSite(site: SiteId, next: Partial<Lists>) {
+  set({ sites: { ...state.sites, [site]: { ...state.sites[site], ...next } } })
+}
+
+export function useNotes(site: SiteId) {
+  const { sites, ...rest } = useSyncExternalStore(
     (listener) => {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
     () => state
   )
+  return { ...sites[site], ...rest }
 }
 
-let pending: Promise<void> | null = null
+const pending: Partial<Record<SiteId, Promise<void>>> = {}
 
-export function loadNotes() {
-  pending ??= api
-    .list()
-    .then((list) => set({ list, error: null }))
-    .catch((error) => set({ error: asApiError(error) }))
+export function loadNotes(site: SiteId) {
+  return (pending[site] ??= api
+    .list(site)
+    .then((list) => setSite(site, { list, error: null }))
+    .catch((error) => setSite(site, { error: asApiError(error) }))
     .finally(() => {
-      pending = null
-      set({ loading: false })
-    })
-  set({ loading: true })
-  return pending
+      delete pending[site]
+    }))
+}
+
+// Every site’s
+export function refreshNotes(except?: SiteId) {
+  const ids = Object.keys(state.sites) as SiteId[]
+  return Promise.all(ids.filter((site) => site !== except).map(loadNotes))
 }
 
 let pendingPosts: Promise<void> | null = null
@@ -95,7 +109,7 @@ function asApiError(error: unknown) {
   return error instanceof ApiError ? error : new ApiError(0, String(error))
 }
 
-// A post on the site isn’t in the list with its text, so it loads by itself
+// A post that’s live isn’t in the list with its text, so it loads by itself
 export function isLivePost(path: string) {
   return path.startsWith('content/blog/')
 }
@@ -106,11 +120,14 @@ export function replaceNote(old: { path: string } | null, note: Note | null) {
     notes.filter((item) => item.path !== old?.path && item.path !== note?.path)
   const onBlog = note && isLivePost(note.path)
   const next: Partial<State> = {}
-  if (state.list) {
-    const drafts = without(state.list.drafts)
-    const live = without(state.list.live)
+  const path = note?.path ?? old?.path
+  const site = path && kinds[kindOf(path)].site
+  const list = site && state.sites[site].list
+  if (list) {
+    const drafts = without(list.drafts)
+    const live = without(list.live)
     if (note && !onBlog) (note.branch === 'main' ? live : drafts).unshift(note)
-    next.list = { drafts, live }
+    setSite(site, { list: { drafts, live } })
   }
   if (state.posts) {
     next.posts = [...without(state.posts), ...(onBlog ? [note] : [])].sort(
@@ -125,14 +142,13 @@ export function replaceNote(old: { path: string } | null, note: Note | null) {
   set(next)
 }
 
-export const currentList = () => state.list
+export const currentList = (site: SiteId) => state.sites[site].list
 export const currentPosts = () => state.posts
 
 export function findNote(path: string) {
   if (isLivePost(path)) return state.opened[path] ?? undefined
-  return state.list
-    ? [...state.list.drafts, ...state.list.live].find(
-        (note) => note.path === path
-      )
+  const list = state.sites[kinds[kindOf(path)].site].list
+  return list
+    ? [...list.drafts, ...list.live].find((note) => note.path === path)
     : undefined
 }

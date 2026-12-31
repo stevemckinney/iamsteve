@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod'
 import { z } from 'zod'
+import { kinds, kindsOf, siteOf, type Kind } from '../shared/kinds'
 import type { Answer, Proofread, Question, Suggestion } from '../shared/types'
 import { HttpError } from './http'
 
@@ -8,6 +9,13 @@ export interface Proofreader {
   read: (input: Proofread) => Promise<Suggestion[]>
   // About one suggestion: Claude answers, and makes the change again
   ask: (input: Question) => Promise<Answer>
+}
+
+// Such as “notes and posts for iamsteve.me, a blog about …”
+function siteFor(kind: Kind) {
+  const { name, about } = siteOf(kind)
+  const written = kindsOf(kinds[kind].site).map((each) => `${each}s`)
+  return `${written.join(' and ')} for ${name}, ${about}`
 }
 
 const suggestions = z.object({
@@ -22,7 +30,9 @@ const suggestions = z.object({
   ),
 })
 
-const system = `You proofread notes and posts for iamsteve.me, a blog about design and front-end code, before they’re published. You get the title, summary and Markdown body.
+const system = (kind: Kind) => `You proofread ${siteFor(
+  kind
+)}, before they’re published. You get the title, summary and Markdown body.
 
 Find mistakes and return each as a suggestion. Flag:
 - spelling, in British English (colour, organise, behaviour)
@@ -39,7 +49,9 @@ Each original is the shortest stretch of text copied exactly from the field that
 
 const answer = z.object({ answer: z.string(), replacement: z.string() })
 
-const askSystem = `You proofread notes and posts for iamsteve.me, a blog about design and front-end code, and suggested a change to one before it’s published. The writer has a question about that suggestion.
+const askSystem = (kind: Kind) => `You proofread ${siteFor(
+  kind
+)}, and suggested a change to one before it’s published. The writer has a question about that suggestion.
 
 Answer as an editor would, plainly, in a sentence or two. Then give the change again as it should now be: a replacement for the same original text that takes in what the writer said. Keep to their voice and the site’s rules: British English, curly quotes and apostrophes (’ “ ” ‘), an en dash (–) for ranges. Your answer follows the same rules. If they’d rather keep what they wrote, or it was right all along, the replacement is the original, unchanged.`
 
@@ -47,7 +59,12 @@ Answer as an editor would, plainly, in a sentence or two. Then give the change a
 // writer to take or leave before publishing
 export function createProofreader(apiKey: string): Proofreader {
   const client = new Anthropic({ apiKey })
-  const read: Proofreader['read'] = async ({ title, summary, body }) => {
+  const read: Proofreader['read'] = async ({
+    kind = 'note',
+    title,
+    summary,
+    body,
+  }) => {
     const response = await client.beta.messages
       .parse({
         model: 'claude-opus-5-5',
@@ -59,7 +76,7 @@ export function createProofreader(apiKey: string): Proofreader {
         // Should Opus decline, the same request runs on the model it suggests
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
-        system,
+        system: system(kind),
         messages: [{ role: 'user', content: note({ title, summary, body }) }],
       })
       .catch(failed)
@@ -96,7 +113,7 @@ export function createProofreader(apiKey: string): Proofreader {
         },
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
-        system: askSystem,
+        system: askSystem(input.kind ?? 'note'),
         messages: [
           {
             role: 'user',

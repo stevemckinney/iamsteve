@@ -9,7 +9,7 @@ import { Alert, Button, Link } from '@parchment/loupe/ui'
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { diffWords } from 'diff'
 import { Input, TextArea, TextField } from 'react-aria-components'
-import { siteFolder, type Kind } from '../../shared/kinds'
+import { kinds, siteOf, type Kind } from '../../shared/kinds'
 import type {
   Details,
   Note,
@@ -96,13 +96,9 @@ export function PublishScreen(props: Props) {
             aria-label={
               view === 'changes'
                 ? 'Publish'
-                : kind === 'post'
-                ? done
-                  ? 'Blog'
-                  : 'Post'
                 : done
-                ? 'Notes'
-                : 'Note'
+                ? kinds[kind].title
+                : kind[0].toUpperCase() + kind.slice(1)
             }
             isDisabled={busy}
             onPress={view === 'publish' && done ? props.onDone : props.onBack}
@@ -176,7 +172,7 @@ function Summary({
   const url =
     'result' in phase
       ? phase.result.url
-      : `https://iamsteve.me/${siteFolder[kind]}/${slug}`
+      : `${siteOf(kind).url}/${kinds[kind].address}/${slug}`
 
   return (
     <main className="mx-auto flex w-full max-w-xl flex-col gap-7 px-4 pt-3 pb-36">
@@ -219,7 +215,7 @@ function Summary({
             </span>
           </Row>
         )}
-        {kind === 'note' && (
+        {kind !== 'post' && (
           <Row label="Summary">
             <span
               className={`line-clamp-2 text-end ${summary ? '' : 'text-muted'}`}
@@ -282,7 +278,7 @@ function Summary({
         </Group>
       )}
 
-      {!started && <Proofreading {...{ title, summary, body, onFix }} />}
+      {!started && <Proofreading {...{ kind, title, summary, body, onFix }} />}
 
       <Group
         header={<span id={messageId}>Commit message</span>}
@@ -309,9 +305,10 @@ function Summary({
         </TextField>
       </Group>
 
-      {started && <Progress phase={phase} />}
+      {started && <Progress kind={kind} phase={phase} />}
 
       <Foot
+        kind={kind}
         mode={mode}
         phase={phase}
         check={check}
@@ -412,6 +409,7 @@ type Reading =
 // Claude reads the note for slips before it goes out, only when asked, as
 // each read costs a little. Each suggestion is taken or left one at a time
 function Proofreading({
+  kind,
   title,
   summary,
   body,
@@ -423,7 +421,12 @@ function Proofreading({
   async function read() {
     setReading({ state: 'reading' })
     try {
-      const { suggestions } = await api.proofread({ title, summary, body })
+      const { suggestions } = await api.proofread({
+        kind,
+        title,
+        summary,
+        body,
+      })
       setReading({ state: 'read', suggestions })
     } catch (error) {
       setReading({ state: 'failed', message: (error as ApiError).message })
@@ -495,7 +498,7 @@ function Proofreading({
             <Suggested
               key={`${item.field}${item.original}`}
               item={item}
-              note={{ title, summary, body }}
+              note={{ kind, title, summary, body }}
               onFix={() => onFix(item)}
               onIgnore={() => setLeft((current) => [...current, item])}
               onRevise={(replacement) => revise(item, replacement)}
@@ -669,7 +672,8 @@ export function Suggested({
 
 type Step = 'waiting' | 'working' | 'done' | 'failed'
 
-export function Progress({ phase }: { phase: Phase }) {
+export function Progress({ kind, phase }: { kind: Kind; phase: Phase }) {
+  const { name, host } = siteOf(kind)
   const steps: Record<string, [Step, Step, Step]> = {
     merging: ['working', 'waiting', 'waiting'],
     deploying: ['done', 'working', 'waiting'],
@@ -684,9 +688,9 @@ export function Progress({ phase }: { phase: Phase }) {
     <Group
       footer={
         phase.name === 'deploying'
-          ? 'You can leave now. The site changes once Vercel’s done.'
+          ? `You can leave now. The site changes once ${host}’s done.`
           : phase.name === 'slow'
-          ? 'Vercel’s taking longer than usual. The site changes once it’s done.'
+          ? `${host}’s taking longer than usual. The site changes once it’s done.`
           : phase.name === 'failed'
           ? 'The pull request merged, but the site didn’t build.'
           : undefined
@@ -705,7 +709,7 @@ export function Progress({ phase }: { phase: Phase }) {
         )}
       </ProgressRow>
       <ProgressRow step={deploy}>
-        Built by Vercel
+        Built by {host}
         {phase.name === 'failed' && phase.logs && (
           <Link
             href={phase.logs}
@@ -716,7 +720,7 @@ export function Progress({ phase }: { phase: Phase }) {
           </Link>
         )}
       </ProgressRow>
-      <ProgressRow step={live}>Live on iamsteve.me</ProgressRow>
+      <ProgressRow step={live}>Live on {name}</ProgressRow>
     </Group>
   )
 }
@@ -769,6 +773,7 @@ function Spinner() {
 
 // The one thing to do, pinned above the home indicator as iOS pins it
 function Foot({
+  kind,
   mode,
   phase,
   check,
@@ -776,6 +781,7 @@ function Foot({
   url,
   onPublish,
 }: {
+  kind: Kind
   mode: Props['mode']
   phase: Phase
   check: Check
@@ -794,7 +800,7 @@ function Foot({
         shape="full"
         className={wide}
       >
-        View on iamsteve.me
+        View on {siteOf(kind).name}
       </Button>
     )
   } else if (phase.name === 'failed' && phase.logs) {

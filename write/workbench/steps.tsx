@@ -15,13 +15,15 @@ import { NoteScreen } from '../src/screens/note'
 import { Notes } from '../src/screens/notes'
 import { PublishScreen } from '../src/screens/publish'
 import { postSlug } from '../shared/details'
-import { kindOf } from '../shared/kinds'
+import { kindOf, kinds } from '../shared/kinds'
 import { slugify } from '../shared/slug'
 import * as components from './components'
 import {
   copy,
   draft,
   edited,
+  guide,
+  guides,
   links,
   list,
   live,
@@ -61,15 +63,16 @@ export interface Step {
 
 export const answers: Answers = {
   'GET /notes': list,
+  'GET /notes?site=parchment': guides,
   'GET /posts': [livePost],
   'GET /posts/0176-hanging-punctuation.md': livePost,
   'GET /links': links,
   'PUT /drafts': (input: NoteInput): Note => ({
     path:
       input.path ??
-      `${input.kind === 'post' ? 'posts/0179-' : 'notes/'}${slugify(
-        input.data.title
-      )}.md`,
+      `${kinds[input.kind ?? 'note'].files.drafts}/${
+        input.kind === 'post' ? '0179-' : ''
+      }${slugify(input.data.title)}.md`,
     branch: 'drafts',
     sha: crypto.randomUUID(),
     data: input.data,
@@ -89,6 +92,7 @@ const note = (address: string) => {
 }
 const draftScreen = () => note(addressOf(draft))
 const postScreen = () => note(addressOf(post))
+const guideScreen = () => note(addressOf(guide))
 const liveScreen = () => note(addressOf(live))
 
 const result: Published = {
@@ -146,6 +150,7 @@ const unpublish = (phase: Phase) => () =>
   (
     <Drawer isOpen position="bottom" aria-label="Unpublish">
       <UnpublishSteps
+        kind="note"
         title={live.data.title}
         phase={phase}
         onStart={() => {}}
@@ -252,6 +257,7 @@ export const groups: { name: string; steps: Step[] }[] = [
         name: 'Details needed to publish',
         render: () => (
           <DetailsSheet
+            kind="post"
             isOpen
             asked
             data={{ title: '', date: '', status: 'draft' }}
@@ -278,6 +284,94 @@ export const groups: { name: string; steps: Step[] }[] = [
         id: 'post-publish',
         name: 'Publish',
         render: () => <Publish from={post} />,
+      },
+    ],
+  },
+  {
+    name: 'Guides',
+    steps: [
+      {
+        id: 'guides',
+        name: 'Drafts and published',
+        render: () => <Notes kind="guide" />,
+      },
+      {
+        id: 'guides-sites',
+        name: 'Choosing a site',
+        press: ['Site: parchment.studio'],
+        render: () => <Notes kind="guide" />,
+      },
+      {
+        id: 'guides-unreachable',
+        name: 'Couldn’t load',
+        answers: {
+          'GET /notes?site=parchment': fail(
+            502,
+            'GitHub refused the token: it can’t open stevemckinney/parchment'
+          ),
+        },
+        render: () => <Notes kind="guide" />,
+      },
+      { id: 'guide-draft', name: 'Draft', render: guideScreen },
+      {
+        id: 'guide-menu',
+        name: 'Draft’s menu',
+        press: ['More'],
+        render: guideScreen,
+      },
+      {
+        id: 'guide-details',
+        name: 'Details',
+        press: ['More', 'Details'],
+        render: guideScreen,
+      },
+      {
+        id: 'guide-insert',
+        name: 'Insert tab',
+        view: 'phone',
+        press: ['Insert'],
+        render: guideScreen,
+      },
+      {
+        id: 'guide-moving',
+        name: 'Moving to Notes',
+        answers: { 'PUT /drafts': undefined },
+        press: ['More', 'Move to Notes'],
+        render: guideScreen,
+      },
+      {
+        id: 'guide-move-failed',
+        name: 'Couldn’t move it',
+        answers: { 'PUT /drafts': fail(502, 'GitHub isn’t answering.') },
+        press: ['More', 'Move to Notes'],
+        render: guideScreen,
+      },
+      {
+        id: 'post-move',
+        name: 'Moving a post’s details',
+        press: ['More', 'Move to Guides'],
+        render: postScreen,
+      },
+      {
+        id: 'guide-publish',
+        name: 'Publish',
+        render: () => <Publish from={guide} />,
+      },
+      {
+        id: 'guide-live',
+        name: 'Live',
+        render: () => (
+          <Publish
+            from={guide}
+            phase={{
+              name: 'live',
+              result: {
+                ...result,
+                url: 'https://parchment.studio/guides/what-to-have-ready',
+              },
+            }}
+          />
+        ),
       },
     ],
   },

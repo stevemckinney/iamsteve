@@ -7,12 +7,14 @@ import {
   Link,
   ProgressBar,
 } from '@parchment/loupe/ui'
+import { siteOf, type Kind } from '../shared/kinds'
 import type { Note } from '../shared/types'
 import type { Published } from './api'
 import { usePublish, type Phase } from './publish-flow'
 
 interface Props {
   isOpen: boolean
+  kind: Kind
   title: string
   // Takes the note off the site when confirmed
   run: () => Promise<Published>
@@ -39,6 +41,7 @@ export function UnpublishSheet({ isOpen, onClose, ...props }: Props) {
 }
 
 function Flow({
+  kind,
   title,
   run,
   onDone,
@@ -54,6 +57,7 @@ function Flow({
   })
   return (
     <UnpublishSteps
+      kind={kind}
       title={title}
       phase={phase}
       onStart={() => start(run)}
@@ -64,16 +68,19 @@ function Flow({
 
 // What the sheet says at each step of unpublishing
 export function UnpublishSteps({
+  kind,
   title,
   phase,
   onStart,
   onClose,
 }: {
+  kind: Kind
   title: string
   phase: Phase
   onStart: () => void
   onClose: () => void
 }) {
+  const { name, host } = siteOf(kind)
   const offline = phase.name === 'offline' || !navigator.onLine
 
   if (offline) {
@@ -98,7 +105,7 @@ export function UnpublishSteps({
       <>
         <DialogHeading>Unpublish ‘{title}’?</DialogHeading>
         <p className="mt-3 text-body text-muted">
-          It comes off iamsteve.me and goes back to your drafts.
+          It comes off {name} and goes back to your drafts.
         </p>
         <DialogActions>
           <Button variant="secondary" onPress={onClose}>
@@ -149,7 +156,7 @@ export function UnpublishSteps({
         {phase.name === 'live'
           ? 'Off the site'
           : phase.name === 'failed'
-          ? 'Vercel’s deploy failed'
+          ? `${host}’s deploy failed`
           : phase.name === 'slow'
           ? 'Still deploying'
           : 'Unpublishing'}
@@ -161,7 +168,7 @@ export function UnpublishSteps({
             label={
               phase.name === 'merging'
                 ? 'Merging a pull request into main'
-                : 'Vercel is deploying it'
+                : `${host} is deploying it`
             }
           />
         )}
@@ -170,7 +177,7 @@ export function UnpublishSteps({
         )}
         {phase.name === 'slow' && (
           <p className="text-body text-muted">
-            Vercel’s taking longer than usual. The site changes once it’s done.
+            {host}’s taking longer than usual. The site changes once it’s done.
           </p>
         )}
         {phase.name === 'failed' && (

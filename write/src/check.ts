@@ -1,5 +1,5 @@
 import { findHeading } from '../../lib/note-heading.mjs'
-import type { Kind } from '../shared/kinds'
+import { siteOf, type Kind } from '../shared/kinds'
 import { ApiError } from './api'
 
 // The site builds notes with MDX, which stops at markup it can’t read, such
@@ -16,6 +16,16 @@ export async function checkBody(body: string, kind: Kind) {
       422,
       `Line ${line} starts with “# ”, which the site takes out. A heading takes ## instead`
     )
+  }
+  // Markdown alone leaves out a tag it doesn’t know, without a word
+  if (!siteOf(kind).components) {
+    const line = findTag(body)
+    if (line)
+      throw new ApiError(
+        422,
+        `Line ${line} has a component, which ${siteOf(kind).name} doesn’t have`
+      )
+    return
   }
   let mdx: [typeof import('@mdx-js/mdx'), typeof import('remark-gfm')]
   try {
@@ -40,4 +50,14 @@ export async function checkBody(body: string, kind: Kind) {
       } would stop the site building: ${reason}`
     )
   }
+}
+
+// The line of the first component in it, outside code
+function findTag(body: string) {
+  const blank = (code: string) => code.replace(/[^\n]/g, ' ')
+  const text = body
+    .replace(/^(`{3,}|~{3,})[\s\S]*?^\1/gm, blank)
+    .replace(/`[^`\n]*`/g, blank)
+  const at = text.search(/<[A-Z]/)
+  return at < 0 ? null : text.slice(0, at).split('\n').length
 }

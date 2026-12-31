@@ -3,8 +3,10 @@ import type { Kind } from '../shared/kinds'
 
 // The order /new-note and /new-post write them in. Anything else keeps its
 // place after these
-const orders = {
-  note: ['title', 'date', 'status', 'summary'],
+const note = ['title', 'date', 'status', 'summary']
+const orders: Record<Kind, string[]> = {
+  note,
+  guide: note,
   post: [
     'title',
     'date',

@@ -11,7 +11,7 @@ import type {
   Question,
   Suggestion,
 } from '../shared/types'
-import type { Kind } from '../shared/kinds'
+import type { Kind, SiteId } from '../shared/kinds'
 import type { Tweet } from '../shared/tweet'
 
 export class ApiError extends Error {
@@ -77,15 +77,19 @@ function queue<T>(send: () => Promise<T>) {
   return result
 }
 
+// iamsteve.me’s addresses are as they were before there was another site, so
+// what a device kept of them for when there’s no signal still answers
+const on = (site: SiteId) => (site === 'iamsteve' ? '' : `?site=${site}`)
+
 export const api = {
-  list: () => call<NoteList>('GET', '/notes'),
+  list: (site: SiteId) => call<NoteList>('GET', `/notes${on(site)}`),
   posts: () => call<Post[]>('GET', '/posts'),
   post: (path: string) =>
     call<Note>(
       'GET',
       `/posts/${encodeURIComponent(path.replace(/^.*\//, ''))}`
     ),
-  links: () => call<Link[]>('GET', '/links'),
+  links: (site: SiteId) => call<Link[]>('GET', `/links${on(site)}`),
   save: (input: NoteInput) => queue(() => call<Note>('PUT', '/drafts', input)),
   remove: (note: { path: string; sha: string; title?: string }) =>
     queue(() => call<{ deleted: true }>('DELETE', '/drafts', note)),
@@ -102,6 +106,9 @@ export const api = {
   ask: (input: Question) => call<Answer>('POST', '/proofread/ask', input),
   tweet: (url: string) =>
     call<Tweet>('GET', `/tweet?url=${encodeURIComponent(url)}`),
-  deploy: (sha: string) =>
-    call<{ state: DeployState; url?: string }>('GET', `/deploys/${sha}`),
+  deploy: (sha: string, site: SiteId) =>
+    call<{ state: DeployState; url?: string }>(
+      'GET',
+      `/deploys/${sha}${on(site)}`
+    ),
 }

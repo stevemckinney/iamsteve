@@ -26,6 +26,7 @@ import {
 } from '@parchment/loupe/ui'
 import { createContext, useContext, useEffect, type ReactNode } from 'react'
 import { Button as AriaButton, Header } from 'react-aria-components'
+import { siteOf, type Kind } from '../shared/kinds'
 import { specs, type ComponentSpec } from './editor/components'
 import {
   addCitation,
@@ -68,6 +69,7 @@ const actions: Record<string, (view: EditorView) => boolean> = {
 }
 
 export interface Commands {
+  kind: Kind
   view: EditorView | null
   onInsert: (spec: ComponentSpec) => void
   onImage: () => void
@@ -208,8 +210,8 @@ const glyphs: Record<string, ReactNode> = {
   Tweet: <Megaphone />,
 }
 
-// Each of the site’s components
-export function ComponentItems() {
+// An image, and each of the site’s components
+export function ComponentItems({ kind }: { kind: Kind }) {
   return [
     <Item
       key="image"
@@ -219,7 +221,7 @@ export function ComponentItems() {
     >
       Image…
     </Item>,
-    ...specs.map((spec) => (
+    ...(siteOf(kind).components ? specs : []).map((spec) => (
       <Item
         key={spec.name}
         id={`insert-${spec.name}`}

@@ -3,10 +3,12 @@ import {
   Bold,
   Component,
   ListBullet,
+  Plus,
   Textformat,
 } from '@parchment/loupe/icons'
 import { Button, popover, Toolbar } from '@parchment/loupe/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { siteOf } from '../shared/kinds'
 import {
   Choose,
   CodeBlockItems,
@@ -28,6 +30,7 @@ type Tab = 'Text' | 'Formatting' | 'List' | 'Components'
 // note. It rides the keyboard while that’s up
 export function TabBar({ formats, component, onEdit, ...commands }: BarProps) {
   const keyboard = useKeyboardUp()
+  const components = siteOf(commands.kind).components ? 'Components' : 'Insert'
   const [open, setOpen] = useState<Tab | null>(null)
   const toggle = (tab: Tab) => () => setOpen(open === tab ? null : tab)
   const run = (key: string) => () => {
@@ -73,7 +76,7 @@ export function TabBar({ formats, component, onEdit, ...commands }: BarProps) {
         // keyboard stays where it is
         <section
           ref={panel}
-          aria-label={open}
+          aria-label={open === 'Components' ? components : open}
           className={popover({
             className:
               'pointer-events-auto flex max-h-96 min-h-0 w-72 max-w-full touch-pan-y animate-enter flex-col motion-reduce:animate-fade-in',
@@ -89,7 +92,7 @@ export function TabBar({ formats, component, onEdit, ...commands }: BarProps) {
               {open === 'List' && <ListItems formats={formats} />}
               {open === 'Components' && (
                 <>
-                  <ComponentItems />
+                  <ComponentItems kind={commands.kind} />
                   <Section title="Code block">
                     <CodeBlockItems formats={formats} />
                   </Section>
@@ -126,11 +129,11 @@ export function TabBar({ formats, component, onEdit, ...commands }: BarProps) {
             <ListBullet />
           </Mark>
           <Mark
-            label="Components"
+            label={components}
             expanded={open === 'Components'}
             onPress={toggle('Components')}
           >
-            <Component />
+            {siteOf(commands.kind).components ? <Component /> : <Plus />}
           </Mark>
           {component && (
             <Button

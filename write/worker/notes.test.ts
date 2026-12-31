@@ -327,7 +327,7 @@ describe('api', () => {
           body: '',
         }),
       }),
-      gh
+      () => gh
     )
     expect(response.status).toBe(400)
     expect(repo.files('main')!.get('package.json')).toBe('{}')
@@ -341,7 +341,7 @@ describe('api', () => {
         headers: { Origin: 'https://example.com' },
         body: JSON.stringify({ data: { title: 'x' }, body: '' }),
       }),
-      gh
+      () => gh
     )
     expect(response.status).toBe(403)
   })
@@ -374,7 +374,7 @@ describe('api', () => {
             question: text,
           }),
         }),
-        gh,
+        () => gh,
         proofreader
       )
 
@@ -400,7 +400,7 @@ describe('api', () => {
           body: 'Written elsewhere',
         }),
       }),
-      gh
+      () => gh
     )
     expect(response.status).toBe(409)
     expect((await response.json()).current.path).toBe(note.path)
@@ -430,7 +430,7 @@ describe('images', () => {
           data,
         }),
       }),
-      gh
+      () => gh
     )
     return (await response.json()) as { src: string }
   }
@@ -445,7 +445,7 @@ describe('images', () => {
 
     const shown = await handle(
       request(`/api/images/${src.split('/').pop()}`),
-      gh
+      () => gh
     )
     expect(shown.headers.get('Content-Type')).toBe('image/png')
     expect(new Uint8Array(await shown.arrayBuffer())).toEqual(bytes)
@@ -458,7 +458,7 @@ describe('images', () => {
         method: 'POST',
         body: JSON.stringify({ name: '../x', type: 'text/html', data }),
       }),
-      gh
+      () => gh
     )
     expect(response.status).toBe(400)
   })
@@ -478,7 +478,7 @@ describe('images', () => {
     // Shown from main now
     const shown = await handle(
       request(`/api/images/${src.split('/').pop()}`),
-      gh
+      () => gh
     )
     expect(shown.status).toBe(200)
   })

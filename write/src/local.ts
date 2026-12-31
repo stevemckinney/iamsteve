@@ -61,7 +61,7 @@ export function readAllLocal(): Local[] {
 export function localDrafts(kind: Kind) {
   return readAllLocal().filter(
     (local) =>
-      /^(post\/)?new\//.test(local.key) &&
+      /^(post\/|guide\/)?new\//.test(local.key) &&
       kindOf(local.key) === kind &&
       (local.data.title || local.body)
   )

@@ -1,7 +1,16 @@
 import { noteSchema, postSchema } from '../../lib/content-schemas.mjs'
 import { findHeading } from '../../lib/note-heading.mjs'
 import { missingFrom, postSlug, sameDetails } from '../shared/details'
-import { kindOf, siteFolder, slugOf, type Kind } from '../shared/kinds'
+import {
+  kindOf,
+  kinds,
+  kindsOf,
+  siteOf,
+  sites,
+  slugOf,
+  type Kind,
+  type SiteId,
+} from '../shared/kinds'
 import { slugify } from '../shared/slug'
 import type {
   Branch,
@@ -18,20 +27,23 @@ import { decode, encode, GitHubError, type GitHub } from './github'
 import { HttpError } from './http'
 import { carryImages, clearImages } from './images'
 
-const site = 'https://iamsteve.me'
-const folders: Record<Kind, Record<Branch, string>> = {
-  note: { drafts: 'notes', main: 'content/notes' },
-  post: { drafts: 'posts', main: 'content/blog' },
-}
 // The last number a post took, which the Manage post IDs action keeps too
 const lastNumber = '.current-post-id'
 
-// Every draft and live note, with what’s written in them, in one request
-const listQuery = `query Notes($owner: String!, $name: String!) {
+// Every draft, and what’s live, with what’s written in them, in one request.
+// Live posts have one of their own
+const listQuery = (
+  site: SiteId
+) => `query Notes($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
-    drafts: object(expression: "drafts:${folders.note.drafts}") { ...files }
-    posts: object(expression: "drafts:${folders.post.drafts}") { ...files }
-    live: object(expression: "main:${folders.note.main}") { ...files }
+    ${kindsOf(site)
+      .flatMap((kind) => [
+        `drafts_${kind}: object(expression: "drafts:${kinds[kind].files.drafts}") { ...files }`,
+        kind === 'post'
+          ? ''
+          : `main_${kind}: object(expression: "main:${kinds[kind].files.main}") { ...files }`,
+      ])
+      .join('\n    ')}
   }
 }
 fragment files on GitObject {
@@ -46,12 +58,15 @@ interface Tree {
   }[]
 }
 
-export async function listNotes(gh: GitHub): Promise<NoteList> {
+export async function listNotes(
+  gh: GitHub,
+  site: SiteId = 'iamsteve'
+): Promise<NoteList> {
   const { repository } = await gh.graphql<{
-    repository: { drafts: Tree | null; posts: Tree | null; live: Tree | null }
-  }>(listQuery)
-  const notes = (tree: Tree | null, branch: Branch, kind: Kind = 'note') =>
-    (tree?.entries ?? [])
+    repository: Record<string, Tree | null | undefined>
+  }>(listQuery(site))
+  const notes = (branch: Branch, kind: Kind) =>
+    (repository[`${branch}_${kind}`]?.entries ?? [])
       .filter(
         (entry) =>
           entry.type === 'blob' &&
@@ -60,7 +75,7 @@ export async function listNotes(gh: GitHub): Promise<NoteList> {
       )
       .map((entry) =>
         toNote(
-          `${folders[kind][branch]}/${entry.name}`,
+          `${kinds[kind].files[branch]}/${entry.name}`,
           branch,
           entry.object!.oid,
           entry.object!.text!
@@ -70,11 +85,11 @@ export async function listNotes(gh: GitHub): Promise<NoteList> {
   // still marked a draft, such as a stray copy, isn’t live here either and
   // can’t be unpublished
   return {
-    drafts: [
-      ...notes(repository.drafts, 'drafts'),
-      ...notes(repository.posts, 'drafts', 'post'),
-    ].sort(newestFirst),
-    live: notes(repository.live, 'main')
+    drafts: kindsOf(site)
+      .flatMap((kind) => notes('drafts', kind))
+      .sort(newestFirst),
+    live: kindsOf(site)
+      .flatMap((kind) => notes('main', kind))
       .filter((note) => note.data.status === 'published')
       .sort(newestFirst),
   }
@@ -82,7 +97,7 @@ export async function listNotes(gh: GitHub): Promise<NoteList> {
 
 const postsQuery = `query Posts($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
-    posts: object(expression: "main:${folders.post.main}") { ...files }
+    posts: object(expression: "main:${kinds.post.files.main}") { ...files }
   }
 }
 fragment files on GitObject {
@@ -100,7 +115,7 @@ export async function listPosts(gh: GitHub): Promise<Post[]> {
       const text = entry.object?.text
       if (entry.type !== 'blob' || !entry.name.endsWith('.md') || !text)
         return []
-      const path = `${folders.post.main}/${entry.name}`
+      const path = `${kinds.post.files.main}/${entry.name}`
       const top = text.slice(0, text.indexOf('\n---', 4) + 4)
       const { body: _, ...post } = toNote(path, 'main', entry.object!.oid, top)
       const { title, date, status, summary } = post.data
@@ -182,7 +197,7 @@ export async function saveDraft(
     throw conflictWith(input.path, 'drafts', current)
   }
 
-  const folder = folders[kind].drafts
+  const folder = kinds[kind].files.drafts
   const slug =
     (kind === 'post' ? postSlug(written) : slugify(written.title)) || 'untitled'
   let number = 0
@@ -252,16 +267,16 @@ export async function publishDraft(
   }
   const numbers = kind === 'post' ? await postNumbers(gh) : null
   const data: NoteData = { ...input.data, ...stamp(kind) }
-  let path = `${folders.note.main}/${slug}.md`
+  let path = `${kinds[kind].files.main}/${slug}.md`
   if (numbers) {
     // A post keeps its number, unless another went live with it first
     const own = Number(data.id) || numberOf(input.path ?? '')
     const taken = numbers.names.some((name) => numberOf(name) === own)
     const id = own && !taken ? own : numbers.last + 1
     const name = numbers.names.find(
-      (name) => slugOf(`${folders.post.main}/${name}`) === slug
+      (name) => slugOf(`${kinds.post.files.main}/${name}`) === slug
     )
-    path = `${folders.post.main}/${name ?? `${pad(id)}-${slug}.md`}`
+    path = `${kinds.post.files.main}/${name ?? `${pad(id)}-${slug}.md`}`
     Object.assign(data, completePost({ ...data, id, fileroot: slug }, path))
     // The site’s own picture, for a link to the post when it’s shared
     data.ogImage ||= '/opengraph-image.png'
@@ -277,7 +292,7 @@ export async function publishDraft(
     merge = { commit: await mainHead(gh), sha: live.sha, text: live.text }
   } else {
     const text = format(kind, data, input.body)
-    images = await carryImages(gh, text)
+    images = await carryImages(gh, text, kinds[kind].site)
     const files: FileChange[] = [{ path, text }, ...images.map(onMain)]
     if (numbers && Number(data.id) > numbers.counted)
       files.push({
@@ -330,7 +345,10 @@ export async function unpublishNote(
   if (!live) {
     // Off the site and back in the drafts already, from an unpublish whose
     // answer didn’t arrive
-    const path = input.path.replace(folders[kind].main, folders[kind].drafts)
+    const path = input.path.replace(
+      kinds[kind].files.main,
+      kinds[kind].files.drafts
+    )
     const draft = await getFile(gh, path, 'drafts')
     if (!draft) throw new HttpError(404, `This ${kind} isn’t live any more`)
     return {
@@ -357,11 +375,11 @@ export async function unpublishNote(
 // it’s published again
 async function returnDraft(gh: GitHub, kind: Kind, note: Note) {
   const message = `Return ${kind} to drafts: ${note.data.title}`
-  if (kind === 'note') {
+  if (kind !== 'post') {
     const data: NoteData = { ...note.data, status: 'draft' }
-    return saveDraft(gh, { data, body: note.body }, message)
+    return saveDraft(gh, { kind, data, body: note.body }, message)
   }
-  const path = note.path.replace(folders.post.main, folders.post.drafts)
+  const path = note.path.replace(kinds.post.files.main, kinds.post.files.drafts)
   const text = format(
     kind,
     { ...note.data, status: 'draft', fileroot: slugOf(note.path) },
@@ -398,7 +416,7 @@ export async function updateNote(
   const path =
     kind === 'post'
       ? input.path
-      : `${folders.note.main}/${addressFor(kind, input.data)}.md`
+      : `${kinds[kind].files.main}/${addressFor(kind, input.data)}.md`
   const slug = slugOf(path)
   check(kind, input)
 
@@ -429,7 +447,7 @@ export async function updateNote(
     { path, text, sha: path === input.path ? live.sha : undefined },
   ]
   if (path !== input.path) files.push({ path: input.path, sha: live.sha })
-  const images = await carryImages(gh, text)
+  const images = await carryImages(gh, text, kinds[kind].site)
   files.push(...images.map(onMain))
 
   const merge = await mergeChange(gh, {
@@ -447,11 +465,18 @@ export async function updateNote(
   }
 }
 
-// Vercel reports each deploy back to GitHub, against the commit it built
+// Whether a commit on main is live yet. Vercel reports each deploy back to
+// GitHub, against the commit it built
 export async function findDeploy(
   gh: GitHub,
-  sha: string
+  sha: string,
+  site: SiteId = 'iamsteve',
+  fetcher: typeof fetch = (input, init) => fetch(input, init)
 ): Promise<{ state: DeployState; url?: string }> {
+  if (sites[site].host === 'Cloudflare') {
+    const live = await isLive(gh, sha, site, fetcher)
+    return { state: live ? 'live' : 'building' }
+  }
   const deployments = await gh.request<{ id: number }[]>(
     'GET',
     `/deployments?sha=${sha}&environment=Production&per_page=1`
@@ -466,6 +491,26 @@ export async function findDeploy(
     return { state: 'failed', url: status.log_url || status.target_url }
   }
   return { state: 'building' }
+}
+
+// The site says which commit it was built from. That’s this one, or a later one
+// with this in it when another merged straight after. A build that fails looks
+// the same as one that’s still going
+async function isLive(
+  gh: GitHub,
+  sha: string,
+  site: SiteId,
+  fetcher: typeof fetch
+) {
+  const response = await fetcher(`${sites[site].url}/commit.txt?${Date.now()}`)
+  const live = response.ok ? (await response.text()).trim() : ''
+  if (!/^[0-9a-f]{40}$/.test(live)) return false
+  if (live === sha) return true
+  const { status } = await gh.request<{ status: string }>(
+    'GET',
+    `/compare/${sha}...${live}?per_page=1`
+  )
+  return status === 'ahead'
 }
 
 interface FileChange {
@@ -641,7 +686,7 @@ function conflictWith(
 function clash(kind: Kind, slug: string) {
   return new HttpError(
     409,
-    `A live ${kind} already has the address /${siteFolder[kind]}/${slug}. ${
+    `A live ${kind} already has the address /${kinds[kind].address}/${slug}. ${
       kind === 'post'
         ? 'Give this one its own in Details'
         : 'A different title gives this one its own'
@@ -650,10 +695,11 @@ function clash(kind: Kind, slug: string) {
 }
 
 function urlOf(path: string) {
-  return `${site}/${siteFolder[kindOf(path)]}/${slugOf(path)}`
+  const kind = kindOf(path)
+  return `${siteOf(kind).url}/${kinds[kind].address}/${slugOf(path)}`
 }
 
-// What going live says of a note or post, and when
+// What going live says of it, and when
 function stamp(kind: Kind) {
   const date = new Date().toISOString()
   return kind === 'post'
@@ -665,7 +711,7 @@ function stamp(kind: Kind) {
 // fallen behind the files before, so it’s whichever is higher
 async function postNumbers(gh: GitHub) {
   const [names, counter] = await Promise.all([
-    listFiles(gh, folders.post.main, 'main'),
+    listFiles(gh, kinds.post.files.main, 'main'),
     getFile(gh, lastNumber, 'main'),
   ])
   const counted = parseInt(counter?.text ?? '') || 0
@@ -721,6 +767,7 @@ function isOurs(text: string, input: NoteInput) {
 
 const statuses: Record<Kind, NoteData['status'][]> = {
   note: ['published'],
+  guide: ['published'],
   post: ['open', 'unlisted', 'closed'],
 }
 
@@ -754,6 +801,7 @@ function addressFor(kind: Kind, data: NoteData) {
 }
 
 function check(kind: Kind, input: NoteInput) {
+  if (kind === 'guide') return
   if (kind === 'note') return checkHeadings(input.body)
   const missing = missingFrom(input.data)
   if (missing.category || missing.summary) {

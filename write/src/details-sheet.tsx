@@ -12,6 +12,7 @@ import {
 import { useState } from 'react'
 import categories from '../../content/categories'
 import { missingFrom } from '../shared/details'
+import type { Kind } from '../shared/kinds'
 import { slugify } from '../shared/slug'
 import type { Details, NoteData } from '../shared/types'
 import { accepted, imageSource } from './editor/images'
@@ -19,6 +20,7 @@ import { accepted, imageSource } from './editor/images'
 export type Change = Partial<Details & Pick<NoteData, 'fileroot'>>
 
 interface Props {
+  kind: Kind
   isOpen: boolean
   // Opened by Publish, as something it needs is missing
   asked: boolean
@@ -31,9 +33,10 @@ interface Props {
   onClose: () => void
 }
 
-// What a post has beside its title and text. Each change goes into the post as
+// What a post or guide has beside its title and text. Each change goes into the post as
 // it’s made, as its text does, so closing the sheet loses nothing
 export function DetailsSheet({
+  kind,
   isOpen,
   asked,
   data,
@@ -43,6 +46,7 @@ export function DetailsSheet({
   uploadImage,
   onClose,
 }: Props) {
+  const isPost = kind === 'post'
   const missing = missingFrom(data)
   return (
     <Drawer
@@ -53,29 +57,31 @@ export function DetailsSheet({
     >
       <DialogHeading>Details</DialogHeading>
       <div className="mt-4 flex flex-col gap-4">
-        <Select
-          label="Category"
-          placeholder="Choose one or more"
-          selectionMode="multiple"
-          value={data.categories ?? []}
-          // In the site’s order, which has Design before what’s in it. The
-          // first is the one it suggests other posts by
-          onChange={(keys) =>
-            onChange({
-              categories: categories
-                .map((category) => category.title)
-                .filter((name) => keys.includes(name)),
-            })
-          }
-          isInvalid={asked && missing.category}
-          errorMessage="Choose a category"
-        >
-          {categories.map(({ title: name }) => (
-            <ListBoxItem key={name} id={name}>
-              {name}
-            </ListBoxItem>
-          ))}
-        </Select>
+        {isPost && (
+          <Select
+            label="Category"
+            placeholder="Choose one or more"
+            selectionMode="multiple"
+            value={data.categories ?? []}
+            // In the site’s order, which has Design before what’s in it. The
+            // first is the one it suggests other posts by
+            onChange={(keys) =>
+              onChange({
+                categories: categories
+                  .map((category) => category.title)
+                  .filter((name) => keys.includes(name)),
+              })
+            }
+            isInvalid={asked && missing.category}
+            errorMessage="Choose a category"
+          >
+            {categories.map(({ title: name }) => (
+              <ListBoxItem key={name} id={name}>
+                {name}
+              </ListBoxItem>
+            ))}
+          </Select>
+        )}
         <TextField
           label="Summary"
           isMultiline
@@ -85,15 +91,17 @@ export function DetailsSheet({
           isInvalid={asked && missing.summary}
           errorMessage="Write a summary, which shows under the title"
         />
-        <TextField
-          label="Search description"
-          isMultiline
-          rows={3}
-          placeholder={data.summary ?? ''}
-          value={data.metadesc ?? ''}
-          onChange={(metadesc) => onChange({ metadesc })}
-        />
-        {!isLive && (
+        {isPost && (
+          <TextField
+            label="Search description"
+            isMultiline
+            rows={3}
+            placeholder={data.summary ?? ''}
+            value={data.metadesc ?? ''}
+            onChange={(metadesc) => onChange({ metadesc })}
+          />
+        )}
+        {isPost && !isLive && (
           <TextField
             label="Address"
             placeholder={slugify(title)}
@@ -104,11 +112,13 @@ export function DetailsSheet({
             }
           />
         )}
-        <Picture
-          src={data.large}
-          onChange={(src) => onChange({ large: src, medium: src })}
-          uploadImage={uploadImage}
-        />
+        {isPost && (
+          <Picture
+            src={data.large}
+            onChange={(src) => onChange({ large: src, medium: src })}
+            uploadImage={uploadImage}
+          />
+        )}
       </div>
       <DialogActions>
         <Button variant="primary" onPress={onClose}>

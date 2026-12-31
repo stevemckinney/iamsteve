@@ -1,5 +1,5 @@
 import type { Local } from '../src/local'
-import type { Link, Note, Suggestion } from '../shared/types'
+import type { Link, Note, NoteList, Suggestion } from '../shared/types'
 
 // The notes the steps open with
 const text = `Writing apps that hang their markup, so a heading’s marks sit out in the margin, keep the text’s edge clean while you write.
@@ -25,6 +25,41 @@ export const draft: Note = {
     summary: 'Why a writing app should keep its markup in the margin.',
   },
   body: text,
+}
+
+export const guide: Note = {
+  path: 'guides/what-to-have-ready.md',
+  branch: 'drafts',
+  sha: 'g1',
+  data: {
+    title: 'What to have ready before a website project',
+    date: '2026-12-20T09:00:00.000Z',
+    status: 'draft',
+    summary: 'The few things worth gathering before the first call.',
+  },
+  body: `You don’t need a brief to start. A few things do make the first conversation more useful.
+
+- Who the site is for
+- What you’d like them to do
+- Anything you already have, such as a logo or photos`,
+}
+
+export const guides: NoteList = {
+  drafts: [guide],
+  live: [
+    {
+      path: 'src/content/guides/choosing-a-domain-name.md',
+      branch: 'main',
+      sha: 'g2',
+      data: {
+        title: 'Choosing a domain name',
+        date: '2026-12-10T09:00:00.000Z',
+        status: 'published',
+        summary: 'What makes a good one, and what to do when it’s taken.',
+      },
+      body: 'A domain name is one of the few parts of a website that’s hard to change later.',
+    },
+  ],
 }
 
 const other: Note = {

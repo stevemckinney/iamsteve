@@ -38,4 +38,17 @@ describe('checkBody', () => {
     ).catch((error) => error)
     expect(error.message).toMatch(/^Line 3 /)
   })
+
+  it('stops a component in a guide, but not one written about', async () => {
+    const guide = (body: string) => checkBody(body, 'guide')
+    await expect(
+      guide(
+        '# A heading\n\n`<Chat>` and <https://a.com>\n\n```tsx\n<Icon />\n```'
+      )
+    ).resolves.toBeUndefined()
+    const error = await guide('```\n<A />\n```\n\n<Chat>Hi</Chat>').catch(
+      (error) => error
+    )
+    expect(error.message).toMatch(/^Line 5 has a component/)
+  })
 })

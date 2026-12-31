@@ -71,8 +71,9 @@ export function goBack() {
   else navigate(listAddress(location.pathname), 'back')
 }
 
-// Between notes and posts, in place, as the two are side by side
-export function switchList(path: string) {
+// To another list, or a draft’s new place, instead of where it is now, so going
+// back doesn’t return to it
+export function switchTo(path: string) {
   history.replaceState(null, '', path)
   emit()
   scrollTo(0, 0)

@@ -1,56 +1,63 @@
-import { kindOf, siteFolder, slugOf } from '../shared/kinds'
+import { kindOf, kinds, slugOf, type SiteId } from '../shared/kinds'
 import type { Link } from '../shared/types'
 import { api } from './api'
 import { currentList, currentPosts } from './store'
 
-// The site’s posts and notes, loaded the first time a note links to one and
-// kept on the device, so linking works without a signal too
-const key = 'write-links'
-let saved: Link[] = read()
-let pending: Promise<void> | null = null
+// What’s on a site, loaded the first time something links to it and kept on
+// the device, so linking works without a signal too
+const keys: Record<SiteId, string> = {
+  iamsteve: 'write-links',
+  parchment: 'write-links-parchment',
+}
+const saved: Partial<Record<SiteId, Link[]>> = {}
+const pending: Partial<Record<SiteId, Promise<void>>> = {}
 
-function read(): Link[] {
+function read(site: SiteId): Link[] {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? '[]')
+    return JSON.parse(localStorage.getItem(keys[site]) ?? '[]')
   } catch {
     return []
   }
 }
 
-function load() {
-  pending ??= api.links().then(
+function load(site: SiteId) {
+  return (pending[site] ??= api.links(site).then(
     (links) => {
-      saved = links
+      saved[site] = links
       try {
-        localStorage.setItem(key, JSON.stringify(links))
+        localStorage.setItem(keys[site], JSON.stringify(links))
       } catch {
         // Kept in memory alone
       }
     },
     // Tried again next time
-    () => void (pending = null)
-  )
-  return pending
+    () => void delete pending[site]
+  ))
 }
 
 // With those published since the site’s list loaded, which the app already
 // knows of
-export async function findLinks(): Promise<Link[]> {
-  if (!saved.length) await load()
-  else void load()
+export async function findLinks(site: SiteId): Promise<Link[]> {
+  saved[site] ??= read(site)
+  if (!saved[site].length) await load(site)
+  else void load(site)
   const posts = (currentPosts() ?? []).filter(
-    (post) => post.data.status === 'open'
+    (post) =>
+      post.data.status === 'open' && kinds[kindOf(post.path)].site === site
   )
-  const live = [...(currentList()?.live ?? []), ...posts].map(
-    ({ path, data }): Link => ({
-      kind: kindOf(path),
-      title: data.title,
-      url: `/${siteFolder[kindOf(path)]}/${slugOf(path)}`,
-      date: data.date,
-    })
+  const live = [...(currentList(site)?.live ?? []), ...posts].map(
+    ({ path, data }): Link => {
+      const kind = kindOf(path)
+      return {
+        kind,
+        title: data.title,
+        url: `/${kinds[kind].address}/${slugOf(path)}`,
+        date: data.date,
+      }
+    }
   )
   const urls = new Set(live.map((link) => link.url))
-  return [...live, ...saved.filter((link) => !urls.has(link.url))].sort(
+  return [...live, ...saved[site].filter((link) => !urls.has(link.url))].sort(
     (a, b) => b.date.localeCompare(a.date)
   )
 }

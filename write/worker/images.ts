@@ -1,23 +1,6 @@
-import type { Kind } from '../shared/kinds'
+import { kinds, kindsOf, type Kind, type SiteId } from '../shared/kinds'
 import { GitHubError, type GitHub } from './github'
 import { HttpError } from './http'
-
-// An image waits on the drafts branch until its note goes live, then goes on
-// main beside the site’s other images. A note names it by its address on the
-// site, so nothing in the note changes as it moves. A post’s is where
-// /new-post and /publish have them
-const folders: Record<Kind, { drafts: string; main: string; site: string }> = {
-  note: {
-    drafts: 'images/notes',
-    main: 'public/images/notes',
-    site: '/images/notes',
-  },
-  post: {
-    drafts: 'posts/images',
-    main: 'public/images/blog',
-    site: '/images/blog',
-  },
-}
 
 export const types = {
   'image/png': 'png',
@@ -32,6 +15,7 @@ export type ImageType = keyof typeof types
 
 const named: Record<Kind, RegExp> = {
   note: /\/images\/notes\/([\w.-]+\.(?:png|jpg|gif|webp|avif))\b/g,
+  guide: /\/images\/guides\/([\w.-]+\.(?:png|jpg|gif|webp|avif))\b/g,
   // Those made by hand can have other names, such as chart@2x.png
   post: /\/images\/blog\/([\w@.-]+\.(?:png|jpe?g|gif|webp|avif|svg))\b/g,
 }
@@ -42,7 +26,7 @@ export async function uploadImage(
   gh: GitHub,
   input: { kind: Kind; name: string; type: ImageType; data: string }
 ) {
-  const { drafts, site } = folders[input.kind]
+  const { drafts, site } = kinds[input.kind].images
   const bytes = Uint8Array.from(atob(input.data), (c) => c.charCodeAt(0))
   const digest = await crypto.subtle.digest('SHA-256', bytes)
   const hash = Array.from(new Uint8Array(digest).slice(0, 4), (byte) =>
@@ -66,7 +50,7 @@ export async function uploadImage(
 // once it’s live
 export async function findImage(gh: GitHub, kind: Kind, file: string) {
   for (const branch of ['drafts', 'main'] as const) {
-    const folder = folders[kind][branch]
+    const folder = kinds[kind].images[branch]
     try {
       return await gh.raw(`/contents/${folder}/${file}?ref=${branch}`)
     } catch (error) {
@@ -84,17 +68,17 @@ interface Image {
   base64: string
 }
 
-// The images a note or post shows that are only on the drafts branch so far,
+// The images it shows that are only on the drafts branch so far,
 // as files to go on main with it. A post’s featured image is in the top of its
 // file, so this reads the whole of it
-export async function carryImages(gh: GitHub, text: string) {
+export async function carryImages(gh: GitHub, text: string, site: SiteId) {
   const carried: Image[] = []
-  for (const kind of ['note', 'post'] as const) {
+  for (const kind of kindsOf(site)) {
     const names = new Set(
       [...text.matchAll(named[kind])].map((match) => match[1])
     )
     if (!names.size) continue
-    const { drafts, main } = folders[kind]
+    const { drafts, main } = kinds[kind].images
     const { waiting, live } = await list(gh, drafts, main)
     for (const name of names) {
       const sha = waiting.get(name)
