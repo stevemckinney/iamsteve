@@ -4,12 +4,12 @@ date: '2016-09-27T06:24:00+00:00'
 lastmod: '2017-02-09T07:33:47+00:00'
 summary: 'Maintenance week #5 — bug fixes, grammar improvements, and adding featured images to older posts. A rundown of what was done instead of a regular post.'
 metadesc: 'Maintenance weeks are where detail website tasks, instead of a regular post. I spend time fixing bugs, updating grammar and posts in general.'
-theme: '#f7f2f5'
+theme: '#fff8e2'
 tags: ['Website']
 categories: ['Website']
 images: ['/images/blog/maintenance-week-featured-image@2x.png']
-large: '/images/blog/maintenance-week-featured-image@2x.png'
-medium: '/images/blog/maintenance-week-featured-image-medium@2x.png'
+large: '/images/blog/maintenance-week-featured-image.svg'
+medium: '/images/blog/maintenance-week-featured-image-medium.svg'
 ogImage: '/opengraph-image.png'
 status: 'open'
 id: 145
