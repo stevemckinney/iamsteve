@@ -66,7 +66,6 @@ export default [
       '*.config.js',
       '*.config.ts',
       'scripts/*',
-      'write/*',
     ],
   },
   prettier,

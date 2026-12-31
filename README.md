@@ -38,7 +38,7 @@ git clone --branch drafts --single-branch git@github.com:stevemckinney/iamsteve.
 
 Write in iA Writer on either device, then commit and push as usual.
 
-Or write at `bureau.iamsteve.me`, which saves to the same branch and publishes from the phone. It lives in [`write/`](write/README.md).
+Or write in Bureau, at `bureau.iamsteve.me`, which saves to the same branch and publishes from the phone. It has a repository of its own.
 
 ### Starting a new post
 
